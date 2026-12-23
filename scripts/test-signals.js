@@ -17,13 +17,16 @@ async (page) => {
     enabled = false,
     count = 0,
     learning = false,
+    received = true,
     rev = 1000,
     layouts = 0
   const commands = []
+  const scenes = []
   const mock = async (route) => {
     const req = route.request()
     const endpoint = req.url().slice((base + 'api/').length)
-    if (!['library', 'status', 'equipment', 'routing'].includes(endpoint)) return route.continue()
+    if (!['library', 'status', 'equipment', 'routing', 'reception/clear', 'test'].includes(endpoint))
+      return route.continue()
     if (endpoint === 'library') {
       const body = await (await route.fetch()).json()
       delete body.examples
@@ -31,10 +34,13 @@ async (page) => {
       body.revision = rev
       return route.fulfill({ json: body })
     }
-    if (req.method() === 'POST') {
+    if (endpoint === 'test') {
+      scenes.push(req.postDataJSON().kind)
+    } else if (req.method() === 'POST') {
       const b = req.postDataJSON()
       verify(b.key === 1245620, 'cross-game request')
-      commands.push(b.action || String(b.hud))
+      if (endpoint === 'reception/clear') received = false
+      commands.push(endpoint === 'reception/clear' ? 'forget' : b.action || String(b.hud))
       if (endpoint === 'routing') {
         enabled = b.hud
         rev++
@@ -47,6 +53,7 @@ async (page) => {
       if (b.action === 'clear') count = 0
     }
     const s = await (await page.request.get(base + 'api/status')).json()
+    s.device.connected = true
     s.routing.revision = rev
     s.routing.game = { id: selected, title: '界面测试' }
     s.routing.route = 'generic'
@@ -58,6 +65,22 @@ async (page) => {
       message: '接收状态栏变化',
       last: '精力条减少',
     }
+    s.reception = received
+      ? [
+          {
+            id: 1245620,
+            frames: 1134567,
+            seen: ['精确瞄准界面'],
+            changes: {
+              '第一格弹药减 1': 164,
+              '第二格弹药减 1': 22,
+              专注条减少: 11253,
+              精力条减少: 1570,
+              生命条减少: 788,
+            },
+          },
+        ]
+      : []
     s.equipment = {
       count,
       learning,
@@ -75,6 +98,18 @@ async (page) => {
     await btn.click({ timeout: 5000 })
   }
   const click = async (q) => page.locator(q).click({ timeout: 3500 })
+  const demo = async (tag) => {
+    const selector = page.locator('#signals-scene')
+    verify((await selector.locator('option').count()) === 2, 'missing demo scenes')
+    for (const index of [0, 1]) {
+      await selector.selectOption({ index })
+      await click('#signals-demo')
+      await page.waitForFunction(() => !document.querySelector('#signals-demo').disabled, null, {
+        timeout: 3200,
+      })
+      verify(scenes.at(-1) === 'demo_' + tag + (index ? '_extra' : ''), 'wrong demo ' + scenes.at(-1))
+    }
+  }
   const confirm = async (label) =>
     page.getByRole('button', { name: label, exact: true }).click({ timeout: 3000 })
   const wait = async (condition) => page.waitForFunction(condition, null, { timeout: 5000 })
@@ -83,15 +118,23 @@ async (page) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await page.reload()
     await choose(1245620)
+    await demo('eldenring')
     verify(await page.locator('#game-hud').isVisible(), 'per-title consent absent')
+    verify(!(await page.locator('#reception').isVisible()), 'receipt visible before consent')
     await click('#game-hud')
     await page.keyboard.press('Escape')
-    verify(!(await page.locator('#game-hud').isChecked()) && !commands.length, 'cancel leaked a setting')
+    verify(
+      !(await page.locator('#game-hud').isChecked()) && !commands.length,
+      'cancel leaked a setting',
+    )
     await click('#game-hud')
     await confirm('仅为本游戏开启')
     await wait(
-      () => document.querySelector('#game-hud').checked && !document.querySelector('#game-hud').disabled,
+      () =>
+        document.querySelector('#game-hud').checked && !document.querySelector('#game-hud').disabled,
     )
+    await click('#reception summary')
+    verify((await page.locator('#reception-list dt').count()) === 5, 'missing event counters')
     await click('#equipment summary')
     await page.locator('#equipment-category').selectOption('bow')
     await click('#equipment-learn')
@@ -114,7 +157,12 @@ async (page) => {
       await page.locator('#equipment').scrollIntoViewIfNeeded()
       const result = await page.evaluate(() => {
         let e = document.querySelector('#equipment')
-        return [document.documentElement.scrollWidth - innerWidth, e.scrollWidth - e.clientWidth]
+        const r = document.querySelector('#reception')
+        return [
+          document.documentElement.scrollWidth - innerWidth,
+          e.scrollWidth - e.clientWidth,
+          r.scrollWidth - r.clientWidth,
+        ]
       })
       verify(
         result.every((n) => n <= 1),
@@ -125,18 +173,32 @@ async (page) => {
     await click('#equipment-clear')
     await confirm('确认清空')
     await wait(() => document.querySelector('#equipment-clear').hidden)
+    await click('#reception-clear')
+    await page.keyboard.press('Escape')
+    verify(received, 'cancelled counter clear was submitted')
+    await click('#reception-clear')
+    await page.locator('dialog[open] button').filter({ hasText: '清空计数' }).click({ timeout: 3000 })
+    await wait(() => document.querySelector('#reception').hidden)
+    verify(!received && (await page.locator('#game-hud').isChecked()), 'clear affected HUD or failed')
     await click('#game-hud')
     await wait(() => !document.querySelector('#game-hud').checked)
     for (const id of [814380, 2358720, 1237970, 646570]) {
       await choose(id)
+      if (id !== 646570) await demo({ 814380: 'sekiro', 2358720: 'wukong', 1237970: 'titanfall2' }[id])
       verify(!(await page.locator('#equipment').isVisible()), 'another game exposed equipment')
       verify(!(await page.locator('#signals-live').isVisible()), 'other title showed stale stream')
       verify((await page.locator('#game-hud').isVisible()) === (id === 814380), 'wrong title switch')
-      verify((await page.locator('#game-signals').isVisible()) === (id !== 646570), 'signals visibility')
+      verify(
+        (await page.locator('#game-signals').isVisible()) === (id !== 646570),
+        'signals visibility',
+      )
     }
-    verify(commands.join(',') === 'true,learn,cancel,clear,false', 'unexpected actions ' + commands)
+    verify(
+      commands.join(',') === 'true,learn,cancel,clear,forget,false',
+      'unexpected actions ' + commands,
+    )
     verify(errors.length === 0, errors.join(' | '))
-    return { layouts, commands, errors }
+    return { layouts, commands, scenes, errors }
   } finally {
     page.off('pageerror', onError)
     await page.unroute(base + 'api/**', mock)

@@ -20,19 +20,21 @@ def _sample(
     seq, *, sent=0.10, born=_EPOCH - 10, origin=0.0, clock=None, tick=None, segment=1,
     level="sp_training", mode="SP", role="pilot", hp=100, maximum=100, cloak=0, melee=0,
     weapon="mp_weapon_car", equipment=0, aim=0, reload=0, actions=0, kind="-", action_at=0.0,
-    hits=0, loss=0, hit_at=0.0,
+    hits=0, loss=0, hit_at=0.0, version=2, wall_run=0, soul=0, shield=0, shield_max=0, doomed=0,
 ):
     second = int(sent)
     clock = 10 + sent if clock is None else clock
     tick = clock if tick is None else tick
     header = (
-        f"DS4AG_TF2/2 {mode} {level} {born} {origin:.3f} {seq} {segment} "
+        f"DS4AG_TF2/{version} {mode} {level} {born} {origin:.3f} {seq} {segment} "
         f"{_EPOCH + second} {sent - second:.3f} {clock:.3f} {tick:.3f} "
     )
     data = "reset" if role == "reset" else (
         f"{role} {hp} {maximum} {cloak} {melee} {weapon} {equipment} {aim} {reload} "
         f"{actions} {kind} {action_at:.3f} {hits} {loss} {hit_at:.3f}"
     )
+    if version == 3 and role != "reset":
+        data += f" {wall_run} {soul} {shield} {shield_max} {doomed}"
     return (header + data + f" END {seq}").encode("ascii")
 
 
@@ -86,7 +88,7 @@ def test_mod_contract_and_sensors():
     assert re.findall(r'NSSaveFile\( "([^"]+)", payload \)', source) == list(tf._SLOTS)
     assert source.count("NSSaveFile") == 2
     assert "payload.len() > 512" in source and "sequence % 2 == 0" in source
-    assert "DS4AG_TF2/2 SP " in source and 'format( " END %i", sequence )' in source
+    assert "DS4AG_TF2/3 SP " in source and 'format( " END %i", sequence )' in source
     for bad in (
         "OnWeaponAttack", "IsInputCommandHeld", "IsWeaponAdsButtonPressed", "print(", "NSDelete",
     ):
@@ -95,6 +97,7 @@ def test_mod_contract_and_sensors():
         "GetShotCount", "GetWeaponPrimaryClipCount", "GetAmmoPerShot", "IsReloading",
         "GetActiveWeapon", "IsWeaponInAds", "IsTitan", "IsCloaked", "PlayerMelee_IsAttackActive",
         "GetHealth", "GetMaxHealth", "GetCinematicEventFlags", "GetWeaponOwner", "GetEncodedEHandle",
+        "IsWallRunning", "GetTitanSoul", "GetTitan", "IsDoomed", "GetShieldHealth", "GetShieldHealthMax",
     ):
         assert f".{method}()" in source
     for check in (
@@ -102,6 +105,7 @@ def test_mod_contract_and_sensors():
         "f.cost > 0", "f.cost == old.cost", "f.gun", "f.reloading && !old.reloading",
         "f.melee && !old.melee", "f.hp < old.hp", "stamp - lastStamp > 0.4",
         "GetUnixTimestamp()", "PlatformTime()", "tick < lastTick", "stamp - anchor",
+        "soul.GetTitan() == pilot", "old.chassis != f.chassis", "old.hasSoul != f.hasSoul",
     ):
         assert check in source
     assert source.index("DS4AG_TF2_Compare( old, f") < source.index("stamp - lastWrite < interval")
@@ -109,16 +113,66 @@ def test_mod_contract_and_sensors():
 
 def test_producer_format_round_trip():
     source = next(_MOD.rglob("*.nut")).read_text(encoding="utf-8")
-    body, gear, edges, session, timing, tail = re.findall(r'format\( "([^"]+)"', source)
+    body, gear, edges, extra, session, timing, tail = re.findall(r'format\( "([^"]+)"', source)
     prefix = re.search(r'string header = "([^"]+)"', source)[1]
     header = prefix + "sp_training" + session % (_EPOCH - 10, 0, 1, 1)
     header += timing % (_EPOCH, 0.1, 10.1, 10.1)
     payload = "pilot" + body % (100, 100, 0, 0) + "mp_weapon_car" + gear % (0, 0, 0, 1)
     payload += "fire" + edges % (10.09, 0, 0, 0)
-    data = (header + payload + tail % 1).encode("ascii")
-    assert data == _sample(1, actions=1, kind="fire", action_at=10.09)
+    data = (header + payload + extra % (1, 0, 0, 0, 0) + tail % 1).encode("ascii")
+    assert data == _sample(1, actions=1, kind="fire", action_at=10.09, version=3, wall_run=1)
     assert tf._decode(data, 1).kind == "fire"
-    assert (header + "reset" + tail % 1).encode("ascii") == _sample(1, role="reset")
+    assert (header + "reset" + tail % 1).encode("ascii") == _sample(1, role="reset", version=3)
+    titan = payload.replace("pilot", "titan") + extra % (0, 1, 23, 1200, 0)
+    assert tf._decode((header + titan + tail % 1).encode("ascii"), 1).shield == 23
+
+
+def test_checked_pilot_actions_are_edges_and_v2_remains_supported(feed):
+    legacy = feed.send(1, 0.10)
+    assert "wall_running" not in legacy[0]
+    # A missing v2 wall-running value must never mean the player was on the ground.
+    assert _kinds(feed.send(2, 0.15, version=3, wall_run=1)) == ["state"]
+    feed.send(3, 0.21, version=3)
+    events = feed.send(4, 0.27, version=3, wall_run=1, cloak=1)
+    assert _kinds(events) == ["state", "wall_run", "cloak"]
+    assert events[0]["wall_running"] and events[0]["cloaked"]
+    assert _kinds(feed.send(5, 0.33, version=3, wall_run=1, cloak=1)) == ["state"]
+    assert _kinds(feed.send(6, 0.39, version=3)) == ["state"]
+    assert feed.send(7, 0.46, version=3, role="reset") == [_RESET]
+
+
+def test_titan_shield_is_distinct_from_hp_depletion_and_doomed(feed):
+    t = dict(version=3, role="titan", soul=1, shield_max=2000, hp=4000, maximum=4000)
+    assert _kinds(feed.send(1, 0.10, **t, shield=1900)) == ["state"]
+    events = feed.send(2, 0.16, **t, shield=1800)
+    assert _kinds(events) == ["state", "shield_loss"]
+    assert events[1]["intensity"] == pytest.approx(0.05)
+    assert (events[0]["shield"], events[0]["shield_max"]) == (1800, 2000)
+    # Regeneration never plays a hit.
+    assert _kinds(feed.send(3, 0.22, **t, shield=1900)) == ["state"]
+    events = feed.send(4, 0.28, **t, shield=0)
+    assert _kinds(events) == ["state", "shield_empty"] and not events[0]["doomed"]
+    events = feed.send(5, 0.34, **t, shield=0, doomed=1)
+    assert _kinds(events) == ["state", "doomed"] and events[0]["doomed"]
+    assert _kinds(feed.send(6, 0.40, **t, doomed=1)) == ["state"]
+
+
+@pytest.mark.parametrize("seq,dt,fields", [
+    (3, 0.06, {}), (2, 0.30, {}), (2, 0.06, dict(tick=10.1)),
+    (2, 0.06, dict(segment=2)), (2, 0.06, dict(soul=0, shield_max=0, doomed=0)),
+])
+def test_hardware_state_gaps_do_not_imply_titan_damage(feed, seq, dt, fields):
+    t = dict(version=3, role="titan", soul=1, shield_max=2000)
+    feed.send(1, 0.10, **t, shield=2000)
+    events = feed.send(seq, 0.1 + dt, **(t | dict(shield=0, doomed=1) | fields))
+    assert _kinds(events) in (["state"], ["reset", "state"])
+
+
+def test_shield_max_and_first_observation(feed):
+    t = dict(version=3, role="titan", soul=1)
+    feed.send(1, 0.10, role="titan")
+    assert _kinds(feed.send(2, 0.16, **t, shield_max=500, shield=400, doomed=1)) == ["state"]
+    assert _kinds(feed.send(3, 0.22, **t, shield_max=300, shield=0)) == ["state"]
 
 
 def test_real_clock_two_slots_and_expiry(tmp_path):
@@ -208,6 +262,7 @@ def test_titan_and_equipment_switches_are_boundaries(feed):
     events = feed.send(2, 0.17, segment=2, role="titan", hp=3200, maximum=4000)
     assert _kinds(events) == ["reset", "state"]
     assert events[1]["role"] == "titan" and events[1]["health"] == 3200
+    assert events[1]["role_changed"] is True
     events = feed.send(
         3, 0.25, segment=2, role="titan", hp=3000, maximum=4000, hits=1, loss=200,
         hit_at=10.21, actions=1, kind="fire", action_at=10.23,
@@ -217,6 +272,22 @@ def test_titan_and_equipment_switches_are_boundaries(feed):
     assert _kinds(feed.send(4, 0.3, segment=3)) == ["reset", "state"]
     feed.write(5, 0.34, segment=3, actions=1, kind="fire", action_at=10.32)
     assert _kinds(feed.send(6, 0.4, segment=3, equipment=1)) == ["reset", "state"]
+
+
+@pytest.mark.parametrize(
+    "sequence,gap,changes",
+    [
+        (2, 0.17, dict(segment=3)),
+        (3, 0.17, dict(segment=2)),
+        (2, 0.37, dict(segment=2)),
+        (2, 0.17, dict(level="sp_crashsite", born=_EPOCH, origin=0.05)),
+    ],
+)
+def test_role_requires_adjacent_fresh_samples_from_one_campaign(feed, sequence, gap, changes):
+    feed.send(1, 0.1)
+    events = feed.send(sequence, gap, role="titan", **changes)
+    assert _kinds(events) == ["reset", "state"]
+    assert not events[1].get("role_changed")
 
 
 def test_reset_out_of_order_and_missed_reset(feed):
@@ -331,6 +402,13 @@ def test_no_replay_from_late_close_at_unix_second_boundary(feed):
     _sample(1, hits=1, loss=150, hit_at=10.08), _sample(1, sent=0.8), _sample(2),
     _sample(1)[:-1] + b"2", b"", b"x" * 513, b"\xff", b"echo " + _sample(1),
     _sample(1).replace(b"/2 ", b"/1 "), _sample(1) + b"\n" + _sample(1),
+    _sample(1, version=3, wall_run=2), _sample(1, version=3, soul=1),
+    _sample(1, version=3, role="titan", wall_run=1),
+    _sample(1, version=3, role="titan", soul=1, shield=20, shield_max=10),
+    _sample(1, version=3, role="titan", shield_max=100),
+    _sample(1, version=3, role="titan", doomed=1),
+    _sample(1, version=3, role="titan", soul=1, doomed=2),
+    _sample(1, version=3).replace(b"/3 ", b"/2 "), _sample(1).replace(b"/2 ", b"/3 "),
 ])
 def test_fail_closed(feed, bad):
     feed.write(1, 0.1, raw=bad)

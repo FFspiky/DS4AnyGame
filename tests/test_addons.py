@@ -253,3 +253,72 @@ def test_optional_script_conflict_prevents_partial_install(manager, kind):
         mod.apply(kind, root, "install", offline=True)
     assert not (root / dest / names[0]).exists()
     assert last.read_text() == "owned elsewhere"
+
+
+def legacy_install(manager, kind, monkeypatch):
+    _, root = manager
+    for file in addons.SINGLE_PLAYER[kind]:
+        dependency_file(root / file)
+    _, _, _, dest, names, _ = addons.SPECS[kind]
+    old = {}
+    for name in names:
+        target = root / dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        old[target] = ("earlier version of " + name).encode()
+        target.write_bytes(old[target])
+    monkeypatch.setitem(addons.PREVIOUS_SCRIPTS, kind, tuple(addons.digest(p) for p in old))
+    return old
+
+
+@pytest.mark.parametrize("kind", ["wukong", "titanfall2"])
+@pytest.mark.parametrize("action", ["update", "remove"])
+def test_only_complete_verified_script_sets_can_be_updated_or_removed(
+    manager, monkeypatch, kind, action
+):
+    mod, root = manager
+    old = legacy_install(manager, kind, monkeypatch)
+    snapshot = mod.describe(kind, root)
+    assert snapshot["installed"] and snapshot["legacy"] and not snapshot["conflict"]
+    with pytest.raises(ValueError, match="更新操作"):
+        mod.apply(kind, root, "install", offline=True)
+    with pytest.raises(ValueError, match="离线"):
+        mod.apply(kind, root, "update")
+    mod.apply(kind, root, action, offline=True)
+    (directory,) = (mod.runtime / "backups").iterdir()
+    for p, expected in old.items():
+        assert (directory / p.relative_to(root)).read_bytes() == expected
+        if action == "update":
+            assert p.read_bytes() == b"unit test plugin"
+        else:
+            assert not p.exists()
+    assert mod.describe(kind, root)["installed"] == (action == "update")
+    assert not mod.describe(kind, root)["legacy"]
+    with pytest.raises(ValueError):
+        mod.apply(kind, root, "update", offline=True)
+
+
+@pytest.mark.parametrize("kind", ["wukong", "titanfall2"])
+def test_script_upgrade_rollback_and_foreign_mod_protection(manager, monkeypatch, kind):
+    mod, root = manager
+    old = legacy_install(manager, kind, monkeypatch)
+    first, last = old
+    place = addons.place
+
+    def fail(target, data):
+        if target == last and data == b"unit test plugin":
+            raise OSError("install failed")
+        place(target, data)
+
+    monkeypatch.setattr(addons, "place", fail)
+    with pytest.raises(OSError):
+        mod.apply(kind, root, "update", offline=True)
+    assert all(p.read_bytes() == expected for p, expected in old.items())
+    first.write_bytes(b"user edit")
+    status = mod.describe(kind, root)
+    assert not status["legacy"] and status["conflict"]
+    for action in ("update", "remove"):
+        with pytest.raises(ValueError):
+            mod.apply(kind, root, action, offline=True)
+    assert first.read_bytes() == b"user edit" and last.read_bytes() == old[last]
+    with pytest.raises(ValueError, match="无效"):
+        mod.apply("rdr2", root, "update", offline=True)

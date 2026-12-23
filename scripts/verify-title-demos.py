@@ -1,4 +1,4 @@
-"""Opt-in bench. Check four synthetic title effects on an idle Bluetooth controller.
+"""Opt-in bench. Check eight synthetic title effects on an idle Bluetooth controller.
 
 Keep the pad stationary on a table. No game or third-party mod needs to be running.
 It never posts a mode or settings change, touches a game, or enables HUD reading.
@@ -25,7 +25,8 @@ def run():
         rest = bench.measure(0.60)
         if not rest or not rest["rms"]:
             raise RuntimeError("No independent sensor sample. Check the physical controller.")
-        for tag in ("sekiro", "eldenring", "wukong", "titanfall2"):
+        titles = ("sekiro", "eldenring", "wukong", "titanfall2")
+        for tag in (*titles, *(name + "_extra" for name in titles)):
             state = get()
             if (
                 state["session"] != baseline["session"]
@@ -42,6 +43,7 @@ def run():
             time.sleep(0.27)
             status = get()
             after = status["device"]
+            assert status["reception"] == baseline["reception"]
             row = demos[tag] = {
                 "samples": activity["n"],
                 "rms": activity["rms"],

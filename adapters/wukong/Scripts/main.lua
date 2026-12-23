@@ -18,6 +18,7 @@ local HP_MAX, HP = 1, 151
 local LEVEL_MAX, LEVEL, FOCUS_MAX, FOCUS = 37, 187, 39, 191
 local IGNORE_ALL_INPUT, PLAYER_IN_SEQUENCE = 6, 56
 local GP, GP_COMBO, HEAVY_RECOVERY, LIGHT_RECOVERY = 288, 1007, 1990, 1993
+local SMASH_WINDOW, RETREAT_WINDOW, RETREAT_GP, DODGE = 287, 293, 295, 1020
 local function valid(obj) return obj and obj:IsValid() end
 local function finite(n, max) return type(n) == "number" and n >= 0 and n <= max end
 local function integer(n, max) return finite(n, max) and n % 1 == 0 end
@@ -52,38 +53,53 @@ end
 
 local function sample()
     local pc = UE.GetPlayerController()
-    if not valid(pc) or pc:IsLocalPlayerController() ~= true then return nil end
+    if not valid(pc) or pc:IsLocalPlayerController() ~= true then return nil, 1 end
     local pawn = pc.Pawn
     if not valid(pawn) or pawn:GetClass():GetFName():ToString() ~= "Unit_Player_Wukong_C" then
-        return nil
+        return nil, 1
     end
     local system, game = UE.GetKismetSystemLibrary(), UE.GetGameplayStatics()
-    if not valid(system) or not valid(game) or system:IsStandAlone(pawn) ~= true
-        or game:GetNumLocalPlayerControllers(pawn) ~= 1 or game:IsGamePaused(pawn) ~= false
+    if not valid(system) or not valid(game) then return nil, 5 end
+    if system:IsStandAlone(pawn) ~= true or game:GetNumLocalPlayerControllers(pawn) ~= 1 then
+        return nil, 2
+    end
+    if game:IsGamePaused(pawn) ~= false
         or pc.bShowMouseCursor == true or (pc:IsMoveInputIgnored() and pc:IsLookInputIgnored()) then
-        return nil
+        return nil, 3
     end
 
     local lib = StaticFindObject("/Script/b1-Managed.Default__BGUFunctionLibraryCS")
-    if not valid(lib) or lib:BGUHasUnitSimpleState(pawn, IGNORE_ALL_INPUT) ~= false
-        or lib:BGUHasUnitSimpleState(pawn, PLAYER_IN_SEQUENCE) ~= false then return nil end
+    if not valid(lib) then return nil, 5 end
+    if lib:BGUHasUnitSimpleState(pawn, IGNORE_ALL_INPUT) ~= false
+        or lib:BGUHasUnitSimpleState(pawn, PLAYER_IN_SEQUENCE) ~= false then return nil, 3 end
     local hp, max = lib:GetAttrValue(pawn, HP), lib:GetAttrValue(pawn, HP_MAX)
     local level, cap = lib:GetAttrValue(pawn, LEVEL), lib:GetAttrValue(pawn, LEVEL_MAX)
     local focus, limit = lib:GetAttrValue(pawn, FOCUS), lib:GetAttrValue(pawn, FOCUS_MAX)
-    if not finite(max, 10000000) or not finite(hp, max) or hp == 0
+    if hp == 0 then return nil, 1 end
+    if not finite(max, 10000000) or not finite(hp, max)
         or not integer(cap, 8) or cap == 0 or not integer(level, cap)
-        or not finite(limit, 1000000) or limit <= 0 or not finite(focus, limit) then return nil end
+        or not finite(limit, 1000000) or limit <= 0 or not finite(focus, limit) then return nil, 4 end
 
     local world_time, actor = game:GetTimeSeconds(pawn), pawn:GetFullName()
-    if not finite(world_time, 100000000) or type(actor) ~= "string" or actor == "" then return nil end
+    if not finite(world_time, 100000000) or type(actor) ~= "string" or actor == "" then return nil, 5 end
     local gp, combo = optional(buff, lib, pawn, GP), optional(buff, lib, pawn, GP_COMBO)
     local parry
     if gp ~= nil and combo ~= nil then parry = gp and combo end
+    -- The shared success pair is required. Neither window is an action by itself.
+    local branch = 0
+    if parry and previous and previous.gp == false then
+        local a = optional(buff, lib, pawn, SMASH_WINDOW)
+        local b = optional(buff, lib, pawn, RETREAT_WINDOW)
+        local c = optional(buff, lib, pawn, RETREAT_GP)
+        if a == true and b == false and c == false then branch = 1 end
+        if a == false and b == true and c == true then branch = 2 end
+    end
     return {
         -- Only scalars are retained. Object names, HP and level names never leave Lua.
         actor = actor, world_time = world_time, hp = hp, max = max,
         level = level, cap = cap, focus = focus, limit = limit,
-        skill = optional(casting, pawn), gp = parry, enemy = optional(locked_enemy, lib, pawn),
+        skill = optional(casting, pawn), gp = parry, branch = branch,
+        dodge = optional(buff, lib, pawn, DODGE), enemy = optional(locked_enemy, lib, pawn),
         heavy = optional(buff, lib, pawn, HEAVY_RECOVERY),
         light = optional(buff, lib, pawn, LIGHT_RECOVERY)
     }
@@ -105,7 +121,7 @@ local function advance(s, tick)
     if not p or p.actor ~= s.actor or s.world_time < p.world_time or tick - p.tick > gap
         or p.cap ~= s.cap or p.limit ~= s.limit then
         segment = segment + 1
-        s.edges = {damage = 0, impact = 0, parry = 0, spell = 0, spell_id = 0,
+        s.edges = {damage = 0, impact = 0, parry = 0, branch = 0, dodge = 0, spell = 0, spell_id = 0,
                    heavy = 0, light = 0, released = false, pre_level = 0}
     else
         local e = p.edges
@@ -115,7 +131,8 @@ local function advance(s, tick)
         if a and b and a.name == b.name and a.max == b.max and b.hp < a.hp then
             e.impact = tick
         end
-        if p.gp == false and s.gp == true then e.parry = tick end
+        if p.gp == false and s.gp == true then e.parry, e.branch = tick, s.branch end
+        if p.dodge == false and s.dodge == true then e.dodge = tick end
         if p.skill ~= nil and s.skill ~= p.skill and spells[s.skill] then
             e.spell, e.spell_id = tick, s.skill
         end
@@ -130,9 +147,9 @@ local function advance(s, tick)
 end
 
 -- Compact JSON with only fixed keys, decimal integers and booleans.
-local function encode(s, tick)
+local function encode(s, tick, reason)
     local parts = {
-        '{"schema":1,"game":"wukong","session":"' .. session .. '"',
+        '{"schema":2,"game":"wukong","session":"' .. session .. '"',
         '"sent":' .. os.time(), '"tick":' .. tick, '"seq":' .. seq, '"segment":' .. segment,
         '"active":' .. tostring(s ~= nil)
     }
@@ -145,13 +162,15 @@ local function encode(s, tick)
             local v = type(value) == "boolean" and tostring(value) or string.format("%d", value)
             parts[#parts + 1] = '"' .. key .. '":' .. v
         end
+    else
+        parts[#parts + 1] = '"reason":' .. tostring(reason)
     end
     return table.concat(parts, ",") .. "}\n"
 end
 
-local function write(s, tick)
+local function write(s, tick, reason)
     seq = seq + 1
-    local data = encode(s, tick)
+    local data = encode(s, tick, reason)
     local file = io.open(output, "wb")
     if not file then return false end
     local written = file:write(data)
@@ -164,7 +183,8 @@ local function poll()
     local tick = millis()
     if last_tick and tick - last_tick < interval then return end
     last_tick = tick
-    local s = optional(sample)
+    local ok, s, reason = pcall(sample)
+    if not ok then s, reason = nil, 5 end
     -- A timer can keep running when world simulation is suspended. A frozen
     -- world cannot refresh the file, even if the game has not set its pause flag.
     if s and s.world_time == world_time then return end
@@ -175,7 +195,7 @@ local function poll()
         optional(write, s, tick)
     else
         previous = nil
-        if not quiet then quiet = optional(write, nil, tick) end
+        if quiet ~= reason and optional(write, nil, tick, reason) then quiet = reason end
     end
 end
 
@@ -207,7 +227,7 @@ if ModRef then
         ModRef:OnUnload(function()
             stopped = true
             previous = nil
-            if not quiet then optional(write, nil, millis()) end
+            optional(write, nil, millis(), 6)
         end)
     end)
 end

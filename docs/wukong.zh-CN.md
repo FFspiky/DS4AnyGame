@@ -6,7 +6,7 @@
 
 ## 手动安装与移除
 
-退出游戏后，在本机控制台 **游戏库 → 黑神话：悟空** 的插件区选择安装。仅检测现有 UE4SS 主组件和 UEHelpers。确认后放入本项目的 `Scripts/main.lua` 和 `enabled.txt`，后者依照 [UE4SS 的启用规则](https://github.com/UE4SS-RE/RE-UE4SS/blob/main/UE4SS/src/UE4SSProgram.cpp) 可独立加载该模组，不修改 `mods.txt`。不希望加载时请在控制台移除这两个文件。遇到同名文件冲突会停止。程序不会下载、安装或更改加载器。
+退出游戏后，在本机控制台 **游戏库 → 黑神话：悟空** 的插件区选择安装。仅检测现有 UE4SS 主组件和 UEHelpers。确认后放入本项目的 `Scripts/main.lua` 和 `enabled.txt`，后者依照 [UE4SS 的启用规则](https://github.com/UE4SS-RE/RE-UE4SS/blob/main/UE4SS/src/UE4SSProgram.cpp) 可独立加载该模组，不修改 `mods.txt`。不希望加载时请在控制台移除这两个文件。遇到同名文件冲突会停止。程序不会下载、安装或更改加载器。 如果检测到完整的 0.4.0 文件组，可选择[更新离线脚本](game-signals.zh-CN.md)。
 
 ## 边界和文件位置
 
@@ -40,17 +40,22 @@ cleanup = reader.poll(now)
 | `charge` / `staff` | 同上四个字段，附 `skill_id` 和 `draw=focus/focus_max`。仅在当前施放属于 10835–10839 或 10870–10879 且无重棍后摇标记时报告。依据为[棍势天赋关联 10511](https://github.com/STDquantum/heishenhua_jiebao/blob/0473899b22c39040c876352938c691b13645edab/protodata/TalentSDesc.data.json#L1574-L1744)、[10511 的技能集合](https://github.com/STDquantum/heishenhua_jiebao/blob/0473899b22c39040c876352938c691b13645edab/protodata/FUStPassiveSkillDesc.data.json#L408-L450)及[修改项 20 的蓄力等级语义](https://github.com/Ferrochrom3/Black-Myth-Wukong-Lua-Mods/blob/aaff4aa9f2cf858900f581114358ad9bcad2d0c0/shared/types/GSE-ProtobufDB_enums.lua#L1595-L1618)。`draw` 表示真实棍势槽比例，不能解释为按键时长或招式完成率。 |
 | `melee` / `charged_heavy`、`heavy_recovery` | [重棍后摇标记 1990](https://github.com/STDquantum/heishenhua_jiebao/blob/0473899b22c39040c876352938c691b13645edab/protodata/FUStBuffDesc-Talent.data.json#L4438-L4445) 从无到有。只有前一连续样本正在施放上述蓄力技能时才标为 `charged_heavy`，否则为 `heavy_recovery`。`focus_level_before` 为前一采样的实测层数，不能当成消耗量。确认时点在后摇，可能晚于出招。蓄力消失或棍势下降本身不会触发。 |
 | `melee` / `light_recovery` | [轻棍后摇标记 1993](https://github.com/STDquantum/heishenhua_jiebao/blob/0473899b22c39040c876352938c691b13645edab/protodata/FUStBuffDesc-Talent.data.json#L4558-L4565) 上升沿。证明轻棍进入后摇，不证明击中。 |
-| `impact` / `see_through` | 仅当 288 和 [1007 成功标记](https://github.com/STDquantum/heishenhua_jiebao/blob/0473899b22c39040c876352938c691b13645edab/protodata/FUStBuffDesc-Talent.data.json#L227-L234) 同时存在的条件由假转真。依据为[开源社区实测注释](https://github.com/xyzkljl1/MyBlackMythWukongMods/blob/66eb62453e81a62b8fa7eafdaafc7ee7ad6485d2/CSharpMods/EffectDetailDescription/Data.cs#L1032-L1036)。排除单独的 287、293 判定窗口。覆盖劈棍识破和能产生同组标记的退寸，不区分二者。 |
+| `impact` / `precise_dodge` | [精准闪避标记 1020](https://github.com/STDquantum/heishenhua_jiebao/blob/0473899b22c39040c876352938c691b13645edab/protodata/FUStBuffDesc-Talent.data.json#L632-L660) 从明确不存在变成存在，左侧高频轻点。首次出现、查询失败或持续存在不会反复提示。 |
+| `impact` / `see_through`、`smash_counter`、`retreat_counter` | 只有 288 和 [1007 成功标记](https://github.com/STDquantum/heishenhua_jiebao/blob/0473899b22c39040c876352938c691b13645edab/protodata/FUStBuffDesc-Talent.data.json#L227-L234) 同时存在的条件由假变真，才检查这一帧的分支。依据为[社区标记注释](https://github.com/xyzkljl1/MyBlackMythWukongMods/blob/66eb62453e81a62b8fa7eafdaafc7ee7ad6485d2/CSharpMods/EffectDetailDescription/Data.cs#L1032-L1036)。仅有判定窗口不触发。 |
 | `fire` / `spell` | 施放 ID 变化并进入[社区法术集合](https://github.com/xyzkljl1/MyBlackMythWukongMods/blob/66eb62453e81a62b8fa7eafdaafc7ee7ad6485d2/CSharpMods/EffectDetailDescription/DescTr.cs#L25-L31)，附 `skill_id`。当前白名单为 10095、10505、10507、10509、10516、10518、10519、10520、10521。只确认开始施放，可能被打断。法力减少不触发。 |
 | `impact` / `locked_target_hp` | [锁定目标](https://github.com/Ferrochrom3/Black-Myth-Wukong-Lua-Mods/blob/aaff4aa9f2cf858900f581114358ad9bcad2d0c0/shared/types/b1-Managed.lua#L20461-L20464)经[敌对关系](https://github.com/Ferrochrom3/Black-Myth-Wukong-Lua-Mods/blob/aaff4aa9f2cf858900f581114358ad9bcad2d0c0/shared/types/b1-Managed.lua#L20205-L20207)确认，同一目标且生命上限不变，当前生命属性 151 下降。**只确认该敌人掉血**。分身、友方或持续伤害也可能造成下降，不能用作玩家本人命中或连击计数。无法观测未锁定目标。 |
 | `damage` / `player_hp` | 角色生命上限 1 不变，当前生命 151 下降且仍存活。治疗、换人或死亡不作受伤脉冲。 |
 | `reset` | 菜单、退出、禁用、文件消失、会话切换、基线变化或超过 350 ms 未收到有效帧时，对已激活状态清理一次。首帧和恢复帧只发送状态。 |
 
-瞬时事件带 `intensity`、`duration_ms` 和 `side="both"`。这些是映射建议值，属于表现参数。棍势层数和施放 ID 取自游戏。若一轮错过多次动作，只保留最新一次轻棍、重棍或法术。锁定敌人掉血、自身掉血和识破可以同帧独立返回，同层取舍交给核心。
+`branch=1` 要求 287 存在且 293、295 均不存在，提示“劈棍识破标记”，偏右双击。`branch=2` 要求 287 不存在且 293、295 均存在，提示“戳棍退寸标记”，偏左单击。反击已满足、分支重叠或信息不足时使用 `branch=0`，给共用双击。取样间隙可能错过短暂标记，分支含义与触发时点仍待游戏内对照。
+
+瞬时事件带 `intensity`、`duration_ms` 和 `side="both"` 等建议值，手感由主程序映射。棍势层数和施放 ID 取自游戏。重进场景、换角色或恢复连接时，当前棍势只建立基线。锁定敌人掉血、自身掉血和识破可以同帧返回。
 
 ## 时效与验证
 
-单个 JSON 对象以 LF 结束，最多 1536 字节。头部有 `schema=1`、`session`、`seq`、`segment`、`tick`、`sent` 和 `active`。不输出角色名、地图、具体生命值、目标标识、账号或路径。检测重复键、截断、坏类型、序号回退和文件时间。保留最近 32 个已结束会话，接收后只交付晚于前一有效样本、年龄不超过 160 ms 的动作。坏帧不续期。去重仅在当前读取器实例内有效，不提供身份认证。
+单个 JSON 对象以 LF 结束，最多 1536 字节。头部有 `schema=2`、`session`、`seq`、`segment`、`tick`、`sent` 和 `active`。不输出角色名、地图、具体生命值、目标标识、账号或路径。检测重复键、截断、坏类型、序号回退和文件时间。保留最近 32 个已结束会话，接收后只交付晚于前一有效样本、年龄不超过 160 ms 的动作。坏帧不续期。去重仅在当前读取器实例内有效，不提供身份认证。
+
+0.5.0 的活动帧增加 `dodge` 和 `branch`。停用帧用 `reason` 表示上次停用的原因，1 到 6 依次为等待本机角色、未确认单人模式、暂停或过场、属性不可用、接口不可用、脚本已卸载。脚本只在停用状态变化或卸载时写入，显示的是上次报告，不能据此判定游戏仍在运行。读取器仍接受旧的 `schema=1`，旧帧只有共用识破提示，缺少闪避和分支。
 
 [WukongDSX 的事件说明](https://github.com/moltyhero/WukongDSX#event-mapping)包含动画名称匹配和按时间递进的蓄力提示。此接入不依赖其队列或 DSX Type 10。若 UE4SS 环境不兼容或接口无法核实，不用这类提示补出 A 级动作。
 

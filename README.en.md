@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · DualSense feedback on Windows over Bluetooth">
 
-**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.4.0/DS4AnyGame-0.4.0-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.4.0)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
+**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.5.0/DS4AnyGame-0.5.0-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.5.0)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
 
 </div>
 
@@ -38,14 +38,14 @@ The current dashboard and detailed guides are in Simplified Chinese. This guide 
 
 ## Experimental Steam integrations
 
-**游戏库 → 游戏状态** shows the current signal and the latest observation. These four integrations have offline replay coverage. In-game validation is still pending.
+Open **游戏库 → 游戏状态** to try either of two 1.5-second demos for each game. After playing, open **接收记录** to check which states and changes the app actually received during this run. Demos never increment those counters. Offline replay tests cover all four integrations. **In-game validation is pending.** Standard rumble remains available when the signal stops.
 
-- [Black Myth: Wukong](docs/wukong.zh-CN.md) can report focus levels, selected charge and recovery states, see-through markers, spell starts and a locked target's HP loss. HP loss alone cannot identify the attacker.
-- [Titanfall 2](docs/titanfall2.zh-CN.md) can report the pilot or Titan, weapon, confirmed ammo-consuming shots, reload starts and melee activity in the single-player campaign.
-- [Sekiro](docs/sekiro.zh-CN.md) can measure visible health and posture changes. These bars cannot distinguish a deflect, block, posture break or deathblow.
-- [Elden Ring](docs/eldenring.zh-CN.md) can measure HP, FP and stamina changes. You can label armament icons locally for per-hand trigger resistance. The icon cannot confirm a parry, charge or arrow release.
+- [Black Myth: Wukong](docs/wukong.zh-CN.md) can report focus, selected charge and recovery states, precise dodge markers, spell starts and HP changes. It separates two counter types when the corresponding markers coincide. A locked target losing HP cannot identify the attacker.
+- [Titanfall 2](docs/titanfall2.zh-CN.md) can report weapon class, shots backed by both shot count and ammo loss, reload and melee activity, wall running, cloaking and pilot or Titan control in the campaign. Shield loss, a depleted shield and entering the doomed state each feel different.
+- [Sekiro](docs/sekiro.zh-CN.md) can measure visible player and boss health, posture and a drop in remaining deathblow markers. It cannot confirm deflects, blocks, posture breaks or deathblows.
+- [Elden Ring](docs/eldenring.zh-CN.md) can measure three gauges and match armament icons you label locally. Precision aiming adds R2 resistance. A single decrease of one in either ammo slot produces a tap. The HUD cannot confirm a draw, release, charge or parry.
 
-Use these options only in permitted offline single-player sessions. The first two need an existing compatible mod environment. No loaders are installed. HUD detection is off by default and enabled separately per game. Only selected regions of the foreground game window are read. Frames are never saved or uploaded. [Setup, privacy and limitations](docs/game-signals.zh-CN.md)
+Use these options only in permitted offline single-player sessions. The first two need an existing compatible mod environment. The app never installs a loader. HUD detection reads small regions of the foreground game window and never saves or uploads frames. It is off by default. After upgrading from 0.4.0, review the expanded regions and opt in again per game. Saved equipment labels are retained. [Setup, privacy and limitations](docs/game-signals.zh-CN.md)
 
 ## Optional native Bluetooth bridge
 

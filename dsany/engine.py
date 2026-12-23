@@ -16,7 +16,7 @@ from .device import DeviceWorker
 from .equipment import Equipment
 from .events import DsxState, SemanticEffects, normalize_event
 from .f1 import F1Parser
-from .game_signals import Session
+from .game_signals import Reception, Session
 from .generic import STYLES, GenericEffects
 from .preview import DURATION, LABELS, preview
 from .protocol import scale_trigger
@@ -45,6 +45,7 @@ class Engine:
         self.cs2_key = None
         self.restrict_sources = False
         self.equipment = Equipment(self.runtime)
+        self.reception = {}
         self.assetto = AssettoReader()
         self.assetto_samples = 0
         self.enabled = True
@@ -244,7 +245,15 @@ class Engine:
                 return
             if self.signal_hub is None or self.signal_hub.target != target:
                 self.equipment.reset()
-                self.signal_hub = Session(target) if target else None
+                report = None
+                if target and target.enabled:
+                    report = self.reception.setdefault(target.key, Reception())
+                self.signal_hub = Session(target, report) if target else None
+
+    def clear_reception(self, key):
+        with self.lock:
+            if key in self.reception:
+                self.reception[key].clear()
 
     def equipment_id(self):
         hub = self.signal_hub
@@ -640,6 +649,7 @@ class Engine:
                 "cs2": self.cs2.status(now),
                 "events": self.semantic.snapshot(now),
                 "game_signals": self.signal_hub.status(now) if self.signal_hub else None,
+                "reception": [r.snapshot(k) for k, r in self.reception.items() if r.frames],
                 "equipment": self.equipment.status(self.equipment_id(), now),
                 "effective_profile": self.game_profile or self.profile,
                 "game_style": self.game_style,

@@ -39,6 +39,7 @@ npm.cmd run build
 以下验收命令只在 **实际连接手柄、退出游戏、输出开启、Steam 协作、自动匹配开启、关闭音频增强** 时按需单独运行。把手柄放在桌面，硬件测试会暂时驱动扳机和握把。切换脚本现场编译一个只等待标准输入的测试进程，注册临时游戏，清理时移除该条目。带 `--native` 的命令需要完成一次授权，并会真实切换蓝牙与虚拟 USB。加上 `--separate-games` 将在每次选择方案前编译不同的临时程序，只让进程检测触发切换和退出恢复。
 
 ```powershell
+.\.venv\Scripts\python.exe scripts/verify-title-demos.py
 .\.venv\Scripts\python.exe scripts/verify-hardware.py
 .\.venv\Scripts\python.exe scripts/verify-routing.py
 .\.venv\Scripts\python.exe scripts/verify-routing.py --separate-games
@@ -51,9 +52,13 @@ npm.cmd run build
 ```powershell
 playwright-cli -s=preview open http://127.0.0.1:26763/
 playwright-cli -s=preview run-code --filename=scripts/test-dashboard.js
+playwright-cli -s=preview run-code --filename=scripts/test-signals.js
 playwright-cli -s=preview run-code --filename=scripts/test-native-view.js
 playwright-cli -s=preview close
 ```
+
+
+可选的开发检查使用 Rust 和 [sqparse 0.3.0](https://docs.rs/sqparse/0.3.0/sqparse/)。在仓库根目录执行 `cargo test --locked --manifest-path scripts/check-titanfall2/Cargo.toml`，读取战役脚本并检查 Respawn Squirrel 语法及截断样本。此检查不会调用游戏虚拟机，便携版也不需要 Rust。
 
 完整回放还需 JDK 8（或支持 `--release 8` 的较新 JDK）和 Python 测试依赖 `lupa==2.9`。不需要在用户电脑安装这两项。可用 `uv pip install --target build/test-support lupa==2.9` 单独准备，再在运行测试的 PowerShell 进程中设置 `$env:PYTHONPATH=(Resolve-Path build/test-support).Path` 与 `JAVA_HOME`。缺少这些依赖时查看 `pytest -rs` 列出的跳过项。
 

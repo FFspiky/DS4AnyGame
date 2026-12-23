@@ -4,7 +4,7 @@ Steam AppID 为 `1237970`，事件标识为 `titanfall2`。**原版保留 B。**
 
 ## 安装与移除
 
-在兼容的单人离线环境中完全退出游戏。控制台检测到默认目录里的三个 Northstar 内置模组清单后，游戏库的插件区会提供 **安装游戏插件**。显式确认后只复制下述清单和脚本，不改其他模组或 `enabledmods.json`。在模组菜单检查启用状态。退出游戏后可在同一页面移除两个匹配文件。不会安装或启动加载器。
+在兼容的单人离线环境中完全退出游戏。控制台检测到默认目录里的三个 Northstar 内置模组清单后，游戏库的插件区会提供 **安装游戏插件**。显式确认后只复制下述清单和脚本，不改其他模组或 `enabledmods.json`。在模组菜单检查启用状态。退出游戏后可在同一页面移除两个匹配文件。不会安装或启动加载器。 若有两份完整匹配的 0.4.0 文件，也可选择[更新离线脚本](game-signals.zh-CN.md)。
 
 ## 适用范围
 
@@ -26,7 +26,9 @@ Steam AppID 为 `1237970`，事件标识为 `titanfall2`。**原版保留 B。**
 
 | event | 字段与触发条件 | 游戏端依据 |
 | --- | --- | --- |
-| `state` | `role` 为 `pilot` 或 `titan`，`health`、`max_health` 为受控实体当前生命值及上限，`cloaked` 为隐身布尔值。切换角色先复位 | [IsTitan、GetHealth、GetMaxHealth、IsCloaked](https://docs.northstar.tf/Modding/reference/respawn/entities/#cbaseentity-c_baseentity)。不代表护盾或离机后的自动泰坦 |
+| `state` | `role` 为 `pilot` 或 `titan`，`health`、`max_health` 为受控实体生命值及上限，`cloaked` 为隐身状态。切换角色先复位，仅同一会话的相邻有效帧发生转换时附 `role_changed` | [IsTitan、GetHealth、GetMaxHealth、IsCloaked](https://docs.northstar.tf/Modding/reference/respawn/entities/#cbaseentity-c_baseentity)。新关卡第一帧直接控制泰坦时不发切换脉冲 |
+| `wall_run`、`cloak` | 铁驭从非滑墙进入滑墙，或从可见进入隐身。分别给偏左、偏右短提示 | [IsWallRunning 和 IsCloaked](https://docs.northstar.tf/Modding/reference/respawn/entities/)。动作持续时不重发 |
+| `shield_loss`、`shield_empty`、`doomed` | 已确认是当前受控泰坦。最大护盾不变且护盾下降，力度跟随下降比例。降至 0 时只发较深的破盾提示。濒毁由假变真给慢双击 | [GetTitanSoul、GetTitan、GetShieldHealth、GetShieldHealthMax 和 IsDoomed](https://docs.northstar.tf/Modding/reference/respawn/titan/)。护盾恢复不触发。未确认归属时不取护盾或濒毁状态 |
 | `state` | `weapon` 为实际武器类名。无有效主手、副手技能或所有者不符时为 `unarmed`。`aim` 为 0 或 1，`reloading`、`melee_active` 为布尔值 | [GetActiveWeapon 和控制状态](https://docs.northstar.tf/Modding/reference/respawn/entities/#cbasecombatcharacter-c_basecombatcharacter)、[GetWeaponOwner、IsWeaponOffhand、GetWeaponClassName、IsWeaponInAds](https://docs.northstar.tf/Modding/reference/respawn/entities/#cweaponx-c_weaponx) |
 | `fire` | 连续游戏帧中同一玩家、角色、武器实体及类名，非近战、非换弹。射击计数递增，且弹匣减少量精确等于计数增量乘以相同且为正的单发耗弹量 | [GetShotCount、GetWeaponPrimaryClipCount、GetAmmoPerShot](https://docs.northstar.tf/Modding/reference/respawn/entities/#cweaponx-c_weaponx)。计数清零、单独耗弹、零消耗或两项不一致时不发。不能推断命中 |
 | `reload` | 同一武器的换弹标志从假变真 | [IsReloading](https://docs.northstar.tf/Modding/reference/respawn/entities/#cweaponx-c_weaponx)。不推断换弹成功 |
@@ -34,7 +36,7 @@ Steam AppID 为 `1237970`，事件标识为 `titanfall2`。**原版保留 B。**
 | `damage` | 同一受控实体、同一角色、生命上限不变且实际失血，`intensity` 为最近一次减少量除以上限 | [生命值接口](https://docs.northstar.tf/Modding/reference/respawn/entities/#cbaseentity-c_baseentity)。不推断来源、方向、护盾消耗或致死一击 |
 | `reset` | 已有有效状态时，死亡、控制失效、切换武器实体、角色或关卡、会话变化、超时、撤销配置时清理 | [玩家状态](https://docs.northstar.tf/Modding/reference/respawn/entities/#cplayer-c_player)、[WaitFrame](https://docs.northstar.tf/Modding/squirrel/async/#threads) 和 [Time、PlatformTime、GetUnixTimestamp](https://docs.northstar.tf/Modding/reference/respawn/native_server/time/) |
 
-[Respawn 回调参考](https://docs.northstar.tf/Modding/reference/respawn/native_server/codecallback/)明确标注 `CodeCallback_OnWeaponAttack` 失效。[Northstar 的攻击监听](https://docs.northstar.tf/Modding/reference/northstar/callbacks/#mp_codecallbacksgnut)列在多人脚本下。两者均未接入。没有推断泰坦核心启动、技能命中、处决、滑墙或射速。
+[Respawn 回调参考](https://docs.northstar.tf/Modding/reference/respawn/native_server/codecallback/)明确标注 `CodeCallback_OnWeaponAttack` 失效。[Northstar 的攻击监听](https://docs.northstar.tf/Modding/reference/northstar/callbacks/#mp_codecallbacksgnut)列在多人脚本下。两者均未接入。没有推断泰坦核心启动、技能命中、处决或射速。
 
 ## Safe I/O 快照
 
@@ -52,10 +54,13 @@ Steam AppID 为 `1237970`，事件标识为 `titanfall2`。**原版保留 B。**
 每份快照均为一行 ASCII，字段以单个空格分隔。下面是字段顺序，尖括号表示占位符。
 
 ```text
-DS4AG_TF2/2 SP <map> <born> <origin> <seq> <segment> <second> <phase> <clock> <tick> <data> END <seq>
+DS4AG_TF2/3 SP <map> <born> <origin> <seq> <segment> <second> <phase> <clock> <tick> <data> END <seq>
 <data> = reset
-<data> = <role> <hp> <max> <cloak> <melee> <weapon> <equipment> <aim> <reload> <actions> <kind> <actionAt> <hits> <loss> <hitAt>
+<data> = <role> <hp> <max> <cloak> <melee> <weapon> <equipment> <aim> <reload> <actions> <kind> <actionAt> <hits> <loss> <hitAt> <wallRunning> <hasSoul> <shield> <shieldMax> <doomed>
 ```
+
+读取器仍接受 `DS4AG_TF2/2` 旧快照，旧格式没有最后五项。新脚本只在 `GetTitanSoul()` 对应当前操控实体时报告护盾与濒毁。机体改变后重新建立基线。滑墙、隐身、护盾和濒毁的边沿要求序号连续、时钟前进，采样间隔加当前帧年龄不超过 250 毫秒。换地图、复位、乱序或断流不回补。
+
 
 * 每帧比较游戏实体，平稳时每隔约 100 毫秒保存，发生变化时最短间隔约 50 毫秒。失效只需一份复位快照。若在两次保存之间恢复控制，`segment` 的变化仍会清掉前一段状态。实体句柄仅在脚本内比较，不写入文件。
 * 地图、会话起始 Unix 秒 `born` 和起始平台时间 `origin` 组成会话标识。游戏时钟 `tick` 回退、平台时钟 `clock` 回退或帧间隔超过 0.4 秒会重建会话。新会话允许序号和时钟从小值重新开始。若同秒启动的两个会话无法排序，先复位并等待两个槽位一致。
@@ -65,6 +70,6 @@ DS4AG_TF2/2 SP <map> <born> <origin> <seq> <segment> <second> <phase> <clock> <t
 
 ## 验证范围
 
-[专用测试](https://github.com/FFspiky/DS4AnyGame/blob/main/tests/test_titanfall2.py)可通过 `python -B -m pytest -q -p no:cacheprovider tests/test_titanfall2.py` 单独运行。测试使用自行构造的协议数据和真实临时文件，覆盖双槽写入、分段和会话切换、乱序、半写入、过期、动作合并、模式拒绝和复位。测试也从脚本提取格式串进行协议往返检查，不执行游戏脚本。
+[专用测试](https://github.com/FFspiky/DS4AnyGame/blob/main/tests/test_titanfall2.py)可通过 `python -B -m pytest -q -p no:cacheprovider tests/test_titanfall2.py` 单独运行。测试使用自行构造的协议数据和真实临时文件，覆盖双槽写入、分段和会话切换、乱序、半写入、过期、动作合并、模式拒绝和复位。测试也从脚本提取格式串进行协议往返检查，不执行游戏脚本。 另用 [Respawn Squirrel 解析检查](https://github.com/FFspiky/DS4AnyGame/tree/main/scripts/check-titanfall2)读取实际脚本，并用缺少结尾括号的样本验证能拒绝错误。解析通过仍需在游戏 VM 中编译与执行。
 
 **尚待离线实机验证**的是战役虚拟机编译、回调启动、Safe I/O 实际延迟和帧率开销、平台时钟精度、过场覆盖、读档及各武器计数更新顺序。公开资料没有保证所有武器逐发递增。连射计数清零、耗弹不同步、无限弹药或特殊能量武器可能漏报。不能用按键、普通震动或动作时长补齐。不要上传真实日志、游戏文件或截图。

@@ -74,10 +74,15 @@ class EquipmentChange(BaseModel):
     category: Literal["blade", "heavy", "shield", "bow", "crossbow", "staff"] | None = None
 
 
+class ClearReception(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    key: int
+
+
 class AdapterChange(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     key: int
-    action: Literal["install", "remove"]
+    action: Literal["install", "remove", "update"]
     offline: bool = False
     include_runtime: bool = False
 
@@ -340,6 +345,14 @@ def create_app(root, runtime, hardware=True, *, library=None):
         except (ValueError, OSError) as e:
             detail = str(e) if isinstance(e, ValueError) else "无法保存本机装备记录"
             raise HTTPException(409, detail) from e
+        return status()
+
+    @app.post("/api/reception/clear")
+    def clear_reception(s: ClearReception):
+        with switching:
+            if not identify(library.items.get(s.key)):
+                raise HTTPException(409, "该游戏没有可清空的接收记录")
+            engine.clear_reception(s.key)
         return status()
 
     @app.get("/api/library/{key}/{asset_name}")

@@ -41,7 +41,7 @@ let busy = false
 async function manage(g, action, includeRuntime, update) {
   if (busy) return
   const story = g.adapter === 'rdr2',
-    install = action === 'install'
+    install = action !== 'remove'
   const name = titles[g.adapter]
   let copy = install
     ? '请先退出游戏。将在游戏目录放入 DS4AnyGame 的适配文件，遇到不同版本的同名文件会停止安装。'
@@ -52,17 +52,24 @@ async function manage(g, action, includeRuntime, update) {
       : '请先退出游戏。程序会备份并移除自己生成的 GSI 配置，保留其他配置。'
   const offline = ['re4', 'ror2', 'sts2', 'wukong', 'titanfall2'].includes(g.adapter)
   if (g.adapter === 'wukong' && install)
-    copy += '\n\n仅放置 DS4AnyGame_Wukong 内的 main.lua 和 enabled.txt。后者会启用此模组。不更改 mods.txt。'
+    copy +=
+      '\n\n仅放置 DS4AnyGame_Wukong 内的 main.lua 和 enabled.txt。后者会启用此模组。不更改 mods.txt。'
   if (g.adapter === 'titanfall2' && install)
-    copy += '\n\n仅为已有的 Northstar 默认配置添加 DS4AnyGame.Campaign 清单和脚本。原版客户端不会加载它。'
+    copy +=
+      '\n\n仅为已有的 Northstar 默认配置添加 DS4AnyGame.Campaign 清单和脚本。原版客户端不会加载它。'
+  if (g.addon?.legacy)
+    copy =
+      '请完全退出游戏。仅处理与 0.4.0 发布包完全匹配的两个文件，先备份到 runtime/backups，再' +
+      (install ? '更新离线脚本。' : '移除旧版脚本。') +
+      '不改动其他模组、加载器和存档。'
   if (offline && install) copy += '\n\n仅限单人离线使用，进入多人游戏前请移除插件。'
-  if (g.adapter === 'sts2' && install)
-    copy += ' 游戏可能为模组创建单独的存档。请先确认存档安排。'
+  if (g.adapter === 'sts2' && install) copy += ' 游戏可能为模组创建单独的存档。请先确认存档安排。'
   if (g.adapter === 'sts1' && install)
     copy += '\n\n从 Steam 中选择 With Mods，只勾选 BaseMod 和本插件。'
   if (story) {
     if (install && includeRuntime)
-      copy += '\n\n将从本机已校验的 ScriptHookRDR2.zip 安装 ScriptHookRDR2.dll 和 dinput8.dll，不安装训练器。'
+      copy +=
+        '\n\n将从本机已校验的 ScriptHookRDR2.zip 安装 ScriptHookRDR2.dll 和 dinput8.dll，不安装训练器。'
     if (!install)
       copy += includeRuntime
         ? '\n\n同时移除本程序安装的 ScriptHookRDR2.dll 和 dinput8.dll。检测到其他 ASI 文件会停止操作。'
@@ -71,7 +78,7 @@ async function manage(g, action, includeRuntime, update) {
       copy +=
         '\n\n仅用于离线故事模式。安装后请勿进入 Red Dead Online。回到线上模式前必须移除插件、ScriptHook 与加载器。'
   }
-  const verb = install ? '安装' : '移除'
+  const verb = action === 'update' ? '更新' : install ? '安装' : '移除'
   if (
     !(await dialog(
       verb + name + (g.adapter === 'cs2' ? '配置' : '插件'),
@@ -79,7 +86,7 @@ async function manage(g, action, includeRuntime, update) {
       install && story
         ? '仅用于离线故事模式，继续安装'
         : install && offline
-          ? '仅用于单人离线，继续安装'
+          ? '仅用于单人离线，继续' + verb
           : '确认' + verb,
       true,
     ))
@@ -117,7 +124,15 @@ export function adapterPanel(g, update) {
   const state = elem('span')
   badge(
     state,
-    a.conflict ? '需核对版本' : g.adapter_ready ? '已安装' : a.installed ? '缺少前置组件' : '未安装',
+    a.conflict
+      ? '需核对版本'
+      : a.legacy
+        ? '旧版已安装'
+        : g.adapter_ready
+          ? '已安装'
+          : a.installed
+            ? '缺少前置组件'
+            : '未安装',
     g.adapter_ready && !a.conflict ? 'good' : a.conflict ? 'warn' : '',
   )
   line.append(title, state)
@@ -128,8 +143,7 @@ export function adapterPanel(g, update) {
   else {
     if (!a.ready && ['wukong', 'titanfall2'].includes(kind))
       desc.append(' 尚未识别到兼容的模组目录。可继续使用 Xbox 震动，程序不会安装加载器。')
-    else if (!a.ready && kind === 'sts2')
-      desc.append(' 当前游戏构建与适配器不匹配，已暂停安装。')
+    else if (!a.ready && kind === 'sts2') desc.append(' 当前游戏构建与适配器不匹配，已暂停安装。')
     else if (!a.ready && !a.story_cached)
       desc.append(
         kind === 'cs2'
@@ -147,6 +161,15 @@ export function adapterPanel(g, update) {
         ),
       )
     if (a.installed) {
+      if (a.legacy && a.ready)
+        actions.append(
+          button(
+            '更新离线脚本',
+            'RefreshCw',
+            () => manage(g, 'update', false, update),
+            'button primary',
+          ),
+        )
       if (a.story_owned)
         actions.append(
           button('移除插件及本程序安装的依赖', 'Trash2', () => manage(g, 'remove', true, update)),

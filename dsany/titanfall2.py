@@ -44,6 +44,11 @@ class _Frame:
     hits: int = 0
     loss: int = 0
     hit_at: int = 0
+    wall_running: int | None = None
+    has_soul: int = 0
+    shield: int = 0
+    shield_max: int = 0
+    doomed: int = 0
 
 
 def _uint(field):
@@ -60,9 +65,10 @@ def _ms(field):
 
 def _decode(raw, slot):
     w = raw.decode("ascii").split(" ")
+    # Keep existing v2 deployments usable. Missing fields mean unknown, not off.
+    fields = {"DS4AG_TF2/2": 28, "DS4AG_TF2/3": 33}.get(w[0])
     if (
-        len(w) not in (14, 28)
-        or w[:2] != ["DS4AG_TF2/2", "SP"]
+        not fields or len(w) not in (14, fields) or w[1] != "SP"
         or w[2] not in _MAPS
         or w[-2:] != ["END", w[5]]
     ):
@@ -80,7 +86,7 @@ def _decode(raw, slot):
     if len(w) == 14 and w[11] == "reset":
         return _Frame(*header)
     if (
-        len(w) != 28 or w[11] not in ("pilot", "titan")
+        len(w) != fields or w[11] not in ("pilot", "titan")
         or not re.fullmatch(r"-|[A-Za-z0-9_]{1,40}", w[16])
         or w[21] not in ("-", "fire", "reload", "melee")
     ):
@@ -88,6 +94,7 @@ def _decode(raw, slot):
     f = _Frame(
         *header, *map(_uint, w[12:16]), w[16], *map(_uint, w[17:21]),
         w[21], _ms(w[22]), _uint(w[23]), _uint(w[24]), _ms(w[25]),
+        *map(_uint, w[26:-2]),
     )
     if (
         not 0 < f.hp <= f.maximum
@@ -97,6 +104,11 @@ def _decode(raw, slot):
         or (not f.actions and f.action_at) or (f.actions and not origin <= f.action_at <= clock)
         or (not f.hits and (f.hit_at or f.loss))
         or (f.hits and not (origin <= f.hit_at <= clock and 0 < f.loss < f.maximum))
+        or any(bit > 1 for bit in (f.wall_running or 0, f.has_soul, f.doomed))
+        or (f.role == "titan" and f.wall_running)
+        or (f.role == "pilot" and f.has_soul)
+        or (not f.has_soul and (f.shield or f.shield_max or f.doomed))
+        or f.shield > f.shield_max
     ):
         raise ValueError("invalid sample fields")
     return f
@@ -114,6 +126,10 @@ def _events(f, old, age):
             cloaked=bool(f.cloak), reloading=bool(f.reload), melee_active=bool(f.melee),
         )
     ]
+    if f.role == "pilot" and f.wall_running is not None:
+        events[0]["wall_running"] = bool(f.wall_running)
+    if f.has_soul:
+        events[0].update(shield=f.shield, shield_max=f.shield_max, doomed=bool(f.doomed))
     if old is None:
         return events
 
@@ -129,6 +145,25 @@ def _events(f, old, age):
         events.append(dict(base, event=f.kind))
     if f.hits > old.hits and fresh(f.hit_at):
         events.append(dict(base, event="damage", intensity=f.loss / f.maximum))
+    # These are sampled state changes without a separate action timestamp.
+    # Drop discontinuities instead of guessing what occurred between snapshots.
+    if (
+        f.seq == old.seq + 1 and f.tick > old.tick and f.clock > old.clock
+        and age + (f.clock - old.clock) / 1000 <= _EDGE
+    ):
+        if f.role == "pilot":
+            if f.wall_running and old.wall_running == 0:
+                events.append(dict(base, event="wall_run"))
+            if f.cloak and not old.cloak:
+                events.append(dict(base, event="cloak"))
+        elif f.has_soul and old.has_soul:
+            if f.shield_max == old.shield_max and f.shield < old.shield:
+                events.append(dict(
+                    base, event="shield_loss" if f.shield else "shield_empty",
+                    intensity=(old.shield - f.shield) / f.shield_max,
+                ))
+            if f.doomed and not old.doomed:
+                events.append(dict(base, event="doomed"))
     return events
 
 
@@ -253,6 +288,13 @@ class Reader:
             return []
 
         old = last if self._expires else None
+        # Only the reader can distinguish an adjacent role transition from a
+        # new map, a missed loss of control or a stale snapshot after loading.
+        changed_role = (
+            old is not None and f.role != old.role and f.seq == old.seq + 1
+            and f.segment == old.segment + 1 and 0 < f.clock - old.clock
+            and age + (f.clock - old.clock) / 1000 <= _EDGE
+        )
         if old and (
             f.segment != old.segment or f.role != old.role or f.maximum != old.maximum
             or f.clock - old.clock > 400 or f.equipment < old.equipment or f.hits < old.hits
@@ -263,6 +305,8 @@ class Reader:
         if old and (f.weapon != old.weapon or f.equipment != old.equipment):
             self._release()
         events = _events(f, old, age)
+        if changed_role:
+            events[0]["role_changed"] = True
         self._expires = now + _FRESH - age
         return events
 

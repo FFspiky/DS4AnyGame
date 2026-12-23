@@ -187,6 +187,13 @@ def test_stale_edge_and_touch_do_not_extend_deadline(feed):
         frame(2, charge_id=10505),
         frame(2, released=True),
         frame(2, damage=101),
+        frame(2, schema=2),
+        frame(2, schema=2, dodge=101, branch=0),
+        frame(2, schema=2, dodge=0, branch=1),
+        frame(2, schema=2, dodge=0, branch=3, parry=99),
+        frame(2, schema=2, active=False, reason=0),
+        frame(2, schema=2, active=False, reason="unexpected text"),
+        frame(2, schema=2, active=False, reason=7),
     ],
 )
 def test_bad_samples_never_renew(feed, bad):
@@ -315,6 +322,73 @@ def test_lua_numeric_focus_no_guess_and_real_recovery(script):
     assert step()[1]["weapon"] == "light_recovery"
     assert rows[-1][0] == "demo/DS4AnyGame_Wukong/Scripts/" + FRAME.name
     assert rows[-1][1] == "wb" and "fake-" not in json.dumps(rows)
+
+
+def test_lua_precision_dodge_never_from_related_buffs_or_an_existing_marker(script):
+    g, rows, step = script
+    g.buffs[1020] = True
+    assert kinds(step()) == ["state"]
+    g.buffs[1020], g.buffs[1019] = False, True
+    assert kinds(step()) == ["state"]
+    g.buffs[1020] = True
+    assert step()[1]["weapon"] == "precise_dodge"
+    assert rows[-1][2]["schema"] == 2
+    for _ in range(5):
+        assert kinds(step()) == ["state"]
+    g.unavailable = True
+    step()
+    g.unavailable = False
+    assert kinds(step()) == ["state"]
+    g.buffs[1020] = False
+    step()
+    g.name, g.buffs[1020] = "fresh actor", True
+    assert kinds(step()) == ["reset", "state"]
+
+
+@pytest.mark.parametrize(
+    "observed,label",
+    [
+        ([287], "smash_counter"),
+        ([293, 295], "retreat_counter"),
+        ([], "see_through"),
+        ([293], "see_through"),
+        ([295], "see_through"),
+        ([287, 293, 295], "see_through"),
+        ([287, 295], "see_through"),
+    ],
+)
+def test_lua_branches_need_shared_success_and_unambiguous_same_sample(script, observed, label):
+    g, _, step = script
+    step()
+    for marker in observed:
+        g.buffs[marker] = True
+    assert kinds(step()) == ["state"]
+    g.buffs[288] = True
+    assert kinds(step()) == ["state"]
+    g.buffs[1007] = True
+    assert step()[1]["weapon"] == label
+    g.buffs[287], g.buffs[293], g.buffs[295] = False, True, True
+    assert kinds(step()) == ["state"]
+
+
+def test_lua_inactive_diagnostics_change_without_streaming_errors_or_paths(script, feed):
+    g, rows, step = script
+    step()
+    g.paused = True
+    assert step() == [RESET]
+    assert "暂停" in feed.reader.message
+    assert not step() and len(rows) == 2
+    g.standalone = False
+    assert not step() and "单人" in feed.reader.message
+    g.standalone, g.paused, g.stats[187] = True, False, None
+    assert not step() and "属性" in feed.reader.message
+    g.stats[187] = 1
+    assert kinds(step()) == ["state"] and feed.reader.message == ""
+    g.pc.IsLocalPlayerController = g.load('error("secret path")')
+    assert step() == [RESET] and "接口" in feed.reader.message
+    assert "secret" not in str(rows)
+    g.unload()
+    assert not feed.poll() and "卸载" in feed.reader.message
 
 
 def test_lua_gp_spell_and_hit_attribution(script):

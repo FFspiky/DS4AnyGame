@@ -29,6 +29,18 @@ WUKONG_ENV = Path("b1/Binaries/Win64/ue4ss")
 WUKONG_MOD = WUKONG_ENV / "Mods/DS4AnyGame_Wukong"
 TITAN_MOD = Path("R2Northstar/mods/DS4AnyGame.Campaign")
 CAMPAIGN_ENV = Path("R2Northstar/mods")
+# Exact file sets shipped in the public v0.4.0 archive, in SPECS order.
+# A partial installation, modified file or mixed revision cannot be upgraded.
+PREVIOUS_SCRIPTS = {
+    "wukong": (
+        "e93892f5888455d509ac9e4b6b7e08e1c399ab5e7cf67dc9982a9d01197eecde",
+        "bdb4350b2ecb4ffb18c1af177d699488d523adb15eac357a74ecb50b18b0ae98",
+    ),
+    "titanfall2": (
+        "9de53a894d44112f39077bf8e32b263f857e11d940d4a68f82b5e820cf098af2",
+        "623e0d4da7436a2852ec3daa48054f7080e06d170608fe985a423c82f7fd29af",
+    ),
+}
 SINGLE_PLAYER = {
     "wukong": (
         WUKONG_ENV / "UE4SS.dll",
@@ -310,7 +322,13 @@ class Addons:
                 for source, target in own
             ]
         )
-        conflict = any(target.exists() and not same for (_, target), same in zip(own, matches))
+        legacy = (
+            kind in PREVIOUS_SCRIPTS and not all(matches)
+            and tuple(digest(t) for _, t in own) == PREVIOUS_SCRIPTS[kind]
+        )
+        conflict = not legacy and any(
+            target.exists() and not same for (_, target), same in zip(own, matches)
+        )
         available = prerequisites(kind, root)
         story = kind == "rdr2"
         cached = bool(
@@ -321,7 +339,8 @@ class Addons:
         )
         return {
             "ready": available,
-            "installed": all(matches),
+            "installed": legacy or all(matches),
+            "legacy": legacy,
             "conflict": conflict,
             "available": kind == "cs2" or all(source.is_file() for source, _ in own),
             "story_cached": cached,
@@ -342,7 +361,8 @@ class Addons:
         return result
 
     def apply(self, kind, root, action, *, offline=False, include_runtime=False):
-        if kind not in SPECS or action not in ("install", "remove"):
+        upgrade = action == "update" and kind in PREVIOUS_SCRIPTS
+        if kind not in SPECS or (not upgrade and action not in ("install", "remove")):
             raise ValueError("无效的插件操作")
         root = _local_dir(root, _fixed_drives())
         if not root:
@@ -359,7 +379,7 @@ class Addons:
             raise ValueError("请先关闭 ModTheSpire 与游戏后再管理插件")
         if kind == "wukong" and running(root / "b1.exe", appid):
             raise ValueError("请先退出游戏及启动器")
-        if kind in ("ror2", "sts2", "re4", *SINGLE_PLAYER) and action == "install" and not offline:
+        if kind in ("ror2", "sts2", "re4", *SINGLE_PLAYER) and action != "remove" and not offline:
             raise ValueError("请先确认只在单人离线模式使用")
         if kind == "rdr2" and action == "install" and not offline:
             raise ValueError("请先确认仅使用离线故事模式")
@@ -379,6 +399,21 @@ class Addons:
         snapshot = self.describe(kind, root)
         if snapshot["conflict"]:
             raise ValueError("存在不同版本的同名插件，请先备份并手动移走原文件")
+        if upgrade and (not snapshot.get("legacy") or not snapshot["ready"]):
+            raise ValueError("请确认前置组件可用，并且旧版脚本完整匹配")
+        replacement = paths if upgrade else {}
+        if snapshot.get("legacy"):
+            if action == "install":
+                raise ValueError("已安装旧版脚本，请使用更新操作")
+            current = {}
+            for path, expected in zip(paths, PREVIOUS_SCRIPTS[kind], strict=True):
+                if digest(path) != expected:
+                    raise ValueError("旧版脚本已变化，已中止操作")
+                data = path.read_bytes()
+                if hashlib.sha256(data).hexdigest() != expected:
+                    raise ValueError("旧版脚本已变化，已中止操作")
+                current[path] = data
+            paths = current
         if action == "install":
             if include_runtime:
                 if not snapshot["story_cached"]:
@@ -428,17 +463,26 @@ class Addons:
             place(backup / path.relative_to(root), data)
             remove.append(path)
         removed = []
+        updated = []
         try:
             for path in remove:
                 if digest(path) != hashlib.sha256(paths[path]).hexdigest():
                     raise ValueError("文件已变化，已中止移除")
                 path.unlink()
                 removed.append(path)
+            for path, data in replacement.items():
+                place(path, data)
+                updated.append(path)
         except Exception:
+            for path in reversed(updated):
+                if digest(path) == hashlib.sha256(replacement[path]).hexdigest():
+                    path.unlink()
             for path in removed:
                 if not path.exists():
                     place(path, paths[path])
             raise
+        if upgrade:
+            return "已更新离线脚本，旧版备份在 runtime/backups 中"
         if include_runtime:
             self._receipt(root).unlink(missing_ok=True)
         return "已移除选定文件，备份在 runtime/backups 中"

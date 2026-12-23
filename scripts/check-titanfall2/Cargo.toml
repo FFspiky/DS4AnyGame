@@ -1,0 +1,8 @@
+[package]
+name = "campaign-syntax-check"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[dev-dependencies]
+sqparse = "=0.3.0"

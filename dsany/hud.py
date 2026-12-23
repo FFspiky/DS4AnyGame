@@ -2,17 +2,23 @@
 
 from pathlib import PureWindowsPath
 
+from . import elden_aim
 from .equipment import BOXES, fingerprint
 from .window_read import WindowReader
 
 PLANS = {
-    "sekiro": (("sekiro.exe",), ((65, 802, 535, 837), (600, 765, 1000, 794))),
-    "eldenring": (("Game", "eldenring.exe"), ((114, 29, 915, 85),)),
+    "sekiro": (
+        ("sekiro.exe",),
+        ((65, 802, 535, 837), (600, 765, 1000, 794), (84, 39, 330, 92), (600, 42, 1000, 71)),
+    ),
+    "eldenring": (("Game", "eldenring.exe"), ((114, 29, 915, 85), *elden_aim.BOXES)),
 }
 # Difference in reference pixels, direction, and minimum gap between short pulses.
 _CHANGES = {
     "hp": (10, -1, 0.24),
     "posture": (10, 1, 0.18),
+    "enemy_hp": (9, -1, 0.21),
+    "enemy_posture": (9, 1, 0.19),
     "fp": (7, -1, 0.22),
     "stamina": (12, -1, 0.32),
 }
@@ -31,14 +37,14 @@ def _colours(rgb, kind):
     return (r >= 63) & (g >= 30) & (r >= g) & (g * 10 > b * 15) & (r * 10 > b * 18)
 
 
-def _end(mask, start_min, start_max, minimum=10):
+def _end(mask, start_min, start_max, minimum=10, gap=2):
     """Require an anchored filled run with small gaps tolerated for JPEG/scaling noise."""
     import numpy as np
 
     hits = np.flatnonzero(mask)
     if hits.size < minimum or not start_min <= hits[0] <= start_max:
         return None
-    breaks = np.flatnonzero(np.diff(hits) > 3)
+    breaks = np.flatnonzero(np.diff(hits) > gap + 1)
     last = int(breaks[0]) if breaks.size else hits.size - 1
     if last + 1 < max(minimum, (hits[last] - hits[0]) * 0.86):
         return None
@@ -62,7 +68,7 @@ def _bar(img, kind, mid, anchor, tolerance):
     return end + 1 - anchor
 
 
-def _posture(img):
+def _posture(img, gap=2):
     """A neutral centre marker and two approximately symmetric warm-coloured halves."""
     import numpy as np
 
@@ -72,8 +78,8 @@ def _posture(img):
         return None
     mask = _colours(img, "posture")
     line = mask[13:18].sum(axis=0) >= 3
-    left = _end(line[197::-1], 0, 4, 4)
-    right = _end(line[203:], 0, 4, 4)
+    left = _end(line[197::-1], 0, 4, 4, gap)
+    right = _end(line[203:], 0, 4, 4, gap)
     if left is None or right is None or abs(left - right) > 6:
         return None
     extent = 3 + (left + right) // 2
@@ -82,10 +88,46 @@ def _posture(img):
     return extent
 
 
+def _markers(corner):
+    """Only count luminous centres surrounded by a red ring at fixed HUD positions."""
+    import numpy as np
+
+    y, x = np.ogrid[-8:9, -8:9]
+    radius = x * x + y * y
+    result = 0
+    for slot, col in enumerate((20, 45, 70, 95)):
+        r, g, b = corner[10:27, col - 8 : col + 9].astype(np.int16).transpose(2, 0, 1)
+        core = (r >= 205) & (g >= 100) & (r > g + 31) & (g > b + 29) & (radius <= 13)
+        ring = (r >= 140) & (g < 100) & (r >= g * 2) & (r >= b * 2)
+        ring &= (radius >= 25) & (radius <= 64)
+        if core.sum() >= 15 and ring.sum() >= 70:
+            result |= 1 << slot
+        elif core.sum() >= 8 or ring.sum() >= 36:
+            return None  # a faded or obstructed pip is not a lost pip
+    return result or None
+
+
+def _enemy(values, corner, centre):
+    markers = _markers(corner)
+    if not markers:
+        return
+    health = _bar(corner, "hp", 39, 12, (8, 18))
+    # The large bar must still have two dense, equal halves even when an effect
+    # obscures a short span. A nearly empty health bar may be unreadable.
+    posture = _posture(centre, gap=12)
+    if health is None and posture is None:
+        return
+    values["markers"] = markers
+    if health is not None:
+        values["enemy_hp"] = health
+    if posture is not None:
+        values["enemy_posture"] = posture
+
+
 def measure(game, regions):
     """Return lengths in 1600x900 reference pixels, never an unobserved maximum."""
     if game == "sekiro":
-        health, posture = regions
+        health, posture = regions[:2]
         hp = _bar(health, "hp", 16, 25, (18, 58))
         if hp is None:
             return None
@@ -93,9 +135,11 @@ def measure(game, regions):
         extent = _posture(posture)
         if extent is not None:
             values["posture"] = extent
+        if len(regions) == 4:
+            _enemy(values, *regions[2:])
         return values
     if game == "eldenring":
-        (image,) = regions
+        image = regions[0]
         values = {
             kind: _bar(image, kind, y, 16, (11, 22))
             for kind, y in (("hp", 13), ("fp", 29), ("stamina", 45))
@@ -113,12 +157,38 @@ class BarTracker:
         self.last = {}
         self.at = None
 
+    def _markers_changed(self, value, now):
+        if not value:
+            self.frames.pop("markers", None)
+            return False
+        # Two stable frames before and three after. One pip must disappear
+        # without the others moving. Never infer the final blow from an absent UI.
+        history = self.frames.setdefault("markers", [])
+        if history and history[-1] != value:
+            self.frames.pop("enemy_hp", None)
+            self.frames.pop("enemy_posture", None)
+        history.append(value)
+        if len(history) < 5:
+            return False
+        old = history.pop(0)
+        if (
+            history != [old, value, value, value]
+            or value & old != value
+            or (old ^ value).bit_count() != 1
+            or now - self.last.get("markers", -1) < 1
+        ):
+            return False
+        self.last["markers"] = now
+        return True
+
     def observe(self, values, now):
         if not values or self.at is None or not 0 < now - self.at < 0.24:
             self.frames.clear()
             self.last.clear()
         self.at = now
         result = []
+        if self._markers_changed(values.get("markers") if values else None, now):
+            result.append({"event": "fewer_markers"})
         for key, (minimum, sign, gap) in _CHANGES.items():
             if not values or key not in values:
                 self.frames.pop(key, None)
@@ -150,6 +220,7 @@ class Reader:
         self.icons = {}
         self.expected = None
         self.tracker = BarTracker()
+        self.aim = elden_aim.Tracker()
         self.message = ""
         self.was_visible = False
         self.unavailable = False
@@ -157,12 +228,14 @@ class Reader:
     def configure(self, root):
         self.expected = PureWindowsPath(root, *PLANS[self.game][0]) if root else None
         self.tracker = BarTracker()
+        self.aim = elden_aim.Tracker()
         self.was_visible = False
         self.icons = {}
 
     def poll(self, now, sides=()):
         self.icons = {}
         values = None
+        sight = None
         self.unavailable = False
         try:
             if self.expected:
@@ -175,7 +248,9 @@ class Reader:
                 regions = self.screen.read(self.expected, boxes)
                 if regions is not None:
                     values = measure(self.game, regions[: len(bars)])
-                    if values:
+                    if self.game == "eldenring" and len(regions) >= len(bars):
+                        sight = elden_aim.observe(regions[1 : len(bars)])
+                    if values and sight is None:
                         self.icons = {
                             side: fingerprint(strip)
                             for side, strip in zip(sides, regions[len(bars) :], strict=True)
@@ -188,15 +263,28 @@ class Reader:
             self.unavailable = True
             self.message = "窗口读取不可用，可尝试无边框窗口"
         events = self.tracker.observe(values, now)
-        if values:
+        counts, ammo = self.aim.update(sight, now)
+        if values or counts is not None:
             self.was_visible = True
-            self.message = "已识别" + "、".join(
-                {"hp": "生命", "fp": "专注", "stamina": "精力", "posture": "自身架势"}[k]
-                for k in values
-            )
-            return [{"game": self.game, "event": "state"}] + [
-                dict(event, game=self.game) for event in events
-            ]
+            state = {"game": self.game, "event": "state"}
+            if counts is not None:
+                state["reticle"] = True
+                events.extend(ammo)
+                self.message = "精确瞄准 · 弹药 " + " / ".join(
+                    str(n) if n is not None and n >= 0 else "—" for n in counts
+                )
+            else:
+                labels = {
+                    "hp": "生命",
+                    "fp": "专注",
+                    "stamina": "精力",
+                    "posture": "自身架势",
+                    "markers": "忍杀标记",
+                    "enemy_hp": "强敌生命",
+                    "enemy_posture": "强敌架势",
+                }
+                self.message = "已识别" + "、".join(labels[k] for k in values)
+            return [state] + [dict(event, game=self.game) for event in events]
         if self.was_visible:
             self.was_visible = False
             return [{"game": self.game, "event": "reset"}]

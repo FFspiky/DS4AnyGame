@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · Windows 上的 DualSense 蓝牙反馈控制台">
 
-**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.4.0/DS4AnyGame-0.4.0-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.4.0)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
+**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.5.0/DS4AnyGame-0.5.0-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.5.0)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
 
 </div>
 
@@ -47,16 +47,16 @@
 
 ## 四款 Steam 游戏的实验接入
 
-打开 **游戏库 → 游戏状态** 查看接入条件和最近事件。没有数据时仍可使用原来的震动方案。以下功能已做离线回放，**四款均待游戏内实测**。
+在 **游戏库 → 游戏状态** 选一段 **1.5 秒演示**，无需启动游戏就能试手感。每款提供两段，演示结束自动卸力。实际游玩后，展开 **接收记录** 可以检查本次运行收到了哪些状态和变化。演示不会写入记录。四款均已通过离线回放，**游戏内实测仍待完成**。没有新数据时保留原来的普通震动方案。
 
 | 游戏 | 信号与手感 |
 | --- | --- |
-| [黑神话：悟空](docs/wukong.zh-CN.md) | 单人离线脚本读取棍势、部分蓄力与收招、识破标记和法术起手。锁定目标失血可能来自队友或持续伤害。 |
-| [泰坦陨落 2](docs/titanfall2.zh-CN.md) | 单人战役脚本读取武器、射击计数和实际耗弹，区分换弹、铁驭与泰坦近战。 |
-| [只狼](docs/sekiro.zh-CN.md) | 自选识别生命和自身架势条变化。还不能区分弹反、普通格挡、架势崩溃或忍杀。 |
-| [艾尔登法环](docs/eldenring.zh-CN.md) | 自选识别生命、专注和精力条。可标注常用装备图标，匹配后自动切换左右扳机阻力。尚不能确认盾反、蓄力和放箭。 |
+| [黑神话：悟空](docs/wukong.zh-CN.md) | 单人脚本读取棍势、部分蓄力和收招、精准闪避、识破与退寸标记、法术起手。标记不足时保留共用提示。锁定目标失血无法确认伤害来自玩家。 |
+| [泰坦陨落 2](docs/titanfall2.zh-CN.md) | 单人战役脚本读取武器、射击计数和实际耗弹、换弹、近战、滑墙与隐身。铁驭和泰坦手感不同，护盾减少、耗尽、进入濒毁各有一段反馈。 |
+| [只狼](docs/sekiro.zh-CN.md) | 可选测量自身和强敌的生命条、架势条，强敌剩余忍杀标记减少时给双击。无法确认弹反、格挡、架势崩溃或忍杀动作。 |
+| [艾尔登法环](docs/eldenring.zh-CN.md) | 可选测量三条状态栏、标注左右手装备。出现精确瞄准准星时 R2 生效，单格弹药减少 1 时给短反馈。无法确认蓄力、盾反、拉弓或实际发射。 |
 
-[接入说明与隐私选项](docs/game-signals.zh-CN.md)　仅限单人离线。两个脚本需要已有的兼容模组环境，程序不会安装加载器。局部识别默认为关，只有逐款开启后才读取前台游戏窗口的指定区域。图像不保存、不上传。
+[接入说明与隐私选项](docs/game-signals.zh-CN.md)　仅限许可的离线单人环境。两个脚本需要已有的兼容模组环境，程序不会安装加载器。局部识别默认关闭，图像不保存、不上传。**从 0.4.0 升级**后如需使用扩展识别，须逐款重新开启。原有装备标注保留。
 
 ## 蓝牙原生桥接
 

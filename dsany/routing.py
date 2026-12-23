@@ -212,6 +212,8 @@ class GameRouter:
                 self.applied = self.failed = None
                 self.update(self.current, time.monotonic(), immediate=True)
             self.publish()
+            if hud is False:
+                self.engine.clear_reception(key)
             self.changed.set()
             return self.snapshot
 

@@ -159,7 +159,26 @@
                 <div id="signals-current" hidden><span id="signals-source"></span><span id="signals-message"></span></div>
                 <div id="signals-event" hidden><span>最近事件</span><span id="signals-last"></span></div>
               </div>
+                <details id="reception" hidden>
+                  <summary>
+                    <i data-i="ChevronRight"></i><span>接收记录</span>
+                    <span id="reception-total"></span>
+                  </summary>
+                  <div class="reception-body">
+                    <div class="fine" id="reception-states" hidden></div>
+                    <dl id="reception-list"></dl>
+                    <div class="fine" id="reception-empty">已收到状态，尚未观察到可触发反馈的变化。</div>
+                    <div class="reception-foot">
+                      <span class="fine" id="reception-info"></span>
+                      <button type="button" class="text secondary" id="reception-clear"><i data-i="RotateCcw"></i>清空计数</button>
+                    </div>
+                  </div>
+                </details>
               <div class="signal-tools">
+                  <div class="select-wrap">
+                    <select id="signals-scene" aria-label="模拟演示场景" aria-describedby="signals-demo-caption"></select>
+                    <i data-i="ChevronDown"></i>
+                  </div>
                 <button type="button" class="button" id="signals-demo" disabled><i data-i="Play"></i><span id="signals-demo-label">试手感</span></button>
                 <span class="fine" id="signals-demo-caption"></span>
                 <a id="signals-guide" target="_blank" rel="noopener noreferrer">接入说明 ↗</a>
@@ -169,7 +188,7 @@
                   <label for="game-hud" class="field-title">识别本游戏状态栏</label>
                   <input type="checkbox" class="toggle" role="switch" id="game-hud" aria-describedby="hud-info" autocomplete="off" disabled>
                 </div>
-                <div class="fine" id="hud-info">仅在本游戏位于前台时读取状态栏局部区域。<span id="hud-icons" hidden>如已录入图标，还会读取对应侧的图标区域。</span>切出即停，不保存或上传画面。</div>
+                <div class="fine" id="hud-info"><span id="hud-scope"></span><span id="hud-icons" hidden>如已录入图标，还会读取对应侧的图标区域。</span>切出即停，不保存或上传画面。</div>
               </div>
               <details id="equipment" hidden>
                 <summary>
@@ -299,10 +318,10 @@
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.4.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
+  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.5.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
   <dialog id="credits-dialog" aria-labelledby="credits-title">
     <div class="split"><h2 id="credits-title">关于 DS4AnyGame</h2><button class="icon-button" id="close-credits" aria-label="关闭"><i data-i="X"></i></button></div>
-    <p>控制台 v0.4.0 · 本机处理手柄输入、游戏遥测及自选的播放音频和状态栏。游戏封面来自本机 Steam 缓存。</p>
+    <p>控制台 v0.5.0 · 本机处理手柄输入、游戏遥测及自选的播放音频和状态栏。游戏封面来自本机 Steam 缓存。</p>
     <h3>模型与许可</h3>
     <p>3D 手柄由 <a href="https://sketchfab.com/3d-models/ps5-controller-b7bb9c5102a04cb0b1966c6d02bad7d6" target="_blank" rel="noopener noreferrer">Taohid Animation</a> 创作。使用 <a href="https://github.com/SafaElmali/dualsense-studio/blob/main/controller/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">SafaElmali 拆件版</a>，并在本程序中调整材质、光照和按键联动。遵循 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。</p>
     <div class="note">控制台使用 Three.js、Inter 和 Lucide。完整声明随程序附在 THIRD-PARTY-NOTICES.md 中。</div>

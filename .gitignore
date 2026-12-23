@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 runtime/
 build/
+scripts/check-titanfall2/target/
 dist/
 output/
 *.spec

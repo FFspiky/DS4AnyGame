@@ -1,5 +1,6 @@
 """Routing, freshness and tactile output for the four opt-in game sources."""
 
+import hashlib
 import json
 import os
 import threading
@@ -135,6 +136,20 @@ def test_rejected_consent_and_write_failure_leave_session_unchanged(router, monk
     assert not router.consents and router.engine.signal_hub is before
 
 
+def test_old_consent_does_not_enable_new_regions_or_invalidate_saved_gear(router):
+    for key in (814380, 1245620):
+        root = router.library.paths[key]
+        raw = str(key) + "\n" + os.path.normcase(os.path.normpath(root))
+        old = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        target = target_for(router.library.items[key], root, {key: old})
+        assert not target.enabled and target.equipment_id is None
+        game = router.library.items[key]
+        updated = target_for(game, root, {key: consent_id(game, root)})
+        assert updated.enabled
+        if key == 1245620:
+            assert updated.equipment_id == old
+
+
 @pytest.mark.parametrize("app", TITLES)
 def test_no_remote_event_impersonation(router, app):
     router.update(app, 1)
@@ -216,6 +231,8 @@ def test_malformed_reader_and_timing_overrun_do_not_lock_engine(router, monkeypa
     [
         (814380, "bar_posture"),
         (814380, "bar_hp"),
+        (814380, "bar_enemy_hp"),
+        (814380, "bar_enemy_posture"),
         (1245620, "bar_fp"),
         (1245620, "bar_stamina"),
         (1245620, "bar_hp"),
@@ -233,9 +250,47 @@ def test_bar_pulses_do_not_invent_combat(router, app, event):
     assert not e.signal_hub.state
 
 
+def test_marker_loss_is_a_short_double_pulse_and_does_not_claim_the_action(router):
+    router.configure(key=814380, hud=True)
+    router.update(814380, 1)
+    fx = accept(router, 2, dict(event="state"), dict(event="fewer_markers"))
+    assert fx.label == "强敌忍杀标记减少" and fx.amplitude_l > 0.65
+    assert router.engine.resolve(2.07).amplitude_l == 0
+    assert router.engine.resolve(2.095).amplitude_l > 0.4
+    assert router.engine.resolve(2.18).source == "idle"
+
+
+@pytest.mark.parametrize("slot", (1, 2))
+def test_elden_precision_mode_tension_and_release_only_on_the_r2_slot(router, slot):
+    router.configure(key=1245620, hud=True)
+    router.update(1245620, 1)
+    aim = dict(event="state", reticle=True)
+    ammo = dict(event=f"ammo_{slot}")
+    assert accept(router, 2, dict(event="state"), ammo).source == "idle"
+    tension = accept(router, 2.05, aim)
+    assert tension.right[0] == 0x21 and tension.left == OFF
+    assert tension.amplitude_l == tension.amplitude_r == 0
+    pulse = accept(router, 2.10, aim, ammo)
+    assert pulse.amplitude_r > pulse.amplitude_l > 0
+    assert pulse.right == (OFF if slot == 2 else tension.right)
+    assert "弹药" in pulse.label and "放箭" not in pulse.label
+    assert router.engine.resolve(2.20).right == tension.right
+    assert accept(router, 2.21, dict(event="reset")).right == OFF
+
+
 @pytest.mark.parametrize(
     "name",
-    ["heavy_recovery", "light_recovery", "spell", "locked_target_hp", "see_through", "charged_heavy"],
+    [
+        "heavy_recovery",
+        "light_recovery",
+        "spell",
+        "locked_target_hp",
+        "see_through",
+        "charged_heavy",
+        "precise_dodge",
+        "smash_counter",
+        "retreat_counter",
+    ],
 )
 def test_wukong_pulse_only_without_sustained_hum(router, name):
     router.update(2358720, 1)
@@ -300,6 +355,50 @@ def test_wukong_real_files_to_triggers_and_fallback(router):
     assert not hub.state
     e.rumble(200, 230)
     assert e.resolve(e.rumble_at).source == "rumble"
+
+
+def test_reset_in_same_poll_does_not_turn_a_new_save_into_a_focus_gain(router):
+    router.update(2358720, 1)
+    hub = router.engine.signal_hub
+    accept(router, 2, _wu(focus_level=1))
+    fx = accept(router, 2.05, dict(event="reset"), _wu(focus_level=3))
+    assert fx.source == "idle" and not hub.pulses and hub.status(2.05)["last"] == ""
+    assert accept(router, 2.10, _wu(focus_level=4)).label == "棍势升层"
+
+
+def test_starting_a_different_map_does_not_simulate_a_titan_transition(router):
+    router.update(1237970, 1)
+    hub = router.engine.signal_hub
+    accept(router, 2, _tf(), dict(event="fire"))
+    fx = accept(router, 2.1, dict(event="reset"), _tf(role="titan"))
+    assert fx.right != OFF and fx.amplitude_l == fx.amplitude_r == 0
+    assert not hub.pulses and hub.status(2.1)["last"] == ""
+
+
+@pytest.mark.parametrize(
+    "role,kind,label",
+    [
+        ("pilot", "wall_run", "滑墙"),
+        ("pilot", "cloak", "隐身"),
+        ("titan", "shield_loss", "护盾减少"),
+        ("titan", "shield_empty", "护盾耗尽"),
+        ("titan", "doomed", "濒毁"),
+    ],
+)
+def test_campaign_sensors_do_not_generate_fire_or_a_continuous_hum(router, role, kind, label):
+    router.update(1237970, 1)
+    state = _tf(role=role, shield=200, shield_max=500, doomed=kind == "doomed")
+    before = accept(router, 2, state)
+    onset = accept(router, 2.05, state, dict(event=kind, intensity=0.15))
+    assert label in onset.label and onset.amplitude_r > 0.10
+    assert onset.right == before.right and onset.left == before.left
+    hub = router.engine.signal_hub
+    if kind == "doomed":
+        assert "濒毁" in hub.status(2.05)["message"]
+        assert router.engine.resolve(2.16).amplitude_l == 0
+        assert router.engine.resolve(2.205).amplitude_l > 0
+    after = accept(router, 2.35, state)
+    assert after.amplitude_l == after.amplitude_r == 0
 
 
 @pytest.mark.parametrize(
@@ -393,3 +492,63 @@ def test_local_api_consent_without_exposing_paths_or_screen_data(tmp_path):
         assert post("equipment", key=814380, action="clear").status_code == 422
         assert post("routing", key=1245620, hud=False).json()["equipment"]["can_learn"] is False
         assert str(tmp_path) not in str(data())
+
+
+def test_receipt_counts_sensor_changes_only_and_survives_leaving_game(router, tmp_path):
+    e = router.engine
+    router.update(2358720, 1)
+    assert not e.status()["reception"]
+    baseline = _wu(event="charge", draw=0.55)
+    accept(router, 2, baseline)
+    accept(router, 2.05, baseline, dict(event="impact", weapon="precise_dodge"))
+    accept(router, 2.06, dict(event="reset"))
+    initial = e.status()["reception"]
+    assert initial == [dict(id=2358720, frames=2, seen=["棍势蓄力"], changes={"精准闪避标记": 1})]
+    router.update(1237970, 3)
+    accept(router, 3, _tf(weapon="private_sample_name", aim=1), dict(event="fire"))
+    report = e.status()["reception"]
+    assert len(report) == 2 and report[0] == initial[0]
+    assert "private_sample_name" not in str(report) and str(tmp_path) not in str(report)
+    router.update(None, 4, immediate=True)
+    assert not e.signal_hub and e.status()["reception"] == report
+    e.clear_reception(2358720)
+    assert e.status()["reception"] == report[1:]
+    router.update(2358720, 5)
+    accept(router, 5, _wu())
+    assert initial[0]["frames"] == 2 and e.status()["reception"][0]["frames"] == 1
+    assert not Engine(tmp_path).status()["reception"]
+
+
+def test_revoke_hud_consent_erases_counts_after_exit_and_keeps_other_games(router):
+    e = router.engine
+    for key in (814380, 1245620):
+        router.configure(key=key, hud=True)
+        router.update(key, 1)
+        accept(router, 2, dict(event="state"), dict(event="bar_hp", pixels=13))
+    assert len(e.status()["reception"]) == 2
+    router.configure(key=814380, hud=False)
+    assert [r["id"] for r in e.status()["reception"]] == [1245620]
+    router.configure(key=1245620, hud=False)
+    assert not e.status()["reception"] and not e._can_read(e.signal_hub)
+
+
+def test_reception_clear_is_local_and_does_not_disarm_or_export_data(tmp_path):
+    app = server.create_app(tmp_path, tmp_path / "cfg", hardware=False, library=library(tmp_path))
+    headers = {"X-DSAny-Token": app.state.token}
+    url = "/api/reception/clear"
+    with TestClient(app) as c:
+        router = app.state.router
+        e = router.engine
+        e.device.status["connected"] = True
+        router.update(1237970, 1)
+        before = accept(router, 2, _tf(), dict(event="fire"))
+        assert c.get("/api/status").json()["reception"][0]["changes"] == {"铁驭开火": 1}
+        assert "reception" not in c.get("/api/diagnostics").text
+        assert c.post(url, json={"key": 1237970}).status_code == 403
+        assert c.post(url, headers=headers, json={"key": "1237970"}).status_code == 422
+        assert c.post(url, headers=headers, json={"key": 124}).status_code == 409
+        assert c.post(url, headers=headers, json={"key": 1237970}).json()["reception"] == []
+        assert e.resolve(2).right == before.right
+        assert e.signal_hub.state["role"] == "pilot"
+        accept(router, 2.04, _tf())
+        assert e.status()["reception"][0]["frames"] == 1

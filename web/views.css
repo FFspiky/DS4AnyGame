@@ -357,11 +357,21 @@
   background: var(--panel);
   color: var(--purple);
 }
+.signal-tools .select-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+.signal-tools select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 36px;
+  font-size: 13px;
+}
 .signal-tools .button:disabled {
-  opacity: .6;
+  opacity: 0.6;
 }
 .signal-tools .fine {
-  flex: 1 1 12rem;
+  flex: 1 1 9rem;
   margin: 0;
 }
 .signal-tools a {
@@ -411,13 +421,13 @@
 #game-hud {
   flex: none;
 }
-#equipment {
+:is(#equipment, #reception) {
   border-top: 1px solid var(--line);
   padding-top: 4px;
   margin: 4px 0 -6px;
   min-width: 0;
 }
-#equipment summary {
+:is(#equipment, #reception) summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -428,30 +438,32 @@
   cursor: pointer;
   list-style: none;
 }
-#equipment summary::-webkit-details-marker {
+:is(#equipment, #reception) summary::-webkit-details-marker {
   display: none;
 }
-#equipment summary:focus-visible {
+:is(#equipment, #reception) summary:focus-visible {
   outline: 2px solid var(--purple);
   outline-offset: 2px;
   border-radius: 6px;
 }
-#equipment summary svg {
+:is(#equipment, #reception) summary svg {
   width: 16px;
   height: 16px;
   color: var(--purple);
 }
-#equipment[open] summary svg {
+:is(#equipment, #reception)[open] summary svg {
   transform: rotate(90deg);
 }
 #equipment-count,
+#reception-total,
 #equipment-timer {
   padding: 2px 8px;
   border-radius: 7px;
   font-size: 12px;
   white-space: nowrap;
 }
-#equipment-count {
+#equipment-count,
+#reception-total {
   color: var(--secondary);
   background: var(--panel-2);
 }
@@ -459,6 +471,51 @@
   margin-left: auto;
   color: var(--purple);
   background: var(--subtle);
+}
+#reception-total {
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+  white-space: normal;
+}
+.reception-body {
+  display: grid;
+  gap: 9px;
+  padding-bottom: 14px;
+}
+#reception-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr));
+  gap: 6px;
+  margin: 0;
+}
+#reception-list div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#reception-list dd {
+  color: var(--purple);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.reception-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.reception-foot .fine {
+  flex: 1 1 160px;
+}
+.reception-foot button {
+  min-height: 36px;
 }
 .equipment-body {
   display: grid;
@@ -515,7 +572,7 @@
   .equipment-controls .button {
     grid-column: 1 / -1;
   }
-  #equipment summary,
+  :is(#equipment, #reception) summary,
   .equipment-controls select,
   .equipment-controls .button,
   #equipment-clear {

@@ -10,6 +10,12 @@ struct DS4AG_TF2_Frame
     int maximum
     bool cloaked
     bool melee
+    bool wallRunning
+    bool hasSoul
+    int chassis
+    int shield
+    int shieldMax
+    bool doomed
     string weapon = "-"
     int gun
     bool aim
@@ -69,6 +75,28 @@ DS4AG_TF2_Frame function DS4AG_TF2_Sample()
     f.titan = pilot.IsTitan()
     f.cloaked = pilot.IsCloaked()
     f.melee = pilot.PlayerMelee_IsAttackActive()
+    if ( f.titan )
+    {
+        // Only the locally controlled Titan, never the AI companion or a rodeo target.
+        entity soul = pilot.GetTitanSoul()
+        if ( IsValid( soul ) && soul.GetTitan() == pilot )
+        {
+            int shield = soul.GetShieldHealth()
+            int shieldMax = soul.GetShieldHealthMax()
+            if ( shield >= 0 && shield <= shieldMax )
+            {
+                f.hasSoul = true
+                f.chassis = soul.GetEncodedEHandle()
+                f.shield = shield
+                f.shieldMax = shieldMax
+                f.doomed = soul.IsDoomed()
+            }
+        }
+    }
+    else
+    {
+        f.wallRunning = pilot.IsWallRunning()
+    }
     entity gun = pilot.GetActiveWeapon()
     if ( !IsValid( gun ) || gun.GetWeaponOwner() != pilot || gun.IsWeaponOffhand() )
         return f
@@ -142,6 +170,8 @@ string function DS4AG_TF2_Data( DS4AG_TF2_Frame f, DS4AG_TF2_Edges edges )
         f.reloading ? 1 : 0, edges.actions )
     data += edges.kind + format( " %.3f %i %i %.3f", edges.actionAt, edges.hits,
         edges.loss, edges.hitAt )
+    data += format( " %i %i %i %i %i", f.wallRunning ? 1 : 0, f.hasSoul ? 1 : 0,
+        f.shield, f.shieldMax, f.doomed ? 1 : 0 )
     return data
 }
 
@@ -192,7 +222,8 @@ void function DS4AG_TF2_Observe( string levelName )
             continue
 
         bool baseline = restart || old.valid != f.valid || f.actor != old.actor ||
-            old.titan != f.titan || old.maximum != f.maximum
+            old.titan != f.titan || old.maximum != f.maximum ||
+            old.hasSoul != f.hasSoul || old.chassis != f.chassis
         if ( baseline )
         {
             segment++
@@ -207,7 +238,9 @@ void function DS4AG_TF2_Observe( string levelName )
             int equipment = edges.equipment
             DS4AG_TF2_Compare( old, f, edges, stamp )
             if ( actions != edges.actions || hits != edges.hits || equipment != edges.equipment ||
-                 f.aim != old.aim || f.cloaked != old.cloaked || f.reloading != old.reloading )
+                 f.aim != old.aim || f.cloaked != old.cloaked || f.reloading != old.reloading ||
+                 f.melee != old.melee || f.wallRunning != old.wallRunning ||
+                 f.shield != old.shield || f.shieldMax != old.shieldMax || f.doomed != old.doomed )
                 dirty = true
         }
         old = f
@@ -217,7 +250,7 @@ void function DS4AG_TF2_Observe( string levelName )
             continue
 
         sequence++
-        string header = "DS4AG_TF2/2 SP " + levelName
+        string header = "DS4AG_TF2/3 SP " + levelName
         header += format( " %i %.3f %i %i", born, origin, sequence, segment )
         header += format( " %i %.3f %.3f %.3f ", second, stamp - anchor, stamp, tick )
         string payload = header + DS4AG_TF2_Data( f, edges ) + format( " END %i", sequence )

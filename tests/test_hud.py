@@ -28,6 +28,72 @@ def _sekiro(hp=147, posture=75):
     return [a, b]
 
 
+def _boss(slots=(0, 1), hp=206, posture=96):
+    corner = np.full((53, 246, 3), 29, dtype=np.uint8)
+    corner[34:44, 12 : 12 + hp] = [96, 34, 32]
+    y, x = np.ogrid[:53, :246]
+    for slot in slots:
+        distance = (x - 20 - 25 * slot) ** 2 + (y - 18) ** 2
+        corner[distance <= 75] = [203, 32, 21]
+        corner[distance <= 13] = [248, 168, 94]
+    return _sekiro() + [corner, _sekiro(posture=posture)[1]]
+
+
+def test_two_boss_bars_and_marker_anchor_are_independent_of_player_bars():
+    values = measure("sekiro", _boss())
+    assert values == dict(hp=147, posture=75, markers=0b11, enemy_hp=206, enemy_posture=96)
+    # A window in front of the upper bars must not erase the player's own HUD.
+    player = dict(hp=147, posture=75)
+    assert measure("sekiro", _boss(())) == player
+    assert measure("sekiro", _boss(hp=0, posture=0)) == player
+    cropped = _boss()
+    cropped[2][10:27, 41:49] = [170, 28, 19]
+    assert measure("sekiro", cropped) == player
+    cropped[2][10:27] = [248, 168, 94]
+    assert measure("sekiro", cropped) == player
+
+
+@pytest.mark.parametrize("remaining", [(0,), (1,)])
+def test_only_one_stable_lost_marker_cues(remaining):
+    reader = Reader("sekiro")
+    reader.configure(r"C:\Games\Sekiro")
+    frames = iter([_boss()] * 3 + [_boss(remaining)] * 9)
+    reader.screen = SimpleNamespace(read=lambda *_: next(frames))
+    pulses = [row for i in range(12) for row in reader.poll(10 + 0.05 * i) if row["event"] != "state"]
+    assert pulses == [{"game": "sekiro", "event": "fewer_markers"}]
+
+
+@pytest.mark.parametrize(
+    "series",
+    [
+        [3, 3, 0, 0, 0],
+        [3, 3, 1, 1, 3],
+        [3, 3, 4, 4, 4],
+        [7, 7, 1, 1, 1],
+        [1, 1, 3, 3, 3],
+        [3, 3, None, 1, 1, 1],
+        [1, 3, 1, 1, 1],
+    ],
+)
+def test_missing_replaced_flickering_or_multiple_markers_are_not_a_verdict(series):
+    tracker = BarTracker()
+    for n, mask in enumerate(series):
+        assert not tracker.observe(dict(markers=mask) if mask is not None else None, n * 0.05)
+
+
+def test_marker_change_and_time_gap_rebaseline_enemy_bars():
+    tracker = BarTracker()
+    for n, mask, hp in [
+        (1, 3, 190),
+        (1.05, 3, 190),
+        (1.10, 1, 50),
+        (1.15, 1, 50),
+        (2.0, 1, 24),
+        (2.05, 1, 24),
+    ]:
+        assert not tracker.observe(dict(markers=mask, enemy_hp=hp), n)
+
+
 @pytest.mark.parametrize("size", [(1280, 720), (1600, 900), (1920, 1080), (2560, 1440), (3840, 2160)])
 def test_hud_strips_only(size):
     x, y, w, h = scale_bounds((114, 29, 915, 85), size)
@@ -85,6 +151,8 @@ def test_no_claims_on_hidden_shifted_or_noisy_interface():
     [
         ("hp", 160, 102),
         ("posture", 43, 107),
+        ("enemy_posture", 50, 80),
+        ("enemy_hp", 185, 141),
         ("fp", 132, 116),
         ("stamina", 201, 140),
     ],

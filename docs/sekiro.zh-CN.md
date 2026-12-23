@@ -1,10 +1,16 @@
 # 《只狼：影逝二度》离线战斗事件核查
 
-[Steam 814380](https://store.steampowered.com/app/814380/Sekiro_Shadows_Die_Twice__GOTY_Edition/) 继续保留 B 级普通震动。0.4.0 新增独立的局部状态栏识别。当前未找到可直接验证以下四种战斗判定的实时事件格式，未将其列为 A 级。
+[Steam 814380](https://store.steampowered.com/app/814380/Sekiro_Shadows_Die_Twice__GOTY_Edition/) 保留 B 级普通震动。0.5.0 增加了对强敌生命条、架势条与剩余忍杀标记的局部测量。尚无可直接确认四种战斗判定的实时来源，未将其列为 A 级。
 
 ## 游戏中可用的状态
 
-在 **游戏库 → 只狼 → 游戏状态** 单独开启识别。根据[官方画面说明](https://www.fromsoftware.jp/manual/sekiroshadowsdietwice/win/screen.html)，只测量左下角生命条和画面下方自身架势条。生命条明显下降时双侧给出低频短反馈。架势条要求中心标记与左右两边的填充同时可辨，快速上涨时给偏左的短促反馈。隐藏、只剩单边或画面切换均可能漏读。请在单人离线环境使用，详见[开启、关闭及隐私说明](game-signals.zh-CN.md)。
+在 **游戏库 → 只狼 → 游戏状态** 单独开启识别。程序按[官方画面说明](https://www.fromsoftware.jp/manual/sekiroshadowsdietwice/win/screen.html)核对前台游戏窗口中的四块区域。请在允许的单人离线环境使用，详见[开启、关闭及隐私说明](game-signals.zh-CN.md)。
+
+- 左下生命条明显缩短，双侧低频下沉。下方自身架势快速上涨，左侧短冲击。
+- 左上出现可辨的强敌红色圆形标记，并且能读到该处生命条或上方双侧架势条，才采用强敌数据。强敌生命条缩短，右侧中等冲击。强敌架势快速上涨，右侧高频轻点。读架势时要求中心和两侧填充符合布局。
+- 强敌标记在变化前连续两帧、变化后连续三帧稳定，且仅消失一枚、其他位置不变时，给一组低频双击。若全部消失、界面淡出、遮挡、断流或切换阶段，可能没有提示。这个保守条件会漏掉最后一枚，能减少离开战斗时的误报。
+
+在[接收记录](game-signals.zh-CN.md)中分别检查“强敌架势上升”“强敌生命条减少”和“强敌忍杀标记减少”。计数只能说明画面发生了相应变化。
 
 ## 四种判定需要哪些证据
 
@@ -34,6 +40,8 @@
 ### 社区触觉输出
 
 [Sekiro Haptics 的公开说明](https://github.com/MHKim-mods/sekiro-haptics/blob/main/README.md)列出了格挡与弹反。[alpha.9](https://github.com/MHKim-mods/sekiro-haptics/releases/tag/v0.1.0-alpha.9) 与 [alpha.8](https://github.com/MHKim-mods/sekiro-haptics/releases/tag/v0.1.0-alpha.8) 发行包的说明列出逐次防御诊断文件 `guard_log.jsonl`、义手日志和控制台输出。说明没有给出可核验的玩家与敌方字段、事件枚举、动作时间和刷新间隔，也没有给出架势崩溃或忍杀的日志契约。当前版本不读取这些文件，不运行该工具。日志可能包含设备信息，请勿上传原始记录。
+
+[Precise Deflect Flash 的说明](https://www.nexusmods.com/sekiro/mods/2867?tab=description)也提到了用于诊断的 `timeline.csv`。未找到同时说明判定归属、字段和实时刷新规则的公开格式，未安装或读取。
 
 ### 速通分段与挑战统计
 

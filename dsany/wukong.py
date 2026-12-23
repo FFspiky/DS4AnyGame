@@ -19,6 +19,15 @@ _SPELLS = {10095, 10505, 10507, 10509, 10516, 10518, 10519, 10520, 10521}
 _CHARGE = {*range(10835, 10840), *range(10870, 10880)}
 _HEADER = {"schema", "game", "session", "sent", "seq", "tick", "segment", "active"}
 _MARKERS = ("heavy", "light", "spell", "impact", "damage", "parry")
+_BRANCHES = ("see_through", "smash_counter", "retreat_counter")
+_INACTIVE = {
+    1: "等待本地悟空角色",
+    2: "未确认单人模式，已停用",
+    3: "暂停、菜单或过场",
+    4: "角色属性暂不可用",
+    5: "游戏接口不可用，请核对脚本和游戏版本",
+    6: "脚本已卸载",
+}
 _BODY = {
     "level",
     "cap",
@@ -43,10 +52,13 @@ def _decode(data):
     f = json.loads(data.decode("ascii"), object_pairs_hook=_object)
     if not isinstance(f, dict) or type(f.get("active")) is not bool:
         raise ValueError("not a frame")
-    if f.keys() != (_HEADER | _BODY if f["active"] else _HEADER):
-        raise ValueError("wrong fields")
-    if f["schema"] != 1 or f["game"] != "wukong":
+    if f.get("schema") not in (1, 2) or f.get("game") != "wukong":
         raise ValueError("wrong source")
+    fields = _HEADER | (_BODY if f["active"] else set())
+    if f["schema"] == 2:
+        fields.update(("dodge", "branch") if f["active"] else ("reason",))
+    if f.keys() != fields:
+        raise ValueError("wrong fields")
     session = f["session"]
     if not isinstance(session, str) or not 1 <= len(session) <= 48 or not session.isascii():
         raise ValueError("invalid session")
@@ -56,7 +68,13 @@ def _decode(data):
     if not f["seq"] or not f["sent"]:
         raise ValueError("invalid clock")
     if not f["active"]:
+        if f["schema"] == 2 and f["reason"] not in _INACTIVE:
+            raise ValueError("invalid status")
         return f
+    if f.get("dodge", 0) > f["tick"] or (
+        f.get("branch", 0) and (not f["parry"] or f["branch"] >= len(_BRANCHES))
+    ):
+        raise ValueError("invalid defence marker")
     if not f["segment"] or not 1 <= f["cap"] <= 8 or max(f["level"], f["pre_level"]) > f["cap"]:
         raise ValueError("invalid focus level")
     if not 1 <= f["limit_milli"] <= 10**9 or f["focus_milli"] > f["limit_milli"]:
@@ -164,8 +182,10 @@ def _events(f, previous, age):
         pulse("impact", "locked_target_hp", 0.35, 75)
     if recent("damage"):
         pulse("damage", "player_hp", 0.65, 170)
+    if "dodge" in f and recent("dodge"):
+        pulse("impact", "precise_dodge", 0.34, 89)
     if recent("parry"):
-        pulse("impact", "see_through", 0.91, 125)
+        pulse("impact", _BRANCHES[f.get("branch", 0)], 0.91, 125)
     return result
 
 
@@ -179,6 +199,7 @@ class Reader:
         self._retired = deque(maxlen=32)
         self._session = None
         self._seq = self._tick = self._segment = 0
+        self.message = ""
 
     def configure(self, game_root_or_None):
         path = (
@@ -187,6 +208,7 @@ class Reader:
             else None
         )
         if path != self._path:
+            self.message = ""
             self._pending |= self._previous is not None
             self._path = path
             self._previous = self._last_file = None
@@ -229,6 +251,7 @@ class Reader:
             sample = _read(self._path, self._last_file)
         except FileNotFoundError:
             reset()
+            self.message = "等待离线脚本生成状态文件"
             return events
         except (ValueError, OSError, RecursionError):
             # Partial or locked files never refresh the active state's lifetime.
@@ -240,10 +263,13 @@ class Reader:
             return events
         if not f["active"]:
             reset()
+            self.message = "脚本上次报告 · " + _INACTIVE.get(f.get("reason"), "暂无角色状态")
             return events
+        self.message = ""
         p = self._previous
         if p and (
             p["session"] != f["session"]
+            or p["schema"] != f["schema"]
             or p["segment"] != f["segment"]
             or f["tick"] - p["tick"] > _GAP_MS
         ):

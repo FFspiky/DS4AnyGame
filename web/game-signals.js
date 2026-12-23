@@ -1,11 +1,11 @@
-import { $, badge, dialog, txt } from './common.js'
+import { $, badge, dialog, elem, txt } from './common.js'
 import { equipmentPanel, initEquipment } from './equipment.js'
 
 const demos = {
-  demo_eldenring: '右手弓阻力与三种条长变化',
-  demo_sekiro: '两次架势上涨与生命减少',
-  demo_wukong: '棍势升层与蓄力转重棍',
-  demo_titanfall2: '铁驭连射与泰坦开火',
+  demo_eldenring: ['右手弓与三条状态栏', '精确瞄准与两格弹药变化'],
+  demo_sekiro: ['自身架势与生命', '强敌架势、生命与忍杀标记'],
+  demo_wukong: ['棍势升层与蓄力转重棍', '精准闪避、识破与退寸'],
+  demo_titanfall2: ['铁驭连射与泰坦开火', '护盾受损、耗尽与濒毁'],
 }
 let demo = null
 let pendingDemo = false
@@ -18,6 +18,46 @@ const states = {
 const saving = new Set()
 let hudGame = null
 let equipment = null
+let reportID = null
+let changesKey = ''
+
+function reception(g, status, examples) {
+  const enabled = !examples && g?.signals && (!g.signals.hud || g.signals.enabled)
+  const data = enabled && status?.reception?.find((row) => row.id === g.id && row.frames > 0)
+  const panel = $('reception')
+  if (reportID !== data?.id) {
+    panel.open = false
+    $('reception-list').replaceChildren()
+    changesKey = ''
+  }
+  reportID = data?.id
+  panel.hidden = !data
+  if (!data) return
+  const rows = Object.entries(data.changes)
+  const total = rows.reduce((sum, [, n]) => sum + n, 0)
+  txt(
+    'reception-total',
+    data.frames.toLocaleString('zh-CN') + ' 帧 · ' + total.toLocaleString('zh-CN') + ' 次变化',
+  )
+  $('reception-states').hidden = !data.seen.length
+  txt('reception-states', '已观察到' + data.seen.join('、'))
+  txt(
+    'reception-info',
+    (g.signals.hud ? '仅统计界面变化' : '仅统计脚本信号') + '，不含模拟演示。退出程序后清空。',
+  )
+  $('reception-empty').hidden = !!rows.length
+  $('reception-list').hidden = !rows.length
+  const signature = JSON.stringify(rows)
+  if (signature === changesKey) return
+  changesKey = signature
+  $('reception-list').replaceChildren(
+    ...rows.map(([name, hits]) => {
+      const row = elem('div')
+      row.append(elem('dt', '', name), elem('dd', '', hits.toLocaleString('zh-CN')))
+      return row
+    }),
+  )
+}
 
 export const hasSignals = (g) => !!g?.signals && Object.keys(g.signals).length > 0
 
@@ -33,9 +73,24 @@ function syncSwitch() {
 
 export function initGameSignals(postChange, refresh) {
   initEquipment(postChange)
+  $('reception-clear').onclick = async () => {
+    const key = reportID
+    if (!key || !$('offline').hidden) return
+    if (
+      !(await dialog(
+        '清空本游戏的接收记录？',
+        '只清空这款游戏的临时计数，当前反馈和装备记录会保留。',
+        '清空计数',
+        true,
+      ))
+    )
+      return
+    if (reportID !== key || !$('offline').hidden) return
+    await postChange('reception/clear', { key }, '已清空本游戏的接收记录')
+  }
   $('signals-demo').onclick = async () => {
-    const selected = demo
-    if (pendingDemo || !selected || $('signals-demo').disabled || !$('offline').hidden) return
+    if (pendingDemo || !demo || $('signals-demo').disabled || !$('offline').hidden) return
+    const selected = demo + ($('signals-scene').selectedIndex === 1 ? '_extra' : '')
     pendingDemo = true
     $('signals-demo').disabled = true
     try {
@@ -59,10 +114,12 @@ export function initGameSignals(postChange, refresh) {
           g.title +
           '」。\n\n' +
           (icons
-            ? '仅在游戏位于前台时读取生命、专注和精力条的局部区域。如已记住装备图标，还会读取已录入侧的图标区域。'
-            : '只在本游戏窗口位于前台时读取状态栏局部区域，识别生命和自身架势条的长度变化。') +
+            ? '仅在游戏位于前台时读取三条状态栏、中央准星的上下两小块和左下角两个弹药格。如已记住装备图标，还会读取已录入侧的图标区域。'
+            : '只在本游戏窗口位于前台时读取四处状态栏区域，识别自己和强敌的生命条、架势条，以及强敌的忍杀标记。') +
           '切出窗口即停止，不保存或上传画面。\n\n' +
-          (icons ? '状态条不能确认动作结果。记住装备图标需另行确认。' : '无法确认完美格挡或武器类别。') +
+          (icons
+            ? '状态条不能确认动作结果。记住装备图标需另行确认。'
+            : '标记变化无法确认忍杀或弹反动作。') +
           '可随时在本游戏的“游戏状态”中关闭。',
         '仅为本游戏开启',
         true,
@@ -105,6 +162,7 @@ export function gameSignals(g, status, examples) {
   const live = status?.game_signals
   const info = hasSignals(g) ? g.signals : null
   const panel = $('game-signals')
+  reception(g, status, examples)
   if (!info && panel.hidden) return
   panel.hidden = !info
   hudGame = info?.hud === true && !examples ? g : null
@@ -113,7 +171,11 @@ export function gameSignals(g, status, examples) {
   syncSwitch()
   if (!info) return
 
-  demo = Object.hasOwn(demos, info.demo) ? info.demo : null
+  const next = Object.hasOwn(demos, info.demo) ? info.demo : null
+  if (demo !== next) {
+    $('signals-scene').replaceChildren(...(demos[next] || []).map((label) => elem('option', '', label)))
+    demo = next
+  }
   const direct = ['native', 'usb'].includes(status?.mode)
   const ready = !examples && !direct && !!status?.enabled && !!status?.device?.connected
   const demoButton = $('signals-demo')
@@ -128,7 +190,7 @@ export function gameSignals(g, status, examples) {
           ? '等待手柄'
           : ''
   txt('signals-demo-label', '试手感 · 1.5 秒')
-  txt('signals-demo-caption', (notice ? notice + ' · ' : '') + '模拟演示　' + (demos[demo] || ''))
+  txt('signals-demo-caption', notice ? '模拟演示 · ' + notice : '模拟演示，不计入接收记录')
   const guide = $('signals-guide')
   const link =
     demo && info.demo === 'demo_' + info.guide
@@ -140,6 +202,13 @@ export function gameSignals(g, status, examples) {
   txt('signals-description', info.description)
   txt('signals-notes', info.notes)
   $('signals-notes').hidden = !info.notes
+  if (info.hud)
+    txt(
+      'hud-scope',
+      info.equipment
+        ? '前台仅读取状态栏、准星区域和两个弹药格。'
+        : '前台仅读取自身和强敌状态栏、忍杀标记。',
+    )
 
   const match = !examples && live && live.id === g.id && Object.hasOwn(states, live.state) ? live : null
   const idle = examples ? '示例' : info.hud && !info.enabled ? '已关闭' : '等待游戏'

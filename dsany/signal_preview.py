@@ -14,18 +14,32 @@ LABELS = {
     "demo_eldenring": "右手弓阻力 · 精力与专注消耗",
     "demo_wukong": "棍势升层 · 蓄力转重棍",
     "demo_titanfall2": "铁驭射击 · 泰坦射击",
+    "demo_sekiro_extra": "强敌架势上涨 · 掉血 · 忍杀标记减少",
+    "demo_eldenring_extra": "精确瞄准 · 两格弹药依次减少",
+    "demo_wukong_extra": "精准闪避 · 劈棍识破 · 戳棍退寸",
+    "demo_titanfall2_extra": "泰坦护盾受损 · 耗尽 · 濒毁",
 }
 _IDS = {tag: app for app, tag in TITLES.items()}
 _REST = (Motor(), Motor())
 
 
 def render(kind, age):
-    tag = kind.removeprefix("demo_")
+    tag = kind.removeprefix("demo_").removesuffix("_extra")
     # A disposable rendering context, with reading disabled. No input is sent.
     session = Session(Target(_IDS[tag], tag, Path(), False))
     session.expires = 1.5
     session.state = {"event": "state"}
-    if tag == "sekiro":
+    if kind == "demo_sekiro_extra":
+        pulses = [("bar_enemy_posture", 0.20), ("bar_enemy_hp", 0.61), ("fewer_markers", 1.09)]
+    elif kind == "demo_eldenring_extra":
+        session.state["reticle"] = 0.08 <= age < 1.30
+        pulses = [("ammo_1", 0.46), ("ammo_2", 1.08)]
+    elif kind == "demo_wukong_extra":
+        pulses = [("precise_dodge", 0.21), ("smash_counter", 0.58), ("retreat_counter", 1.10)]
+    elif kind == "demo_titanfall2_extra":
+        session.state.update(role="titan", weapon="unarmed")
+        pulses = [("shield_loss", 0.19), ("shield_empty", 0.54), ("doomed", 1.00)]
+    elif tag == "sekiro":
         pulses = [("bar_posture", 0.22), ("bar_posture", 0.56), ("bar_hp", 1.06)]
     elif tag == "eldenring":
         if age < 1.32:

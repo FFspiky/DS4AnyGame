@@ -13,23 +13,23 @@ from .telemetry import Effect
 TITLES = {814380: "sekiro", 1245620: "eldenring", 2358720: "wukong", 1237970: "titanfall2"}
 INFO = {
     "sekiro": (
-        "自身架势和生命",
-        "可选读取前台状态栏。自身架势快速上涨时左握把短促收紧，生命减少时双侧下沉。",
-        "仅单人离线、16∶9 默认界面。不判定弹反、格挡、架势崩溃或忍杀。",
+        "自身与强敌的架势和生命",
+        "自身架势上涨偏左，强敌架势上涨和掉血偏右。强敌忍杀标记减少一个时发出低频双击。",
+        "仅单人离线、16∶9 默认界面。不能确认弹反、格挡、架势崩溃或忍杀动作。",
     ),
     "eldenring": (
-        "生命、专注和精力",
-        "可选读取前台三条状态栏。失去生命、消耗专注或精力时各有不同的短反馈。",
-        "仅单人离线、16∶9 默认界面。可另行标注装备图标。无法确认蓄力、格挡、盾反或射箭。",
+        "三条状态栏与弓弩瞄准",
+        "生命、专注与精力消耗各有不同反馈。精确瞄准界面可见时 R2 逐段加重，单格弹药数减 1 时短促回弹。",
+        "仅单人离线、16∶9 默认界面。可标注装备图标。弹药读数无法确认拉弓、放箭或命中。",
     ),
     "wukong": (
         "棍势与战斗状态",
-        "单人离线脚本可报告棍势、部分蓄力和收招、识破标记、法术起手及目标失血。",
+        "单人离线脚本可报告棍势、部分蓄力和收招、识破与退寸标记、精准闪避标记、法术起手及目标失血。",
         "实验功能，需已有兼容的 UE4SS 环境。仅提供可选脚本。目标失血不一定来自玩家。",
     ),
     "titanfall2": (
         "铁驭与泰坦",
-        "单人战役脚本可报告武器、瞄准、耗弹射击、换弹、近战和角色状态。",
+        "单人战役脚本可报告武器、瞄准、耗弹射击、换弹、近战、滑墙、隐身及泰坦护盾与濒毁状态。",
         "实验功能，仅限已有 Northstar 的离线原版战役。原版客户端和联机保留普通震动。",
     ),
 }
@@ -52,12 +52,21 @@ def identify(game):
     return TITLES.get(game["id"])
 
 
-def consent_id(game, root):
+def _installation_id(game, root):
     if identify(game) not in hud.PLANS or not root or not Path(root).is_absolute():
         return None
     # A moved install needs fresh consent. Do not persist library paths in routing.json.
     raw = str(game["id"]) + "\n" + os.path.normcase(os.path.normpath(root))
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def consent_id(game, root):
+    # Expanding the visible regions needs new consent, while the old equipment
+    # labels keep their installation identity. Do not persist the actual path.
+    install = _installation_id(game, root)
+    if install:
+        scope = "player-boss-v2" if identify(game) == "sekiro" else "player-aim-ammo-v2"
+        return hashlib.sha256((install + "\n" + scope).encode("ascii")).hexdigest()
 
 
 def describe(game, root, consents):
@@ -93,7 +102,11 @@ def target_for(game, root, consents):
         token = consent_id(game, root)
         enabled = tag not in hud.PLANS or bool(token and token == consents.get(game["id"]))
         return Target(
-            game["id"], tag, Path(root), enabled, token if tag == "eldenring" and enabled else None
+            game["id"],
+            tag,
+            Path(root),
+            enabled,
+            _installation_id(game, root) if tag == "eldenring" and enabled else None,
         )
     return None
 
@@ -104,13 +117,21 @@ _CUES = {
     "bar_fp": ("专注条减少", 0.092, 0.06, 98, 0.34, 172),
     "bar_stamina": ("精力条减少", 0.074, 0.25, 86, 0.09, 124),
     "bar_posture": ("自身架势上升", 0.10, 0.52, 93, 0.30, 164),
+    "bar_enemy_posture": ("强敌架势上升", 0.086, 0.12, 101, 0.47, 164),
+    "bar_enemy_hp": ("强敌生命条减少", 0.104, 0.25, 69, 0.50, 108),
+    "fewer_markers": ("强敌忍杀标记减少", 0.174, 0.73, 48, 0.63, 86),
+    "ammo_1": ("第一格弹药减 1", 0.078, 0.12, 99, 0.39, 159),
+    "ammo_2": ("第二格弹药减 1", 0.098, 0.19, 76, 0.48, 141),
     "focus": ("棍势升层", 0.094, 0.14, 92, 0.38, 168),
     "charged_heavy": ("蓄力转重棍收招", 0.188, 0.85, 44, 0.67, 98),
     "heavy_recovery": ("重棍收招", 0.148, 0.62, 50, 0.52, 91),
     "light_recovery": ("轻棍收招", 0.080, 0.21, 78, 0.39, 144),
     "spell": ("法术起手", 0.15, 0.31, 91, 0.48, 176),
     "locked_target_hp": ("锁定目标失血", 0.071, 0.12, 108, 0.31, 151),
-    "see_through": ("识破标记", 0.123, 0.57, 95, 0.77, 172),
+    "see_through": ("识破或退寸标记", 0.123, 0.57, 95, 0.77, 172),
+    "smash_counter": ("劈棍识破标记", 0.148, 0.52, 78, 0.77, 151),
+    "retreat_counter": ("戳棍退寸标记", 0.121, 0.63, 112, 0.36, 161),
+    "precise_dodge": ("精准闪避标记", 0.089, 0.32, 169, 0.12, 126),
     "damage": ("自身失血", 0.173, 0.64, 45, 0.48, 82),
     "pilot": ("铁驭控制", 0.126, 0.26, 75, 0.42, 120),
     "titan": ("泰坦控制", 0.223, 0.72, 39, 0.55, 62),
@@ -120,6 +141,11 @@ _CUES = {
     "reload": ("开始换弹", 0.176, 0.32, 108, 0.38, 145),
     "pilot_melee": ("铁驭近战", 0.124, 0.31, 62, 0.47, 89),
     "titan_melee": ("泰坦近战", 0.195, 0.73, 42, 0.62, 71),
+    "wall_run": ("开始滑墙", 0.076, 0.24, 112, 0.12, 154),
+    "cloak": ("进入隐身", 0.105, 0.12, 96, 0.24, 177),
+    "shield_loss": ("泰坦护盾减少", 0.094, 0.24, 96, 0.44, 166),
+    "shield_empty": ("泰坦护盾耗尽", 0.168, 0.48, 77, 0.68, 134),
+    "doomed": ("泰坦进入濒毁", 0.285, 0.76, 39, 0.56, 63),
 }
 # A weapon class is used only after an explicit single-player weapon sample.
 _HEAVY = frozenset(
@@ -149,12 +175,45 @@ _LIGHT = frozenset(
 )
 
 
+class Reception:
+    """Per-title counts for this run only. No sample contents, paths or timestamps."""
+
+    def __init__(self):
+        self.clear()
+
+    def clear(self):
+        self.frames = 0
+        self.changes = {}
+        self.seen = {}
+
+    def observe(self, event):
+        self.frames += 1
+        if event["event"] == "charge":
+            self.seen["棍势蓄力"] = None
+        if event.get("reticle"):
+            self.seen["精确瞄准界面"] = None
+        if event.get("role") in ("pilot", "titan"):
+            self.seen["铁驭" if event["role"] == "pilot" else "泰坦"] = None
+        if event.get("aim"):
+            self.seen["武器瞄准"] = None
+        if event.get("shield_max"):
+            self.seen["泰坦护盾"] = None
+
+    def cue(self, name):
+        label = _CUES[name][0]
+        self.changes[label] = self.changes.get(label, 0) + 1
+
+    def snapshot(self, key):
+        return dict(id=key, frames=self.frames, seen=list(self.seen), changes=dict(self.changes))
+
+
 class Session:
     """One routing generation. Only poll() can touch the filesystem or window APIs."""
 
-    def __init__(self, target):
+    def __init__(self, target, reception=None):
         self.target = target
         self.tag = target.tag
+        self.reception = reception
         self.reader = None
         self.message = ""
         self.unavailable = False
@@ -185,14 +244,15 @@ class Session:
         return events, getattr(self.reader, "message", ""), getattr(self.reader, "unavailable", False)
 
     def _cue(self, name, now, scale=1.0):
+        if self.reception is not None:
+            self.reception.cue(name)
         self.pulses[name] = now, max(0.35, min(1.2, scale))
         self.last = _CUES[name][0]
         self.last_at = now
 
     def accept(self, batch, now):
         events, self.message, self.unavailable = batch
-        old = self.state if self.expires > now else None
-        if old is None:
+        if self.state is None or self.expires <= now:
             self.clear()
         for event in events:
             if event["game"] != self.tag:
@@ -202,11 +262,15 @@ class Session:
                 self.clear()
                 continue
             if kind in ("state", "charge"):
+                # A reset and the new baseline can arrive in the same reader poll.
+                old = self.state
                 self.state = event
+                if self.reception is not None:
+                    self.reception.observe(event)
                 self.expires = now + (0.18 if self.tag in hud.PLANS else 0.32)
                 if self.tag == "wukong" and old and old["focus_level"] < event["focus_level"]:
                     self._cue("focus", now, 0.80 + 0.08 * event["focus_level"])
-                if self.tag == "titanfall2" and old and old["role"] != event["role"]:
+                if self.tag == "titanfall2" and event.get("role_changed"):
                     self._cue(event["role"], now)
                 continue
             if not self.state:
@@ -215,6 +279,10 @@ class Session:
                 self._cue("damage", now, 0.7 + min(0.50, event.get("intensity", 0.3) * 2))
             elif self.tag in hud.PLANS and kind in _CUES and kind.startswith("bar_"):
                 self._cue(kind, now, 0.55 + min(0.6, event["pixels"] / 78))
+            elif self.tag == "sekiro" and kind == "fewer_markers":
+                self._cue(kind, now)
+            elif self.tag == "eldenring" and kind in ("ammo_1", "ammo_2") and self.state.get("reticle"):
+                self._cue(kind, now)
             elif self.tag == "wukong":
                 name = event["weapon"]
                 if name in _CUES:
@@ -233,9 +301,20 @@ class Session:
                     self._cue(kind, now, 1.18 if role == "titan" else 1)
                 elif kind == "melee":
                     self._cue(role + "_melee", now)
+                elif role == "pilot" and kind in ("wall_run", "cloak"):
+                    self._cue(kind, now)
+                elif role == "titan" and kind in ("shield_empty", "doomed"):
+                    self._cue(kind, now)
+                elif role == "titan" and kind == "shield_loss":
+                    self._cue(kind, now, 0.48 + min(0.62, 2 * event["intensity"]))
 
     def _armed(self, fx):
         s = self.state
+        if self.tag == "eldenring" and s.get("reticle"):
+            # A visible sight does not tell a bow from a crossbow or prove draw.
+            fx.label = "精确瞄准界面"
+            fx.right = zoned([0, 0, 1, 1, 1, 2, 2, 3, 3, 4])
+            return True
         if self.tag == "eldenring" and self.equipped:
             names = []
             for side, category in self.equipped.items():
@@ -276,7 +355,7 @@ class Session:
                 del self.pulses[name]
                 continue
             decay = (1.0 - age / duration) ** 2
-            if name in ("reload", "titan", "see_through"):
+            if name in ("reload", "titan", "see_through", "smash_counter", "doomed", "fewer_markers"):
                 # A second discrete detent, with silence in between.
                 decay = max(0.0, 1.0 - (age / duration) * 3.0) ** 2
                 if age >= duration * 0.50:
@@ -294,6 +373,8 @@ class Session:
                     2, 4 if name == "titan_fire" else 3, 25 if name == "titan_fire" else 35
                 )
             elif name == "charged_heavy" and age < 0.065:
+                fx.right = OFF
+            elif name == "ammo_2" and age < 0.060 and self.state.get("reticle"):
                 fx.right = OFF
         if not self.pulses and not armed:
             return None  # Real XInput curves remain available between visible changes.
@@ -319,6 +400,14 @@ class Session:
                 message += " · 换弹中"
             elif self.state["aim"]:
                 message += " · 瞄准"
+            if self.state.get("doomed"):
+                message += " · 濒毁"
+            elif self.state.get("shield_max"):
+                message += f" · 护盾 {self.state['shield']} / {self.state['shield_max']}"
+            if self.state.get("wall_running"):
+                message += " · 滑墙"
+            if self.state.get("cloaked"):
+                message += " · 隐身"
         elif not message:
             message = "等待前台状态栏" if self.tag in hud.PLANS else "等待离线脚本数据"
         return dict(

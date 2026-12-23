@@ -150,21 +150,25 @@ def test_learning_poll_to_actual_trigger_bytes_and_revocation(tmp_path, monkeypa
 
     def read(path, boxes):
         capture.append(boxes)
-        rows = [_gauges()]
-        if len(boxes) > 1:
-            assert boxes[1:] == (BOXES["right"],)
+        rows = [
+            _gauges(),
+            *[np.zeros((45, 164, 3), np.uint8) for _ in range(2)],
+            np.zeros((54, 84, 3), np.uint8),
+        ]
+        if len(boxes) > 4:
+            assert boxes[4:] == (BOXES["right"],)
             rows.append(_icon())
         return rows
 
     r.screen = SimpleNamespace(read=read)
     e.poll_title(hub)
-    assert len(capture[-1]) == 1
+    assert len(capture[-1]) == 4
     e.configure_equipment("learn", "right", "bow")
     for i in range(23):
         clock.now = 20.05 + i * 0.05
         e.poll_title(hub)
     assert e.equipment.matches == {"right": "bow"}
-    assert len(capture[-1]) == 2
+    assert len(capture[-1]) == 5
     assert (tmp_path / "equipment.json").exists()
     effect = e.resolve(clock.now)
     assert effect.source == "eldenring" and "右手弓" in effect.label
@@ -179,13 +183,13 @@ def test_learning_poll_to_actual_trigger_bytes_and_revocation(tmp_path, monkeypa
     r.screen = SimpleNamespace(read=read)
     e.configure_equipment("clear", None, None)
     e.poll_title(hub)
-    assert len(capture[-1]) == 1 and not e.equipment.matches
+    assert len(capture[-1]) == 4 and not e.equipment.matches
     e.configure_equipment("learn", "left", "blade")
     e.select_signals(None)
     assert not e.equipment.learning
     assert not e.equipment_id()
     e.poll_title(hub)
-    assert len(capture[-1]) == 1
+    assert len(capture[-1]) == 4
 
 
 def test_no_icon_fingerprint_without_gauges(tmp_path):
