@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import hud, titanfall2, wukong
+from . import hud, sekiro, titanfall2, wukong
 from .equipment import CATEGORIES, resistance
 from .protocol import OFF, feedback, vibration, weapon, zoned
 from .telemetry import Effect
@@ -13,9 +13,9 @@ from .telemetry import Effect
 TITLES = {814380: "sekiro", 1245620: "eldenring", 2358720: "wukong", 1237970: "titanfall2"}
 INFO = {
     "sekiro": (
-        "自身与强敌的架势和生命",
-        "自身架势上涨偏左，强敌架势上涨和掉血偏右。强敌忍杀标记减少一个时发出低频双击。",
-        "仅单人离线、16∶9 默认界面。不能确认弹反、格挡、架势崩溃或忍杀动作。",
+        "弹开、格挡与忍杀",
+        "有兼容的实时战斗记录时，按玩家的弹开、格挡、架势崩溃和忍杀动作反馈。也可单独识别敌我架势与生命条。",
+        "仅限单人离线。动作标记无法保证每次判定。状态栏识别需要 16∶9 默认界面，不能单独确认招式。",
     ),
     "eldenring": (
         "三条状态栏与弓弩瞄准",
@@ -69,18 +69,27 @@ def consent_id(game, root):
         return hashlib.sha256((install + "\n" + scope).encode("ascii")).hexdigest()
 
 
-def describe(game, root, consents):
+def fight_consent(game, root):
+    install = _installation_id(game, root)
+    if install and identify(game) == "sekiro":
+        return hashlib.sha256((install + "\ncombat-csv-v1").encode("ascii")).hexdigest()
+
+
+def describe(game, root, consents, combat=None):
     tag = identify(game)
     if not tag:
         return None
     title, description, notes = INFO[tag]
     token = consent_id(game, root)
+    log_token = fight_consent(game, root)
     return dict(
         title=title,
         description=description,
         notes=notes,
         hud=bool(token),
         enabled=bool(token and consents.get(game["id"]) == token),
+        combat=bool(log_token),
+        combat_enabled=bool(log_token and log_token == combat),
         equipment=tag == "eldenring",
         demo="demo_" + tag,
         guide=tag,
@@ -94,19 +103,26 @@ class Target:
     root: Path
     enabled: bool
     equipment_id: str | None = None
+    combat_log: Path | None = None
+    allow_hud: bool = False
 
 
-def target_for(game, root, consents):
+def target_for(game, root, consents, combat=None, runtime=None):
     tag = identify(game)
     if tag and root and Path(root).is_absolute() and not str(root).startswith(("\\\\", "//")):
         token = consent_id(game, root)
         enabled = tag not in hud.PLANS or bool(token and token == consents.get(game["id"]))
+        log = None
+        if runtime and combat and combat == fight_consent(game, root):
+            log = Path(runtime) / sekiro.FILENAME
         return Target(
             game["id"],
             tag,
             Path(root),
-            enabled,
+            enabled or log is not None,
             _installation_id(game, root) if tag == "eldenring" and enabled else None,
+            log,
+            enabled,
         )
     return None
 
@@ -119,6 +135,12 @@ _CUES = {
     "bar_posture": ("自身架势上升", 0.10, 0.52, 93, 0.30, 164),
     "bar_enemy_posture": ("强敌架势上升", 0.086, 0.12, 101, 0.47, 164),
     "bar_enemy_hp": ("强敌生命条减少", 0.104, 0.25, 69, 0.50, 108),
+    "wolf_deflect": ("玩家弹开动作", 0.082, 0.50, 175, 0.80, 208),
+    "wolf_guard": ("玩家格挡动作", 0.112, 0.54, 73, 0.23, 92),
+    "wolf_break": ("自身架势崩溃动作", 0.218, 0.87, 42, 0.64, 65),
+    "wolf_deathblow": ("忍杀动作", 0.239, 0.72, 54, 0.85, 97),
+    "wolf_mikiri": ("识破动作", 0.129, 0.77, 66, 0.40, 98),
+    "wolf_lightning": ("接雷后挥出", 0.187, 0.56, 144, 0.74, 180),
     "fewer_markers": ("强敌忍杀标记减少", 0.174, 0.73, 48, 0.63, 86),
     "ammo_1": ("第一格弹药减 1", 0.078, 0.12, 99, 0.39, 159),
     "ammo_2": ("第二格弹药减 1", 0.098, 0.19, 76, 0.48, 141),
@@ -187,9 +209,11 @@ class Reception:
         self.seen = {}
 
     def observe(self, event):
-        self.frames += 1
+        self.frames += event.get("frames", 1) if event.get("fight_log") else 1
         if event["event"] == "charge":
             self.seen["棍势蓄力"] = None
+        if event.get("fight_log"):
+            self.seen["玩家战斗记录"] = None
         if event.get("reticle"):
             self.seen["精确瞄准界面"] = None
         if event.get("role") in ("pilot", "titan"):
@@ -228,11 +252,18 @@ class Session:
         self.pulses = {}
         self.last = ""
 
+    def poll_delay(self):
+        if self.target.combat_log is not None:
+            return 0.012 if self.reader is None or self.reader.monitoring else 0.050
+        return 0.050 if self.tag in hud.PLANS else 0.016
+
     def poll(self, now, sides=()):
         if not self.target.enabled:
             return [], "", False
         if self.reader is None:
-            if self.tag in hud.PLANS:
+            if self.tag == "sekiro" and self.target.combat_log is not None:
+                reader = sekiro.Reader(self.target.combat_log, self.target.allow_hud)
+            elif self.tag in hud.PLANS:
                 reader = hud.Reader(self.tag)
             elif self.tag == "wukong":
                 reader = wukong.Reader()
@@ -267,7 +298,9 @@ class Session:
                 self.state = event
                 if self.reception is not None:
                     self.reception.observe(event)
-                self.expires = now + (0.18 if self.tag in hud.PLANS else 0.32)
+                self.expires = now + (
+                    0.18 if self.tag in hud.PLANS and not event.get("fight_log") else 0.32
+                )
                 if self.tag == "wukong" and old and old["focus_level"] < event["focus_level"]:
                     self._cue("focus", now, 0.80 + 0.08 * event["focus_level"])
                 if self.tag == "titanfall2" and event.get("role_changed"):
@@ -282,6 +315,8 @@ class Session:
             elif self.tag == "sekiro" and kind == "fewer_markers":
                 self._cue(kind, now)
             elif self.tag == "eldenring" and kind in ("ammo_1", "ammo_2") and self.state.get("reticle"):
+                self._cue(kind, now)
+            elif self.tag == "sekiro" and kind in sekiro.ACTIONS and self.state.get("fight_log"):
                 self._cue(kind, now)
             elif self.tag == "wukong":
                 name = event["weapon"]
@@ -355,7 +390,16 @@ class Session:
                 del self.pulses[name]
                 continue
             decay = (1.0 - age / duration) ** 2
-            if name in ("reload", "titan", "see_through", "smash_counter", "doomed", "fewer_markers"):
+            if name in (
+                "reload",
+                "titan",
+                "see_through",
+                "smash_counter",
+                "doomed",
+                "fewer_markers",
+                "wolf_deathblow",
+                "wolf_lightning",
+            ):
                 # A second discrete detent, with silence in between.
                 decay = max(0.0, 1.0 - (age / duration) * 3.0) ** 2
                 if age >= duration * 0.50:
@@ -410,9 +454,15 @@ class Session:
                 message += " · 隐身"
         elif not message:
             message = "等待前台状态栏" if self.tag in hud.PLANS else "等待离线脚本数据"
+        source = SOURCES[self.tag]
+        if self.tag == "sekiro" and self.target.combat_log is not None:
+            if active and self.state.get("fight_log"):
+                source = "战斗记录 · 玩家动作"
+            elif not active:
+                source = "等待战斗记录" if not self.target.allow_hud else "战斗记录与状态栏"
         return dict(
             id=self.target.key,
-            source=SOURCES[self.tag],
+            source=source,
             state=state,
             message=message,
             last=self.last if active and now - self.last_at < 4.0 else "",

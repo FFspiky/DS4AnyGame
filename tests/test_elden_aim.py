@@ -111,3 +111,15 @@ def test_lost_window_stall_and_single_bad_frame_clear_ammo_evidence():
             track.update(None, 0.25)
         at = 0.2 + (gap if gap is not None else 0.10)
         assert not track.update(s, at)[1] and not track.update(s, at + 0.05)[1]
+
+
+@pytest.mark.parametrize("shift", [0, 1, 2])
+def test_short_baseline_two_and_curved_three_are_distinct(shift):
+    for index, expected in ((2, 2), (3, 3), (10, 2)):
+        stroke = aim._digits()[index, shift]
+        for strength in (142, 185, 216):
+            patch = np.clip(stroke / stroke.max() * strength + 20, 0, 255)
+            assert aim._digit(patch) == expected
+    # Two competing interpretations of equal strength must remain unknown.
+    combined = np.maximum(aim._digits()[10, shift], aim._digits()[3, shift])
+    assert aim._digit(combined / combined.max() * 180 + 20) is None

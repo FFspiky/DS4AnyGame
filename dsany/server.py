@@ -62,6 +62,7 @@ class Routing(BaseModel):
     enabled: bool | None = None
     key: int | None = None
     hud: bool | None = None
+    combat: bool | None = None
     style: Literal["auto", "free", "classic", "pistol", "bow", "melee", "pedals"] | None = None
     route: Literal["auto", "native", "forza", "plugin", "generic", "steam"] | None = None
 
@@ -321,7 +322,9 @@ def create_app(root, runtime, hardware=True, *, library=None):
                         "style": router.styles.get(key, "auto"),
                         "addon": addon,
                         "addon_kind": kind if addon else None,
-                        "signals": describe_signals(game, library.paths[key], router.consents),
+                        "signals": describe_signals(
+                            game, library.paths[key], router.consents, router.combat
+                        ),
                     }
                 )
             result = {"games": records, "revision": library.revision}
@@ -332,7 +335,7 @@ def create_app(root, runtime, hardware=True, *, library=None):
     @app.post("/api/routing")
     def configure_routing(s: Routing):
         try:
-            router.configure(s.enabled, s.key, s.route, s.style, s.hud)
+            router.configure(s.enabled, s.key, s.route, s.style, s.hud, s.combat)
         except (ValueError, RuntimeError, OSError) as e:
             raise HTTPException(409, str(e)) from e
         return status()

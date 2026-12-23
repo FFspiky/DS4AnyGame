@@ -183,6 +183,13 @@
                 <span class="fine" id="signals-demo-caption"></span>
                 <a id="signals-guide" target="_blank" rel="noopener noreferrer">接入说明 ↗</a>
               </div>
+              <div id="combat-option" hidden>
+                <div class="split">
+                  <label for="game-combat" class="field-title">读取离线战斗记录</label>
+                  <input type="checkbox" class="toggle" role="switch" id="game-combat" aria-describedby="combat-info" autocomplete="off" disabled>
+                </div>
+                <div class="fine" id="combat-info">需已有工具实时写入 <code>runtime/sekiro-fights.csv</code>。游戏本身不生成此文件。无记录时可用下方状态栏识别。</div>
+              </div>
               <div id="hud-option" hidden>
                 <div class="split">
                   <label for="game-hud" class="field-title">识别本游戏状态栏</label>
@@ -318,10 +325,10 @@
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.5.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
+  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.6.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
   <dialog id="credits-dialog" aria-labelledby="credits-title">
     <div class="split"><h2 id="credits-title">关于 DS4AnyGame</h2><button class="icon-button" id="close-credits" aria-label="关闭"><i data-i="X"></i></button></div>
-    <p>控制台 v0.5.0 · 本机处理手柄输入、游戏遥测及自选的播放音频和状态栏。游戏封面来自本机 Steam 缓存。</p>
+    <p>控制台 v0.6.0 · 本机处理手柄输入、游戏遥测及自选的播放音频、战斗记录和状态栏。游戏封面来自本机 Steam 缓存。</p>
     <h3>模型与许可</h3>
     <p>3D 手柄由 <a href="https://sketchfab.com/3d-models/ps5-controller-b7bb9c5102a04cb0b1966c6d02bad7d6" target="_blank" rel="noopener noreferrer">Taohid Animation</a> 创作。使用 <a href="https://github.com/SafaElmali/dualsense-studio/blob/main/controller/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">SafaElmali 拆件版</a>，并在本程序中调整材质、光照和按键联动。遵循 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。</p>
     <div class="note">控制台使用 Three.js、Inter 和 Lucide。完整声明随程序附在 THIRD-PARTY-NOTICES.md 中。</div>

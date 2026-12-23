@@ -70,6 +70,10 @@ class WindowReader:
         )
         self.flush = _bind(g, "GdiFlush", wt.BOOL)
 
+    def foreground(self, expected):
+        """Check the active game without taking a device context or reading pixels."""
+        return self._matches(self.front(), expected)
+
     def _matches(self, window, expected):
         if not window or window != self.front() or not self.visible(window) or self.iconic(window):
             return False

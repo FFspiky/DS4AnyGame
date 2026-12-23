@@ -15,6 +15,7 @@ async (page) => {
   page.on('pageerror', onError)
   let selected = 1245620,
     enabled = false,
+    combat = false,
     count = 0,
     learning = false,
     received = true,
@@ -31,6 +32,7 @@ async (page) => {
       const body = await (await route.fetch()).json()
       delete body.examples
       for (const g of body.games) if (g.id === 1245620) g.signals.enabled = enabled
+      for (const g of body.games) if (g.id === 814380) g.signals.combat_enabled = combat
       body.revision = rev
       return route.fulfill({ json: body })
     }
@@ -38,6 +40,16 @@ async (page) => {
       scenes.push(req.postDataJSON().kind)
     } else if (req.method() === 'POST') {
       const b = req.postDataJSON()
+      if (b.key === 814380) {
+        verify(
+          endpoint === 'routing' && typeof b.combat === 'boolean' && !('hud' in b),
+          'unexpected consent',
+        )
+        combat = b.combat
+        commands.push('combat-' + combat)
+        rev++
+        return route.fulfill({ json: await (await page.request.get(base + 'api/status')).json() })
+      }
       verify(b.key === 1245620, 'cross-game request')
       if (endpoint === 'reception/clear') received = false
       commands.push(endpoint === 'reception/clear' ? 'forget' : b.action || String(b.hud))
@@ -100,14 +112,15 @@ async (page) => {
   const click = async (q) => page.locator(q).click({ timeout: 3500 })
   const demo = async (tag) => {
     const selector = page.locator('#signals-scene')
-    verify((await selector.locator('option').count()) === 2, 'missing demo scenes')
-    for (const index of [0, 1]) {
+    const suffixes = tag === 'sekiro' ? ['', '_extra', '_combat'] : ['', '_extra']
+    verify((await selector.locator('option').count()) === suffixes.length, 'missing demo scenes')
+    for (const index of suffixes.keys()) {
       await selector.selectOption({ index })
       await click('#signals-demo')
       await page.waitForFunction(() => !document.querySelector('#signals-demo').disabled, null, {
         timeout: 3200,
       })
-      verify(scenes.at(-1) === 'demo_' + tag + (index ? '_extra' : ''), 'wrong demo ' + scenes.at(-1))
+      verify(scenes.at(-1) === 'demo_' + tag + suffixes[index], 'wrong demo ' + scenes.at(-1))
     }
   }
   const confirm = async (label) =>
@@ -184,6 +197,45 @@ async (page) => {
     await wait(() => !document.querySelector('#game-hud').checked)
     for (const id of [814380, 2358720, 1237970, 646570]) {
       await choose(id)
+      verify((await page.locator('#game-combat').isVisible()) === (id === 814380), 'wrong log switch')
+      if (id === 814380) {
+        await click('#game-combat')
+        await page.keyboard.press('Escape')
+        verify(!combat && !(await page.locator('#game-combat').isChecked()), 'cancelled log consent')
+        await click('#game-combat')
+        await confirm('开启战斗记录')
+        await wait(
+          () =>
+            document.querySelector('#game-combat').checked &&
+            !document.querySelector('#game-combat').disabled,
+        )
+        verify(!(await page.locator('#game-hud').isChecked()), 'CSV silently enabled HUD')
+        for (const [width, height] of [
+          [320, 740],
+          [390, 844],
+          [768, 1024],
+          [1024, 768],
+          [1280, 800],
+          [1440, 1000],
+          [1920, 1080],
+        ]) {
+          await page.setViewportSize({ width, height })
+          await page.locator('#combat-option').scrollIntoViewIfNeeded()
+          verify(
+            await page.evaluate(() => {
+              const box = document.querySelector('#combat-option')
+              return (
+                box.scrollWidth - box.clientWidth <= 1 &&
+                document.documentElement.scrollWidth - innerWidth <= 1
+              )
+            }),
+            'CSV overflow ' + width,
+          )
+          layouts++
+        }
+        await click('#game-combat')
+        await wait(() => !document.querySelector('#game-combat').checked)
+      }
       if (id !== 646570) await demo({ 814380: 'sekiro', 2358720: 'wukong', 1237970: 'titanfall2' }[id])
       verify(!(await page.locator('#equipment').isVisible()), 'another game exposed equipment')
       verify(!(await page.locator('#signals-live').isVisible()), 'other title showed stale stream')
@@ -194,7 +246,7 @@ async (page) => {
       )
     }
     verify(
-      commands.join(',') === 'true,learn,cancel,clear,forget,false',
+      commands.join(',') === 'true,learn,cancel,clear,forget,false,combat-true,combat-false',
       'unexpected actions ' + commands,
     )
     verify(errors.length === 0, errors.join(' | '))

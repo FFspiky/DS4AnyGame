@@ -329,9 +329,7 @@ class Engine:
             hub = self.signal_hub
             if hub is not None and self._can_read(hub):
                 self.poll_title(hub)
-                self.stop_event.wait(
-                    0.20 if hub.unavailable else 0.050 if hub.tag in ("eldenring", "sekiro") else 0.016
-                )
+                self.stop_event.wait(0.20 if hub.unavailable else hub.poll_delay())
                 continue
             reader = self.re4
             if reader is not None and self.enabled and self.mode not in ("native", "usb"):

@@ -12,6 +12,7 @@ from dsany.signal_preview import LABELS, render
     "kind,expected",
     [
         ("demo_sekiro", {5}),
+        ("demo_sekiro_combat", {5}),
         ("demo_eldenring", {5, 0x22}),
         ("demo_wukong", {5, 0x21}),
         ("demo_titanfall2", {0x25, 0x26}),
@@ -22,7 +23,9 @@ from dsany.signal_preview import LABELS, render
     ],
 )
 def test_demo_calls_same_renderer_without_touching_sources(kind, expected, tmp_path, monkeypatch):
-    assert set(LABELS) == {"demo_" + tag + suffix for tag in TITLES.values() for suffix in ("", "_extra")}
+    assert set(LABELS) == {"demo_sekiro_combat"} | {
+        "demo_" + tag + suffix for tag in TITLES.values() for suffix in ("", "_extra")
+    }
 
     def fail(*_):
         raise AssertionError("a demo tried to poll the game")

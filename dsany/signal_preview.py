@@ -14,6 +14,7 @@ LABELS = {
     "demo_eldenring": "右手弓阻力 · 精力与专注消耗",
     "demo_wukong": "棍势升层 · 蓄力转重棍",
     "demo_titanfall2": "铁驭射击 · 泰坦射击",
+    "demo_sekiro_combat": "格挡 · 弹开 · 架势崩溃 · 忍杀",
     "demo_sekiro_extra": "强敌架势上涨 · 掉血 · 忍杀标记减少",
     "demo_eldenring_extra": "精确瞄准 · 两格弹药依次减少",
     "demo_wukong_extra": "精准闪避 · 劈棍识破 · 戳棍退寸",
@@ -24,12 +25,19 @@ _REST = (Motor(), Motor())
 
 
 def render(kind, age):
-    tag = kind.removeprefix("demo_").removesuffix("_extra")
+    tag = kind.removeprefix("demo_").removesuffix("_extra").removesuffix("_combat")
     # A disposable rendering context, with reading disabled. No input is sent.
     session = Session(Target(_IDS[tag], tag, Path(), False))
     session.expires = 1.5
     session.state = {"event": "state"}
-    if kind == "demo_sekiro_extra":
+    if kind == "demo_sekiro_combat":
+        pulses = [
+            ("wolf_guard", 0.13),
+            ("wolf_deflect", 0.43),
+            ("wolf_break", 0.76),
+            ("wolf_deathblow", 1.13),
+        ]
+    elif kind == "demo_sekiro_extra":
         pulses = [("bar_enemy_posture", 0.20), ("bar_enemy_hp", 0.61), ("fewer_markers", 1.09)]
     elif kind == "demo_eldenring_extra":
         session.state["reticle"] = 0.08 <= age < 1.30

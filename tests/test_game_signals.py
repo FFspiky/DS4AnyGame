@@ -552,3 +552,60 @@ def test_reception_clear_is_local_and_does_not_disarm_or_export_data(tmp_path):
         assert e.signal_hub.state["role"] == "pilot"
         accept(router, 2.04, _tf())
         assert e.status()["reception"][0]["frames"] == 1
+
+
+def test_csv_consent_is_separate_bound_to_installation_and_revocable(router):
+    e = router.engine
+    key = 814380
+    game = router.library.items[key]
+    root = router.library.paths[key]
+    assert describe(game, root, {})["combat"]
+    assert not describe(game, root, {})["combat_enabled"]
+    assert not describe(router.library.items[1245620], root, {})["combat"]
+    router.update(key, 1)
+    assert not e.signal_hub.target.enabled
+    router.configure(key=key, combat=True)
+    hub = e.signal_hub
+    assert e._can_read(hub) and not hub.target.allow_hud
+    assert hub.target.combat_log == e.runtime / "sekiro-fights.csv"
+    assert router.combat != consent_id(game, root)
+    assert not router.consents
+    assert describe(game, root, {}, router.combat)["combat_enabled"]
+    assert str(root) not in router.path.read_text()
+    assert not target_for(game, root / "other", {}, router.combat, e.runtime).enabled
+    router.configure(key=key, hud=True)
+    assert not e._can_read(hub)
+    assert e.signal_hub.target.allow_hud and e.signal_hub.target.combat_log
+    accept(router, 2, {"event": "state", "fight_log": True}, {"event": "wolf_deflect"})
+    assert e.status()["reception"][0]["changes"] == {"玩家弹开动作": 1}
+    router.configure(key=key, hud=False)
+    assert e.signal_hub.target.enabled and not e.signal_hub.target.allow_hud
+    assert not e.status()["reception"]
+    assert GameRouter(e, router.library, router.bridge, threading.RLock()).combat == router.combat
+    router.update(key, 3)
+    router.configure(key=key, combat=False)
+    assert router.combat is None and not e.signal_hub.target.enabled
+
+
+def test_no_file_selection_or_cross_game_enabling_via_local_api(tmp_path):
+    app = server.create_app(tmp_path, tmp_path / "runtime", hardware=False, library=library(tmp_path))
+    url = "/api/routing"
+    headers = {"X-DSAny-Token": app.state.token}
+    with TestClient(app) as client:
+        req = dict(key=814380, combat=True)
+        assert client.post(url, json=req).status_code == 403
+
+        def post(**data):
+            return client.post(url, json=req | data, headers=headers)
+
+        assert post(key=1245620).status_code == 409
+        assert post(key=2358720).status_code == 409
+        assert post(key=1237970).status_code == 409
+        assert post(combat="true").status_code == 422
+        assert post(path="other.csv").status_code == 422
+        assert post().status_code == 200
+        response = client.get("/api/library").json()
+        info = next(g["signals"] for g in response["games"] if g["id"] == 814380)
+        assert info["combat_enabled"] and not info["enabled"]
+        assert "sekiro-fights.csv" not in client.get("/api/diagnostics").text
+        assert post(combat=False).status_code == 200

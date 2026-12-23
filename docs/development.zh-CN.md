@@ -57,8 +57,9 @@ playwright-cli -s=preview run-code --filename=scripts/test-native-view.js
 playwright-cli -s=preview close
 ```
 
-
 可选的开发检查使用 Rust 和 [sqparse 0.3.0](https://docs.rs/sqparse/0.3.0/sqparse/)。在仓库根目录执行 `cargo test --locked --manifest-path scripts/check-titanfall2/Cargo.toml`，读取战役脚本并检查 Respawn Squirrel 语法及截断样本。此检查不会调用游戏虚拟机，便携版也不需要 Rust。
+
+可通过[离线核对脚本](https://github.com/FFspiky/DS4AnyGame/blob/main/scripts/verify-sekiro-log.py)检查已有的本机 `fights` CSV 或单个 gzip 压缩记录。脚本只输出计数，不连接手柄或游戏。示例命令为 `.\.venv\Scripts\python.exe scripts/verify-sekiro-log.py <本机记录路径>`。历史样本缺失 Unix 时间戳时可显式使用 `--relative` 按相对时间核对。该选项只用于离线分析。正式接收始终要求双时钟，不接受旧记录回灌。
 
 完整回放还需 JDK 8（或支持 `--release 8` 的较新 JDK）和 Python 测试依赖 `lupa==2.9`。不需要在用户电脑安装这两项。可用 `uv pip install --target build/test-support lupa==2.9` 单独准备，再在运行测试的 PowerShell 进程中设置 `$env:PYTHONPATH=(Resolve-Path build/test-support).Path` 与 `JAVA_HOME`。缺少这些依赖时查看 `pytest -rs` 列出的跳过项。
 

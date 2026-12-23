@@ -1,9 +1,10 @@
 import { $, badge, dialog, elem, txt } from './common.js'
 import { equipmentPanel, initEquipment } from './equipment.js'
 
+const sceneSuffixes = ['', '_extra', '_combat']
 const demos = {
   demo_eldenring: ['右手弓与三条状态栏', '精确瞄准与两格弹药变化'],
-  demo_sekiro: ['自身架势与生命', '强敌架势、生命与忍杀标记'],
+  demo_sekiro: ['自身架势与生命', '强敌架势、生命与忍杀标记', '格挡、弹开、架势崩溃与忍杀'],
   demo_wukong: ['棍势升层与蓄力转重棍', '精准闪避、识破与退寸'],
   demo_titanfall2: ['铁驭连射与泰坦开火', '护盾受损、耗尽与濒毁'],
 }
@@ -22,7 +23,8 @@ let reportID = null
 let changesKey = ''
 
 function reception(g, status, examples) {
-  const enabled = !examples && g?.signals && (!g.signals.hud || g.signals.enabled)
+  const enabled =
+    !examples && g?.signals && (!g.signals.hud || g.signals.enabled || g.signals.combat_enabled)
   const data = enabled && status?.reception?.find((row) => row.id === g.id && row.frames > 0)
   const panel = $('reception')
   if (reportID !== data?.id) {
@@ -43,7 +45,11 @@ function reception(g, status, examples) {
   txt('reception-states', '已观察到' + data.seen.join('、'))
   txt(
     'reception-info',
-    (g.signals.hud ? '仅统计界面变化' : '仅统计脚本信号') + '，不含模拟演示。退出程序后清空。',
+    (g.signals.combat_enabled
+      ? '统计实际接收的状态和动作标记'
+      : g.signals.hud
+        ? '仅统计界面变化'
+        : '仅统计脚本信号') + '，不含模拟演示。退出程序后清空。',
   )
   $('reception-empty').hidden = !!rows.length
   $('reception-list').hidden = !rows.length
@@ -68,6 +74,10 @@ function syncSwitch() {
   if (input.checked !== checked) input.checked = checked
   input.disabled = !hudGame || pending
   $('hud-option').hidden = !hudGame
+  const logAvailable = hudGame?.id === 814380 && hudGame.signals.combat === true
+  $('combat-option').hidden = !logAvailable
+  $('game-combat').disabled = !logAvailable || pending
+  $('game-combat').checked = logAvailable && hudGame.signals.combat_enabled === true
   equipmentPanel(equipment, pending)
 }
 
@@ -90,7 +100,9 @@ export function initGameSignals(postChange, refresh) {
   }
   $('signals-demo').onclick = async () => {
     if (pendingDemo || !demo || $('signals-demo').disabled || !$('offline').hidden) return
-    const selected = demo + ($('signals-scene').selectedIndex === 1 ? '_extra' : '')
+    const index = $('signals-scene').selectedIndex
+    if (!demos[demo]?.[index] || sceneSuffixes[index] === undefined) return
+    const selected = demo + sceneSuffixes[index]
     pendingDemo = true
     $('signals-demo').disabled = true
     try {
@@ -98,6 +110,52 @@ export function initGameSignals(postChange, refresh) {
     } finally {
       pendingDemo = false
       await refresh()
+    }
+  }
+  $('game-combat').onchange = async (event) => {
+    const g = hudGame
+    const combat = event.target.checked
+    syncSwitch()
+    if (
+      g?.id !== 814380 ||
+      !g.signals.combat ||
+      saving.has(g.id) ||
+      !$('offline').hidden ||
+      combat === (g.signals.combat_enabled === true)
+    )
+      return
+    if (combat) {
+      const ok = await dialog(
+        '读取《只狼》的离线战斗记录？',
+        '仅限许可的单人离线环境。需要已有兼容工具持续写入本程序目录下的 runtime/sekiro-fights.csv。\n\n' +
+          '只在游戏位于前台时读取新增记录，使用玩家动作、时间与生命等数据。不会安装或启动外部工具，不读取游戏内存，不上传日志。原文件可能含角色位置等数据，请在导出端管理和清理。\n\n' +
+          '没有实时文件也能单独用状态栏识别。此开关不会开启画面读取。',
+        '开启战斗记录',
+        true,
+      )
+      if (
+        !ok ||
+        hudGame?.id !== g.id ||
+        !hudGame.signals.combat ||
+        hudGame.signals.combat_enabled ||
+        saving.has(g.id) ||
+        !$('offline').hidden
+      )
+        return
+    }
+    saving.add(g.id)
+    syncSwitch()
+    try {
+      if (
+        await postChange('routing', { key: g.id, combat }, combat ? '已开启战斗记录' : '已关闭战斗记录')
+      ) {
+        const saved = hudGame?.id === g.id ? hudGame : g
+        saved.signals.combat_enabled = combat
+        await refresh()
+      }
+    } finally {
+      saving.delete(g.id)
+      syncSwitch()
     }
   }
   $('game-hud').onchange = async (event) => {
@@ -211,7 +269,11 @@ export function gameSignals(g, status, examples) {
     )
 
   const match = !examples && live && live.id === g.id && Object.hasOwn(states, live.state) ? live : null
-  const idle = examples ? '示例' : info.hud && !info.enabled ? '已关闭' : '等待游戏'
+  const idle = examples
+    ? '示例'
+    : info.hud && !info.enabled && !info.combat_enabled
+      ? '已关闭'
+      : '等待游戏'
   const [label, tone] = match ? states[match.state] : [idle, '']
   badge('signals-state', label, tone)
   const last = match?.state === 'active' || match?.state === 'waiting' ? match.last : ''

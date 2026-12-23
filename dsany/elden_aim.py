@@ -47,13 +47,19 @@ _PATHS = (
 )
 
 
+# Depending on raster alignment the foot of a 2 may sit one row above
+# the bottom of the slot. Treat both shapes as the same candidate so an
+# alternative 2 can never lower the required margin against e.g. a 3.
+_SHORT_TWO = ((1, 2.5), (2, 1.5), (4, 1), (6, 1.5), (7, 3), (6.5, 5.5), (1, 11), (7.5, 11))
+
+
 @lru_cache(maxsize=1)
 def _digits():
     import numpy as np
 
     y, x = np.mgrid[0:13, 0:9]
     banks = []
-    for points in _PATHS:
+    for points in (*_PATHS, _SHORT_TWO):
         masks = []
         for shift in (-0.75, 0, 0.75):
             dist = np.full(y.shape, 100.0)
@@ -79,7 +85,8 @@ def _digit(cell):
     if not 10 <= count <= 69 or data[:4].max() < 0.38 or data[-3:].max() < 0.38:
         return None
     score = (_digits() * data).sum(axis=(2, 3)).max(axis=1) / np.linalg.norm(data)
-    first, second = np.argsort(-score)[:2]
+    score[2] = max(score[2], score[10])
+    first, second = np.argsort(-score[:10])[:2]
     if score[first] < 0.69 or score[first] - score[second] < 0.065:
         return None
     return int(first)
