@@ -1,0 +1,11 @@
+{
+  "id": "DS4AnyGameSTS2",
+  "name": "DS4AnyGame STS2",
+  "author": "DS4AnyGame",
+  "version": "1.0.0",
+  "description": "Local single-player combat feedback for DS4AnyGame over loopback UDP.",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": []
+}

@@ -1,0 +1,23 @@
+name: 游戏适配建议 · Game support
+description: 补充原生支持证据、公开遥测或游戏事件来源
+title: "[游戏] "
+body:
+  - type: input
+    id: game
+    attributes:
+      label: 游戏、商店与版本
+      description: Steam 版本请尽量附游戏商店页面或 AppID。无需提供个人账号和安装路径。
+    validations:
+      required: true
+  - type: textarea
+    id: effect
+    attributes:
+      label: 希望感受到什么
+      description: 请具体描述动作、时机和反馈位置。例如拉弓过程中 R2 逐渐加重，取消瞄准时安静松开。
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 已知支持与公开资料
+      description: 欢迎附开发者文档、游戏内遥测选项、模组 API 或原生 DualSense 说明。请勿上传游戏文件、存档或未经脱敏的日志。

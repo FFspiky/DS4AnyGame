@@ -1,0 +1,2745 @@
+{
+  "730": {
+    "title": "反恐精英 2",
+    "route": "generic",
+    "exe": ["cs2.exe"],
+    "aliases": ["Counter-Strike 2", "CS2"],
+    "features": [],
+    "sources": [
+      "https://store.steampowered.com/app/730/CounterStrike_2/",
+      "https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration",
+      "https://github.com/antonpup/CounterStrike2GSI/blob/master/CounterStrike2GSI/Nodes/PlayerProvider/Weapon.cs"
+    ],
+    "note": "启用本机 GSI 配置后可识别开枪、换弹和受击。控制器按键需自行配置映射。",
+    "bluetooth": null
+  },
+  "39210": {
+    "title": "最终幻想 XIV 在线版",
+    "route": "native",
+    "exe": ["ffxiv_dx11.exe"],
+    "aliases": ["Final Fantasy XIV Online", "Final Fantasy XIV: A Realm Reborn"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Final_Fantasy_XIV:_A_Realm_Reborn#Input"
+    ],
+    "note": "Steam 国际版两项效果需 USB。其他发行版本另核。",
+    "bluetooth": false
+  },
+  "230410": {
+    "title": "星际战甲",
+    "route": "native",
+    "exe": ["Warframe.x64.exe"],
+    "aliases": ["Warframe"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Warframe#Input"
+    ],
+    "note": "第 34 次大更新加入原生扳机，支持 USB 和蓝牙。其他震动为普通模式。",
+    "bluetooth": true
+  },
+  "239140": {
+    "title": "消逝的光芒",
+    "route": "generic",
+    "exe": ["DyingLightGame.exe"],
+    "aliases": ["Dying Light"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Dying_Light#Input"
+    ],
+    "note": "现有扳机和触觉方案依赖外部配置。续作有独立原生支持记录。",
+    "bluetooth": null
+  },
+  "246420": {
+    "title": "王国保卫战",
+    "route": "generic",
+    "exe": ["Kingdom Rush.exe"],
+    "aliases": ["Kingdom Rush"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Kingdom_Rush"
+    ],
+    "note": "未查到 Windows 版原生扳机或高清触觉的明确记录。",
+    "bluetooth": null
+  },
+  "271590": {
+    "title": "侠盗猎车手 V 传承版",
+    "route": "generic",
+    "exe": ["GTA5.exe"],
+    "aliases": ["Grand Theft Auto V Legacy", "Grand Theft Auto V", "GTA V Legacy"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V#Input"
+    ],
+    "note": "旧版的扳机方案需要第三方配置。原生扳机见独立的增强版。",
+    "bluetooth": null
+  },
+  "275850": {
+    "title": "无人深空",
+    "route": "native",
+    "exe": ["NMS.exe"],
+    "aliases": ["No Man's Sky"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/No_Man%27s_Sky#Input"
+    ],
+    "note": "Steam 版使用扳机需要启用 Steam Input。蓝牙可用扳机，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "284160": {
+    "title": "车祸模拟器",
+    "route": "native",
+    "exe": ["BeamNG.drive.exe"],
+    "aliases": ["BeamNG.drive"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/BeamNG.drive#Input"
+    ],
+    "note": "确认原生扳机，其余为普通震动。未确认蓝牙扳机。",
+    "bluetooth": null
+  },
+  "286690": {
+    "title": "地铁 2033 重制版",
+    "route": "native",
+    "exe": ["metro.exe"],
+    "aliases": ["Metro 2033 Redux"],
+    "features": ["triggers"],
+    "sources": [
+      "https://store.steampowered.com/app/286690/?l=english",
+      "https://steamcommunity.com/games/286690/announcements/detail/683015755528143317",
+      "https://www.pcgamingwiki.com/wiki/Metro_2033_Redux#Input"
+    ],
+    "note": "Redux 更新加入原生扳机。未确认蓝牙扳机或高清触觉。",
+    "bluetooth": null
+  },
+  "287390": {
+    "title": "地铁：最后的曙光 重制版",
+    "route": "native",
+    "exe": ["metro.exe"],
+    "aliases": ["Metro: Last Light Redux"],
+    "features": ["triggers"],
+    "sources": [
+      "https://store.steampowered.com/app/287390/?l=english",
+      "https://steamcommunity.com/games/287390/announcements/detail/712289492929611036"
+    ],
+    "note": "Redux 更新加入 DualSense 扳机。未确认蓝牙扳机或高清触觉。",
+    "bluetooth": null
+  },
+  "292030": {
+    "title": "巫师 3：狂猎",
+    "route": "native",
+    "exe": ["witcher3.exe"],
+    "aliases": ["The Witcher 3: Wild Hunt", "The Witcher 3: Wild Hunt — Remastered"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_Witcher_3:_Wild_Hunt#Input",
+      "https://www.thewitcher.com/us/en/news/52041/see-whats-new-in-the-witcher-3-wild-hunt-remastered"
+    ],
+    "note": "4.0 起支持有线扳机，重制更新才加入 PC 版高清触觉。蓝牙输入不代表增强反馈。",
+    "bluetooth": false
+  },
+  "315210": {
+    "title": "自杀小队：消灭正义联盟",
+    "route": "native",
+    "exe": ["SuicideSquad_KTJL.exe"],
+    "aliases": ["Suicide Squad: Kill the Justice League"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Suicide_Squad:_Kill_the_Justice_League#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机，未确认高清触觉。",
+    "bluetooth": false
+  },
+  "359550": {
+    "title": "彩虹六号：围攻",
+    "route": "native",
+    "exe": ["RainbowSix.exe"],
+    "aliases": ["Tom Clancy's Rainbow Six Siege", "Tom Clancy's Rainbow Six Siege X"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Tom_Clancy%27s_Rainbow_Six_Siege#Input"
+    ],
+    "note": "USB 扳机可在控制选项中开关，其余为普通震动。",
+    "bluetooth": false
+  },
+  "367520": {
+    "title": "空洞骑士",
+    "route": "generic",
+    "exe": ["hollow_knight.exe"],
+    "aliases": ["Hollow Knight"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Hollow_Knight#Input"
+    ],
+    "note": "蓝牙可输入，DualSense 普通震动仅限 USB。未确认原生扳机或高清触觉。",
+    "bluetooth": null
+  },
+  "412020": {
+    "title": "地铁：离乡",
+    "route": "native",
+    "exe": ["MetroExodus.exe"],
+    "aliases": ["Metro Exodus"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Metro_Exodus#Input"
+    ],
+    "note": "普通版仅确认 USB 扳机，高清触觉见增强版。",
+    "bluetooth": false
+  },
+  "526870": {
+    "title": "幸福工厂",
+    "route": "native",
+    "exe": ["FactoryGameSteam.exe"],
+    "aliases": ["Satisfactory"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Satisfactory#Input"
+    ],
+    "note": "仅确认有线高清触觉，手柄扬声器有独立音量设置。",
+    "bluetooth": false
+  },
+  "534380": {
+    "title": "消逝的光芒 2：重装上阵版",
+    "route": "native",
+    "exe": ["DyingLightGame_x64_rwdi.exe"],
+    "aliases": ["Dying Light 2 Stay Human", "Dying Light 2: Reloaded Edition"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Dying_Light_2_Stay_Human#Input"
+    ],
+    "note": "PC 版两项效果均需 USB。",
+    "bluetooth": false
+  },
+  "553850": {
+    "title": "绝地潜兵 2",
+    "route": "native",
+    "exe": ["helldivers2.exe"],
+    "aliases": ["Helldivers 2"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Helldivers_2#Input",
+      "https://steamcommunity.com/games/553850/announcements/detail/541136853162525651"
+    ],
+    "note": "蓝牙可用扳机，高清触觉需 USB。Steam Input 可能屏蔽原生效果。",
+    "bluetooth": true
+  },
+  "632360": {
+    "title": "雨中冒险 2",
+    "route": "generic",
+    "exe": ["Risk of Rain 2.exe"],
+    "aliases": ["Risk of Rain 2"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Risk_of_Rain_2#Input"
+    ],
+    "note": "支持蓝牙手柄输入，未确认原生扳机或高清触觉。",
+    "bluetooth": null
+  },
+  "646570": {
+    "title": "杀戮尖塔",
+    "route": "generic",
+    "exe": [],
+    "aliases": ["Slay the Spire"],
+    "features": [],
+    "sources": [
+      "https://store.steampowered.com/app/646570/?l=english",
+      "https://www.pcgamingwiki.com/wiki/Slay_the_Spire#Input"
+    ],
+    "note": "未确认 PC 版原生增强反馈。默认 Java 进程不能唯一标识本作。",
+    "bluetooth": null
+  },
+  "674140": {
+    "title": "虫子快餐店",
+    "route": "native",
+    "exe": ["Bugsnax.exe"],
+    "aliases": ["Bugsnax"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Bugsnax#Input",
+      "https://store.steampowered.com/news/app/674140/view/5798970298564304221"
+    ],
+    "note": "仅确认 USB 自适应扳机，蓝牙可输入。",
+    "bluetooth": false
+  },
+  "695330": {
+    "title": "季节：致未来的信",
+    "route": "native",
+    "exe": ["Sea.exe"],
+    "aliases": ["SEASON: A letter to the future"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/SEASON:_A_letter_to_the_future#Input"
+    ],
+    "note": "两项增强效果需 USB。",
+    "bluetooth": false
+  },
+  "699130": {
+    "title": "僵尸世界大战",
+    "route": "native",
+    "exe": ["wwzRetail.exe"],
+    "aliases": ["World War Z", "World War Z: Aftermath"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/World_War_Z#Input"
+    ],
+    "note": "PC 版支持 USB 扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "780310": {
+    "title": "银河破裂者",
+    "route": "native",
+    "exe": ["riftbreaker_win_release.exe"],
+    "aliases": ["The Riftbreaker"],
+    "features": ["triggers"],
+    "sources": [
+      "https://steamcommunity.com/games/780310/announcements/detail/703268342556787360",
+      "https://www.pcgamingwiki.com/wiki/The_Riftbreaker#Input"
+    ],
+    "note": "USB 可用武器扳机阻力。开发者明确说明高清触觉仅限 PS5。",
+    "bluetooth": false
+  },
+  "813230": {
+    "title": "动物井",
+    "route": "native",
+    "exe": ["Animal Well.exe"],
+    "aliases": ["Animal Well"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Animal_Well#Input"
+    ],
+    "note": "仅确认有线 DualSense 高清触觉。",
+    "bluetooth": false
+  },
+  "814380": {
+    "title": "只狼：影逝二度",
+    "route": "generic",
+    "exe": ["sekiro.exe"],
+    "aliases": ["Sekiro: Shadows Die Twice"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Sekiro:_Shadows_Die_Twice#Input"
+    ],
+    "note": "PC 版通过 Steam Input 使用手柄，未确认这两项原生效果。",
+    "bluetooth": null
+  },
+  "831050": {
+    "title": "堕梦",
+    "route": "native",
+    "exe": ["Dolmen.exe"],
+    "aliases": ["Dolmen"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Dolmen#Input"
+    ],
+    "note": "PC 版两项增强效果均需 USB。",
+    "bluetooth": false
+  },
+  "858710": {
+    "title": "重力回路",
+    "route": "native",
+    "exe": ["GravityCircuit.exe"],
+    "aliases": ["Gravity Circuit"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Gravity_Circuit#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "866570": {
+    "title": "网络奇兵 2：25 周年重制版",
+    "route": "native",
+    "exe": ["SystemShock2Remastered.exe"],
+    "aliases": ["System Shock 2: 25th Anniversary Remaster"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/System_Shock_2:_25th_Anniversary_Remaster#Input"
+    ],
+    "note": "仅重制版确认高清触觉，建议 USB。扳机支持待确认。",
+    "bluetooth": false
+  },
+  "870780": {
+    "title": "控制 终极版",
+    "route": "generic",
+    "exe": ["Control_DX11.exe", "Control_DX12.exe"],
+    "aliases": ["Control Ultimate Edition", "Control"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Control#Input"
+    ],
+    "note": "原版扳机需要模组。续作《控制：共振》另列。",
+    "bluetooth": null
+  },
+  "881020": {
+    "title": "碧蓝幻想：Relink",
+    "route": "native",
+    "exe": ["granblue_fantasy_relink.exe"],
+    "aliases": ["Granblue Fantasy: Relink"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Granblue_Fantasy:_Relink#Input",
+      "https://www.pcgamingwiki.com/wiki/Topic%3AXznkp7zyuhbup9b3"
+    ],
+    "note": "仅限以太炮蓄力等操作。需 USB 和 Steam Input，其余为普通震动。",
+    "bluetooth": false
+  },
+  "883710": {
+    "title": "生化危机 2 重制版",
+    "route": "generic",
+    "exe": ["re2.exe"],
+    "aliases": ["Resident Evil 2 (2019)", "Resident Evil 2 Remake"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Resident_Evil_2_(2019)#Input"
+    ],
+    "note": "2019 年 PC 版未确认原生扳机或高清触觉。",
+    "bluetooth": null
+  },
+  "990080": {
+    "title": "霍格沃茨之遗",
+    "route": "native",
+    "exe": ["HogwartsLegacy.exe"],
+    "aliases": ["Hogwarts Legacy"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Hogwarts_Legacy#Input",
+      "https://portkeygamessupport.wbgames.com/hc/en-us/articles/16304407055251-Hogwarts-Legacy-PlayStation-5-Xbox-Series-X-S-and-PC-Patch-Notes-05-04-2023"
+    ],
+    "note": "PC 版仅确认有线高清触觉。蓝牙可用于输入，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1091500": {
+    "title": "赛博朋克 2077",
+    "route": "native",
+    "exe": ["Cyberpunk2077.exe"],
+    "aliases": ["Cyberpunk 2077"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Cyberpunk_2077#Input",
+      "https://support.cdprojektred.com/en/cyberpunk/pc/gameplay/issue/2722/supported-peripherals",
+      "https://www.cyberpunk.net/en/news/49597/update-2-1-patch-notes"
+    ],
+    "note": "PC 2.1 起支持 DualSense。原生扳机和高清触觉按官方说明使用 USB，插件可另选。",
+    "bluetooth": false
+  },
+  "1128920": {
+    "title": "永恒空间 2",
+    "route": "native",
+    "exe": ["Everspace2.exe"],
+    "aliases": ["Everspace 2"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Everspace_2#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机。",
+    "bluetooth": false
+  },
+  "1134570": {
+    "title": "一级方程式赛车 2021",
+    "route": "native",
+    "exe": ["F1_2021_dx12.exe"],
+    "aliases": ["F1 2021"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/F1_2021#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机，本作没有明确的高清触觉信号。",
+    "bluetooth": false
+  },
+  "1144200": {
+    "title": "严阵以待",
+    "route": "native",
+    "exe": ["ReadyOrNot.exe"],
+    "aliases": ["Ready or Not"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Ready_or_Not#Input"
+    ],
+    "note": "已确认 USB 自适应扳机。蓝牙可用于输入，高清触觉待确认。",
+    "bluetooth": false
+  },
+  "1151640": {
+    "title": "地平线：零之曙光 完整版",
+    "route": "generic",
+    "exe": ["HorizonZeroDawn.exe"],
+    "aliases": ["Horizon Zero Dawn Complete Edition", "Horizon Zero Dawn"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Horizon_Zero_Dawn#Input"
+    ],
+    "note": "原版未确认这两项原生效果。重制版有独立的 Steam AppID。",
+    "bluetooth": null
+  },
+  "1172470": {
+    "title": "Apex 英雄",
+    "route": "native",
+    "exe": ["r5apex.exe"],
+    "aliases": ["Apex Legends"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.ea.com/games/apex-legends/apex-legends/news/breakout-patch-notes",
+      "https://www.pcgamingwiki.com/wiki/Apex_Legends#Input"
+    ],
+    "note": "突围更新加入两项效果。蓝牙可用扳机，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "1172620": {
+    "title": "盗贼之海",
+    "route": "native",
+    "exe": ["SeaOfThieves.exe"],
+    "aliases": ["Sea of Thieves"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Sea_of_Thieves#Input"
+    ],
+    "note": "确认两项增强效果，蓝牙可输入。蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "1174180": {
+    "title": "荒野大镖客：救赎 2",
+    "route": "generic",
+    "exe": ["RDR2.exe"],
+    "aliases": ["Red Dead Redemption 2"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Red_Dead_Redemption_2#Input"
+    ],
+    "note": "原版未确认这两项效果。第三方插件提供的反馈另计。",
+    "bluetooth": null
+  },
+  "1182900": {
+    "title": "瘟疫传说：安魂曲",
+    "route": "native",
+    "exe": ["APlagueTaleRequiem_x64.exe"],
+    "aliases": ["A Plague Tale: Requiem"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/A_Plague_Tale:_Requiem#Input"
+    ],
+    "note": "PC 版两项效果需 USB。蓝牙可用于输入。",
+    "bluetooth": false
+  },
+  "1190460": {
+    "title": "死亡搁浅",
+    "route": "generic",
+    "exe": ["ds.exe"],
+    "aliases": ["Death Stranding"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Death_Stranding#Input"
+    ],
+    "note": "原版 PC 扳机方案需要第三方配置。导演剪辑版另列。",
+    "bluetooth": null
+  },
+  "1196090": {
+    "title": "伤痕累累",
+    "route": "native",
+    "exe": ["ScarsAbove.exe"],
+    "aliases": ["Scars Above"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Scars_Above#Input"
+    ],
+    "note": "PC 版支持 USB 自适应扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "1196590": {
+    "title": "生化危机 8：村庄",
+    "route": "generic",
+    "exe": ["re8.exe"],
+    "aliases": ["Resident Evil Village"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Resident_Evil_Village#Input"
+    ],
+    "note": "未确认 PC 版原生增强反馈，主机版和第三方工具的效果另计。",
+    "bluetooth": null
+  },
+  "1225570": {
+    "title": "毛线小精灵 2",
+    "route": "generic",
+    "exe": ["UnravelTwo.exe"],
+    "aliases": ["Unravel Two"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Unravel_Two#Input"
+    ],
+    "note": "未查到 PC 版原生扳机或 DualSense 高清触觉的明确记录。",
+    "bluetooth": null
+  },
+  "1237970": {
+    "title": "泰坦陨落 2",
+    "route": "generic",
+    "exe": ["Titanfall2.exe"],
+    "aliases": ["Titanfall 2"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Titanfall_2#Input"
+    ],
+    "note": "PC 版未确认原生增强反馈，手柄映射不计入。",
+    "bluetooth": null
+  },
+  "1245620": {
+    "title": "艾尔登法环",
+    "route": "generic",
+    "exe": ["eldenring.exe"],
+    "aliases": ["Elden Ring"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Elden_Ring#Input"
+    ],
+    "note": "PC 版未确认原生增强反馈。模组与输入映射另计。",
+    "bluetooth": null
+  },
+  "1249970": {
+    "title": "无限试驾：太阳王冠",
+    "route": "native",
+    "exe": ["TDUSC.exe"],
+    "aliases": ["Test Drive Unlimited Solar Crown"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Test_Drive_Unlimited_Solar_Crown#Input"
+    ],
+    "note": "已确认原生扳机，蓝牙仅确认输入。未确认高清触觉。",
+    "bluetooth": null
+  },
+  "1252330": {
+    "title": "死亡循环",
+    "route": "native",
+    "exe": ["Deathloop.exe"],
+    "aliases": ["Deathloop"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Deathloop#Input"
+    ],
+    "note": "PC 版通过 USB 使用自适应扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "1259420": {
+    "title": "往日不再",
+    "route": "native",
+    "exe": ["DaysGone.exe"],
+    "aliases": ["Days Gone"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Days_Gone#Input",
+      "https://support.bendstudio.com/hc/en-us/articles/40647771372051-Days-Gone-Update-April-24-2025",
+      "https://support.bendstudio.com/hc/en-us/articles/41395022739475-Patch-1-10-May-21-2025"
+    ],
+    "note": "2025 年 4 月更新加入本体支持，无需购买扩展内容。两项效果需 USB。",
+    "bluetooth": false
+  },
+  "1262350": {
+    "title": "信号",
+    "route": "native",
+    "exe": ["SIGNALIS.exe"],
+    "aliases": ["Signalis"],
+    "features": ["triggers"],
+    "sources": [
+      "https://steamcommunity.com/games/1262350/announcements/detail/3880478611767293321",
+      "https://www.pcgamingwiki.com/wiki/Signalis#Input"
+    ],
+    "note": "1.2.1 加入原生扳机，需 USB。蓝牙可输入，未确认高清触觉。",
+    "bluetooth": false
+  },
+  "1285190": {
+    "title": "无主之地 4",
+    "route": "native",
+    "exe": ["Borderlands4.exe"],
+    "aliases": ["Borderlands 4"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Borderlands_4#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机，高清触觉待确认。",
+    "bluetooth": false
+  },
+  "1293830": {
+    "title": "极限竞速：地平线 4",
+    "route": "forza",
+    "exe": ["ForzaHorizon4.exe"],
+    "aliases": ["Forza Horizon 4"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Forza_Horizon_4#Input"
+    ],
+    "note": "优先用 Forza 遥测。第三方转换的扳机效果不计入原生支持。",
+    "bluetooth": null
+  },
+  "1298140": {
+    "title": "恐怖酒店：圣丁菲娜",
+    "route": "native",
+    "exe": ["Fobia.exe"],
+    "aliases": ["Fobia: St. Dinfna Hotel"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Fobia:_St._Dinfna_Hotel#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1332010": {
+    "title": "迷失",
+    "route": "native",
+    "exe": ["Stray.exe"],
+    "aliases": ["Stray"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Stray#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1340990": {
+    "title": "浪人崛起",
+    "route": "native",
+    "exe": ["Ronin.exe"],
+    "aliases": ["Rise of the Ronin"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Rise_of_the_Ronin#Input"
+    ],
+    "note": "PC 版记录了有线扳机和高清触觉。蓝牙只确认手柄输入。",
+    "bluetooth": false
+  },
+  "1408610": {
+    "title": "荒野的召唤：垂钓者",
+    "route": "native",
+    "exe": ["CotWTheAngler_Steam.exe"],
+    "aliases": ["Call of the Wild: The Angler"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Call_of_the_Wild:_The_Angler#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机。",
+    "bluetooth": false
+  },
+  "1426210": {
+    "title": "双人成行",
+    "route": "generic",
+    "exe": ["ItTakesTwo.exe"],
+    "aliases": ["It Takes Two"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/It_Takes_Two#Input"
+    ],
+    "note": "PC 版有手柄输入记录，未确认原生扳机或高清触觉。",
+    "bluetooth": null
+  },
+  "1449560": {
+    "title": "地铁：离乡 增强版",
+    "route": "native",
+    "exe": ["MetroExodus.exe"],
+    "aliases": ["Metro Exodus Enhanced Edition", "Metro Exodus PC Enhanced Edition"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Metro_Exodus_Enhanced_Edition#Input"
+    ],
+    "note": "增强版支持 USB 扳机和高清触觉，与普通版共用同名进程。",
+    "bluetooth": false
+  },
+  "1458140": {
+    "title": "超自然车旅",
+    "route": "native",
+    "exe": ["PenDriverPro.exe"],
+    "aliases": ["Pacific Drive"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Pacific_Drive#Input"
+    ],
+    "note": "蓝牙可用扳机，高清触觉需 USB。原生模式需要关闭 Steam Input 和 DSX 等映射。",
+    "bluetooth": true
+  },
+  "1462040": {
+    "title": "最终幻想 VII 重制版 INTERGRADE",
+    "route": "native",
+    "exe": ["ff7remake.exe"],
+    "aliases": ["Final Fantasy VII Remake Intergrade"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Final_Fantasy_VII_Remake_Intergrade#Input"
+    ],
+    "note": "扳机限摩托车小游戏。两项效果需 USB 并关闭 Steam Input。",
+    "bluetooth": false
+  },
+  "1462810": {
+    "title": "世界拉力锦标赛 10",
+    "route": "native",
+    "exe": ["WRC10.exe"],
+    "aliases": ["WRC 10: FIA World Rally Championship"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/WRC_10:_FIA_World_Rally_Championship#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机。丰富的普通震动未计为高清触觉。",
+    "bluetooth": false
+  },
+  "1466060": {
+    "title": "污痕圣杯：阿瓦隆的陨落",
+    "route": "native",
+    "exe": ["Fall of Avalon.exe"],
+    "aliases": ["Tainted Grail: The Fall of Avalon"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Tainted_Grail:_The_Fall_of_Avalon#Input"
+    ],
+    "note": "蓝牙可用于输入，两项增强效果需 USB。",
+    "bluetooth": false
+  },
+  "1475810": {
+    "title": "幽灵线：东京",
+    "route": "native",
+    "exe": ["GWT.exe"],
+    "aliases": ["Ghostwire: Tokyo"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Ghostwire:_Tokyo#Input"
+    ],
+    "note": "扳机专栏列出蓝牙，连接总栏仅列有线，蓝牙状态待核。高清触觉需 USB。",
+    "bluetooth": null
+  },
+  "1477070": {
+    "title": "人格解体",
+    "route": "native",
+    "exe": ["Depersonalization-Release.exe"],
+    "aliases": ["Depersonalization"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Depersonalization#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1491000": {
+    "title": "战争机器人：前线",
+    "route": "native",
+    "exe": ["WRFrontiers-Win64-Shipping.exe"],
+    "aliases": ["War Robots: Frontiers"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/War_Robots:_Frontiers#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1493640": {
+    "title": "驱灵者：新伊甸的幽灵",
+    "route": "native",
+    "exe": ["Banishers-Win64-Shipping.exe"],
+    "aliases": ["Banishers: Ghosts of New Eden"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Banishers:_Ghosts_of_New_Eden#Input"
+    ],
+    "note": "自适应扳机可用 USB 或蓝牙，其他震动为普通模式。",
+    "bluetooth": true
+  },
+  "1501750": {
+    "title": "堕落之主",
+    "route": "native",
+    "exe": ["LOTF2.exe", "LOTF2-Win64-Shipping.exe"],
+    "aliases": ["Lords of the Fallen (2023)"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Lords_of_the_Fallen_(2023)#Input"
+    ],
+    "note": "仅指 2023 版。高清触觉需 USB，蓝牙可输入，未确认扳机。",
+    "bluetooth": false
+  },
+  "1551360": {
+    "title": "极限竞速：地平线 5",
+    "route": "forza",
+    "exe": ["ForzaHorizon5.exe"],
+    "aliases": ["Forza Horizon 5"],
+    "features": [],
+    "sources": [
+      "https://support.forza.net/hc/en-us/articles/4418548807699-FH5-Fixed-Issues",
+      "https://www.pcgamingwiki.com/wiki/Forza_Horizon_5#Input"
+    ],
+    "note": "优先用 Forza 遥测。Xbox 扳机震动不计入 DualSense 原生效果。",
+    "bluetooth": null
+  },
+  "1551980": {
+    "title": "克里夫·巴克的猛鬼追魂：复苏",
+    "route": "native",
+    "exe": ["Hellraiser.exe"],
+    "aliases": ["Clive Barker's Hellraiser: Revival"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Clive_Barker%27s_Hellraiser:_Revival#Input"
+    ],
+    "note": "已确认两项增强反馈。蓝牙可输入，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "1577250": {
+    "title": "圣歌（The Chant）",
+    "route": "native",
+    "exe": ["Chant.exe"],
+    "aliases": ["The Chant"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_Chant#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机，未见高清触觉。",
+    "bluetooth": false
+  },
+  "1588550": {
+    "title": "孤山独影",
+    "route": "native",
+    "exe": ["Cairn.exe"],
+    "aliases": ["Cairn"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Cairn#Input"
+    ],
+    "note": "扳机强度可分档调节，高清触觉需 USB。蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "1593500": {
+    "title": "战神",
+    "route": "generic",
+    "exe": ["GoW.exe"],
+    "aliases": ["God of War", "God of War (2018)"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/God_of_War#Input"
+    ],
+    "note": "PC 版扳机方案需第三方配置。原生支持手柄输入，不计入增强反馈。",
+    "bluetooth": null
+  },
+  "1599660": {
+    "title": "麻布仔大冒险",
+    "route": "native",
+    "exe": ["Sackboy-Win64-Shipping.exe"],
+    "aliases": ["Sackboy: A Big Adventure"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/sackboy-a-big-adventure/pc/",
+      "https://steamcommunity.com/games/1599660/announcements/detail/3678912086687772639",
+      "https://www.pcgamingwiki.com/wiki/Sackboy:_A_Big_Adventure#Input"
+    ],
+    "note": "两项效果需 USB。游戏内没有单独的扳机或高清触觉开关。",
+    "bluetooth": false
+  },
+  "1604030": {
+    "title": "夜族崛起",
+    "route": "native",
+    "exe": ["VRising.exe"],
+    "aliases": ["V Rising"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/V_Rising#Input",
+      "https://steamcommunity.com/games/1604030/announcements/detail/4204754268652035824"
+    ],
+    "note": "蓝牙可用扳机，高清触觉需 USB。游戏曾修正吸血时的扳机问题。",
+    "bluetooth": true
+  },
+  "1620730": {
+    "title": "地狱即我们",
+    "route": "native",
+    "exe": ["HellIsUs.exe"],
+    "aliases": ["Hell is Us"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Hell_is_Us#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1622910": {
+    "title": "觉醒深渊",
+    "route": "native",
+    "exe": ["StillWakesTheDeep.exe"],
+    "aliases": ["Still Wakes the Deep"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Still_Wakes_the_Deep#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1623940": {
+    "title": "荆棘：群山之王",
+    "route": "native",
+    "exe": ["Bramble_TMK.exe"],
+    "aliases": ["Bramble: The Mountain King"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Bramble:_The_Mountain_King#Input"
+    ],
+    "note": "PC 版两项效果均需 USB。",
+    "bluetooth": false
+  },
+  "1636440": {
+    "title": "寂静岭：小镇陷落",
+    "route": "native",
+    "exe": ["Townfall.exe"],
+    "aliases": ["Silent Hill: Townfall"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Silent_Hill:_Townfall#Input"
+    ],
+    "note": "仅确认原生扳机，蓝牙可输入。蓝牙扳机与高清触觉待确认。",
+    "bluetooth": null
+  },
+  "1643320": {
+    "title": "潜行者 2：切尔诺贝利之心",
+    "route": "native",
+    "exe": ["Stalker2.exe", "Stalker2-Win64-Shipping.exe"],
+    "aliases": ["S.T.A.L.K.E.R. 2: Heart of Chornobyl"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://wccftech.com/stalker-2-anniversary-ps5-debut-qa-ps5-pro-leans-toward-pc-high-settings/",
+      "https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R._2:_Heart_of_Chornobyl#Input"
+    ],
+    "note": "制作人确认 1.7 更新加入 PC 版支持。建议 USB，蓝牙增强反馈待确认。",
+    "bluetooth": null
+  },
+  "1649240": {
+    "title": "死亡回归",
+    "route": "native",
+    "exe": ["Returnal.exe", "Returnal-Win64-Shipping.exe"],
+    "aliases": ["Returnal"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/returnal/pc/",
+      "https://www.pcgamingwiki.com/wiki/Returnal#Input"
+    ],
+    "note": "扳机和高清触觉需 USB。蓝牙输入不包含这两项效果。",
+    "bluetooth": false
+  },
+  "1659420": {
+    "title": "神秘海域：盗贼传奇合辑",
+    "route": "native",
+    "exe": ["u4.exe", "tll.exe", "u4-l.exe", "tll-l.exe"],
+    "aliases": ["Uncharted: Legacy of Thieves Collection"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/uncharted-legacy-of-thieves-collection/pc/",
+      "https://blog.playstation.com/2022/09/15/uncharted-legacy-of-thieves-arrives-on-pc-october-19-2022/",
+      "https://www.pcgamingwiki.com/wiki/Uncharted:_Legacy_of_Thieves_Collection#Input"
+    ],
+    "note": "PC 合辑支持 USB 有线触觉和动态扳机，适用于两部作品。",
+    "bluetooth": false
+  },
+  "1680880": {
+    "title": "魔咒之地",
+    "route": "native",
+    "exe": ["FORSPOKEN.exe"],
+    "aliases": ["Forspoken"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Forspoken#Input"
+    ],
+    "note": "DualSense 的两项增强效果均需 USB。",
+    "bluetooth": false
+  },
+  "1687950": {
+    "title": "女神异闻录 5 皇家版",
+    "route": "generic",
+    "exe": ["P5R.exe"],
+    "aliases": ["Persona 5 Royal"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Persona_5_Royal#Input"
+    ],
+    "note": "Steam 版可以通过 Steam Input 使用手柄，未确认这两项原生反馈。",
+    "bluetooth": null
+  },
+  "1692250": {
+    "title": "一级方程式赛车 22",
+    "route": "native",
+    "exe": ["F1_22.exe"],
+    "aliases": ["F1 22"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/F1_22#Input"
+    ],
+    "note": "游戏原生支持 USB 扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "1712350": {
+    "title": "神秘岛 2：星空断层 重制版",
+    "route": "native",
+    "exe": ["Riven.exe"],
+    "aliases": ["Riven (2024)"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Riven_(2024)#Input"
+    ],
+    "note": "2024 版仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1729740": {
+    "title": "哀悼",
+    "route": "native",
+    "exe": ["Luto.exe", "Luto-Win64-Shipping.exe"],
+    "aliases": ["Luto"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Luto#Input"
+    ],
+    "note": "Steam 版通过 Steam Input 提供 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1771300": {
+    "title": "天国：拯救 2",
+    "route": "native",
+    "exe": ["KingdomCome.exe"],
+    "aliases": ["Kingdom Come: Deliverance II"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Kingdom_Come:_Deliverance_II#Input"
+    ],
+    "note": "仅确认原生扳机，蓝牙输入有记录。蓝牙扳机与高清触觉待确认。",
+    "bluetooth": null
+  },
+  "1774580": {
+    "title": "星球大战 绝地：幸存者",
+    "route": "native",
+    "exe": ["JediSurvivor.exe"],
+    "aliases": ["Star Wars Jedi: Survivor"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Star_Wars_Jedi:_Survivor#Input"
+    ],
+    "note": "Steam 版两项效果需 USB 并关闭 Steam Input。无线输入依赖 Steam Input。",
+    "bluetooth": false
+  },
+  "1778820": {
+    "title": "铁拳 8",
+    "route": "native",
+    "exe": ["TEKKEN 8.exe"],
+    "aliases": ["Tekken 8"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Tekken_8#Input"
+    ],
+    "note": "仅确认有线高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "1796470": {
+    "title": "救命！怎么又塌了！",
+    "route": "generic",
+    "exe": ["Haste.exe"],
+    "aliases": ["Haste", "Haste: Broken Worlds"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Haste#Input"
+    ],
+    "note": "有线触觉条目涉及 Steam Deck 配置，未确认 Windows 默认提供 DualSense 高清触觉。",
+    "bluetooth": null
+  },
+  "1808500": {
+    "title": "弧光猎人",
+    "route": "native",
+    "exe": ["PioneerGame.exe"],
+    "aliases": ["ARC Raiders"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/ARC_Raiders#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "1817070": {
+    "title": "漫威蜘蛛侠：重制版",
+    "route": "native",
+    "exe": ["Spider-Man.exe"],
+    "aliases": ["Marvel's Spider-Man Remastered"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/marvels-spider-man-remastered/pc/",
+      "https://support.nixxes.com/hc/en-us/articles/48467929156627-Version-2-512-0-0-Release-Notes",
+      "https://steamcommunity.com/games/1817070/announcements/detail/3693560831855001186",
+      "https://www.pcgamingwiki.com/wiki/Marvel%27s_Spider-Man_Remastered#Input"
+    ],
+    "note": "2.512.0.0 起可用蓝牙扳机。高清触觉和手柄扬声器需 USB。",
+    "bluetooth": true
+  },
+  "1817190": {
+    "title": "漫威蜘蛛侠：迈尔斯·莫拉莱斯",
+    "route": "native",
+    "exe": ["MilesMorales.exe"],
+    "aliases": ["Marvel's Spider-Man: Miles Morales"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/marvels-spider-man-miles-morales/pc/",
+      "https://steamcommunity.com/games/1817190/announcements/detail/3700316231304455023",
+      "https://www.pcgamingwiki.com/wiki/Marvel%27s_Spider-Man:_Miles_Morales#Input"
+    ],
+    "note": "2.516.0.0 起可用蓝牙扳机，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "1817230": {
+    "title": "完美音浪",
+    "route": "native",
+    "exe": ["Hi-Fi-RUSH.exe"],
+    "aliases": ["Hi-Fi Rush"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Hi-Fi_Rush#Input"
+    ],
+    "note": "两项效果需 USB。可在游戏性设置中关闭扳机阻力。",
+    "bluetooth": false
+  },
+  "1845910": {
+    "title": "龙腾世纪：影障守护者",
+    "route": "native",
+    "exe": ["Dragon Age The Veilguard.exe"],
+    "aliases": ["Dragon Age: The Veilguard"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Dragon_Age:_The_Veilguard#Input"
+    ],
+    "note": "高清触觉需 USB。蓝牙可输入，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "1850570": {
+    "title": "死亡搁浅 导演剪辑版",
+    "route": "native",
+    "exe": ["ds.exe"],
+    "aliases": ["Death Stranding Director's Cut"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Death_Stranding_Director%27s_Cut#Input",
+      "https://steamcommunity.com/games/1850570/announcements/detail/3122688999870764624"
+    ],
+    "note": "仅导演剪辑版。1.003 起可用蓝牙扳机，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "1868140": {
+    "title": "潜水员戴夫",
+    "route": "native",
+    "exe": ["DaveTheDiver.exe"],
+    "aliases": ["Dave the Diver"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://steamcommunity.com/games/1868140/announcements/detail/539976073378530368",
+      "https://www.pcgamingwiki.com/wiki/Dave_the_Diver#Input"
+    ],
+    "note": "Windows 版 1.0.4.1635 起支持 USB 增强反馈，例如发射鱼叉时的扳机阻力。",
+    "bluetooth": false
+  },
+  "1888930": {
+    "title": "最后生还者 第一部",
+    "route": "native",
+    "exe": ["tlou-i.exe", "tlou-i-l.exe"],
+    "aliases": ["The Last of Us Part I"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://feedback.naughtydog.com/hc/en-us/articles/14368204754708-What-controllers-are-supported-when-playing-The-Last-of-Us-Part-I-on-PC",
+      "https://www.playstation.com/en-us/games/the-last-of-us-part-i/pc/",
+      "https://steamcommunity.com/games/1888930/announcements/detail/3653035411230376245",
+      "https://www.pcgamingwiki.com/wiki/The_Last_of_Us_Part_I#Input"
+    ],
+    "note": "蓝牙可用扳机和普通震动，高清触觉需 USB。Steam Input 可能屏蔽原生效果。",
+    "bluetooth": true
+  },
+  "1895880": {
+    "title": "瑞奇与叮当：时空跳转",
+    "route": "native",
+    "exe": ["RiftApart.exe"],
+    "aliases": ["Ratchet & Clank: Rift Apart"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/ratchet-and-clank-rift-apart/pc/",
+      "https://blog.playstation.com/2023/05/30/ratchet-clank-rift-apart-is-coming-to-pc-on-july-26/",
+      "https://www.pcgamingwiki.com/wiki/Ratchet_%26_Clank:_Rift_Apart#Input"
+    ],
+    "note": "蓝牙和 Steam Input 可用扳机。高清触觉需 USB 且关闭 Steam Input。",
+    "bluetooth": true
+  },
+  "1938090": {
+    "title": "使命召唤：黑色行动 7 与战区",
+    "route": "native",
+    "exe": ["cod.exe"],
+    "aliases": ["Call of Duty: Black Ops 7", "Call of Duty: Warzone 2.0", "Call of Duty: Warzone"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Black_Ops_7#Input",
+      "https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Warzone_2.0#Input"
+    ],
+    "note": "仅指共用入口中的黑色行动 7 和战区。两项效果需 USB，其他模式另核。",
+    "bluetooth": false
+  },
+  "1953520": {
+    "title": "世界拉力锦标赛：世代",
+    "route": "native",
+    "exe": ["WRCG.exe"],
+    "aliases": ["WRC Generations", "WRC Generations - The FIA WRC Official Game"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/WRC_Generations#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机，其余为普通震动。",
+    "bluetooth": false
+  },
+  "1985810": {
+    "title": "使命召唤：黑色行动 冷战",
+    "route": "native",
+    "exe": ["BlackOpsColdWar.exe"],
+    "aliases": ["Call of Duty: Black Ops Cold War"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Black_Ops_Cold_War#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机，高清触觉待确认。",
+    "bluetooth": false
+  },
+  "2001120": {
+    "title": "双影奇境",
+    "route": "generic",
+    "exe": ["SplitFiction.exe"],
+    "aliases": ["Split Fiction"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Split_Fiction#Input"
+    ],
+    "note": "蓝牙可用灯条和输入。游戏内扳机震动针对 Xbox，未确认 DualSense 原生增强反馈。",
+    "bluetooth": null
+  },
+  "2001760": {
+    "title": "轮回之兽",
+    "route": "native",
+    "exe": ["BeastOfReincarnation.exe"],
+    "aliases": ["Beast of Reincarnation"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Beast_of_Reincarnation#Input"
+    ],
+    "note": "有线和蓝牙均可用扳机。触觉记录有歧义，暂不标为高清触觉。",
+    "bluetooth": true
+  },
+  "2022670": {
+    "title": "索尼克 超级巨星",
+    "route": "generic",
+    "exe": ["SonicSuperstars.exe"],
+    "aliases": ["Sonic Superstars"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Sonic_Superstars#Input"
+    ],
+    "note": "触觉栏与备注不一致，备注只确认普通震动。暂不标为原生增强反馈。",
+    "bluetooth": null
+  },
+  "2050650": {
+    "title": "生化危机 4 重制版",
+    "route": "generic",
+    "exe": ["re4.exe"],
+    "aliases": ["Resident Evil 4 (2023)", "Resident Evil 4 Remake"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Resident_Evil_4_(2023)#Input"
+    ],
+    "note": "PC 重制版支持蓝牙输入、体感瞄准和灯条，未提供这两项原生反馈。",
+    "bluetooth": null
+  },
+  "2070270": {
+    "title": "云之国",
+    "route": "native",
+    "exe": ["CloudheimSteam.exe"],
+    "aliases": ["Cloudheim"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Cloudheim#Input"
+    ],
+    "note": "有线支持 DualSense 高清触觉，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "2074920": {
+    "title": "第一后裔",
+    "route": "native",
+    "exe": ["TheFirstDescendant.exe"],
+    "aliases": ["The First Descendant"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_First_Descendant#Input",
+      "https://steamcommunity.com/games/2074920/announcements/detail/713417933269763499"
+    ],
+    "note": "蓝牙可用扳机。近战与钩爪的高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2101960": {
+    "title": "时间旅者：重生曙光",
+    "route": "native",
+    "exe": ["Cronos.exe", "Cronos-Win64-Shipping.exe"],
+    "aliases": ["Cronos: The New Dawn"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Cronos:_The_New_Dawn#Input"
+    ],
+    "note": "PC 版两项效果需 USB。蓝牙可用于输入。",
+    "bluetooth": false
+  },
+  "2104890": {
+    "title": "灾后修复师",
+    "route": "native",
+    "exe": ["Roadcraft - Retail.exe"],
+    "aliases": ["RoadCraft"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/RoadCraft#Input"
+    ],
+    "note": "确认原生自适应扳机与高清触觉。建议 USB，蓝牙增强反馈待确认。",
+    "bluetooth": null
+  },
+  "2108330": {
+    "title": "一级方程式赛车 23",
+    "route": "native",
+    "exe": ["F1_23.exe"],
+    "aliases": ["F1 23"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/F1_23#Input"
+    ],
+    "note": "游戏原生支持 USB 扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "2124490": {
+    "title": "寂静岭 2 重制版",
+    "route": "native",
+    "exe": ["SHProto.exe"],
+    "aliases": ["Silent Hill 2 (2024)", "Silent Hill 2 Remake"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Silent_Hill_2#Input"
+    ],
+    "note": "仅 2024 版。蓝牙可用扳机，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2157830": {
+    "title": "约翰·卡朋特：毒液突击队",
+    "route": "native",
+    "exe": ["John Carpenter's Toxic Commando.exe"],
+    "aliases": ["John Carpenter's Toxic Commando"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/John_Carpenter%27s_Toxic_Commando#Input"
+    ],
+    "note": "仅确认原生扳机，蓝牙可输入。蓝牙扳机和高清触觉待确认。",
+    "bluetooth": null
+  },
+  "2172010": {
+    "title": "直到黎明",
+    "route": "native",
+    "exe": ["Bates.exe", "Bates-Win64-Shipping.exe"],
+    "aliases": ["Until Dawn", "Until Dawn (2024)"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/until-dawn/pc/",
+      "https://www.pcgamingwiki.com/wiki/Until_Dawn#Input"
+    ],
+    "note": "USB 支持枪械扳机阻力和保持静止时的心跳触觉。",
+    "bluetooth": false
+  },
+  "2183900": {
+    "title": "战锤 40,000：星际战士 2",
+    "route": "native",
+    "exe": ["Warhammer 40000 Space Marine 2.exe"],
+    "aliases": ["Warhammer 40,000: Space Marine 2", "Warhammer 40,000: Space Marine II"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Warhammer_40,000:_Space_Marine_II#Input"
+    ],
+    "note": "USB 和蓝牙可用原生扳机。Steam 版蓝牙需关闭 Steam Input，未确认高清触觉。",
+    "bluetooth": true
+  },
+  "2208920": {
+    "title": "刺客信条：英灵殿",
+    "route": "native",
+    "exe": ["ACValhalla.exe"],
+    "aliases": ["Assassin's Creed Valhalla"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Assassin%27s_Creed_Valhalla#Input"
+    ],
+    "note": "PC 版两项效果均需 USB。",
+    "bluetooth": false
+  },
+  "2215200": {
+    "title": "乐高蝙蝠侠：黑暗骑士之遗",
+    "route": "native",
+    "exe": ["LEGOBatmanLotDK.exe"],
+    "aliases": ["Lego Batman: Legacy of the Dark Knight"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Lego_Batman:_Legacy_of_the_Dark_Knight#Input"
+    ],
+    "note": "建议启动前接好 USB。蓝牙或进入游戏后才接入会退回普通震动，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "2215430": {
+    "title": "对马岛之魂 导演剪辑版",
+    "route": "native",
+    "exe": ["GhostOfTsushima.exe"],
+    "aliases": ["Ghost of Tsushima Director's Cut"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/ghost-of-tsushima/pc/",
+      "https://www.pcgamingwiki.com/wiki/Ghost_of_Tsushima_Director%27s_Cut#Input"
+    ],
+    "note": "拉弓阻力可走蓝牙。额外触觉需 USB，Steam 版需关闭 Steam Input 并退出大屏幕模式。",
+    "bluetooth": true
+  },
+  "2233120": {
+    "title": "寂静之地：前方之路",
+    "route": "native",
+    "exe": ["AQuietPlace.exe", "AQuietPlace-Win64-Shipping.exe"],
+    "aliases": ["A Quiet Place: The Road Ahead"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/A_Quiet_Place:_The_Road_Ahead#Input"
+    ],
+    "note": "确认原生扳机，震动为普通模式。未确认蓝牙扳机。",
+    "bluetooth": null
+  },
+  "2246340": {
+    "title": "怪物猎人：荒野",
+    "route": "native",
+    "exe": ["MonsterHunterWilds.exe"],
+    "aliases": ["Monster Hunter Wilds"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Monster_Hunter_Wilds#Input"
+    ],
+    "note": "两项效果均需 USB 并启用 Steam Input。扳机用于地图缩放，蓝牙无震动。",
+    "bluetooth": false
+  },
+  "2272540": {
+    "title": "联邦控制局：防火组",
+    "route": "native",
+    "exe": ["FBCFirebreak.exe"],
+    "aliases": ["FBC: Firebreak"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/FBC:_Firebreak#Input",
+      "https://steamcommunity.com/games/2272540/announcements/detail/536611069461791315"
+    ],
+    "note": "蓝牙可用扳机，高清触觉需 USB。触觉与普通震动共用强度设置。",
+    "bluetooth": true
+  },
+  "2288340": {
+    "title": "空战奇兵 8：希孚之翼",
+    "route": "native",
+    "exe": ["acz.exe"],
+    "aliases": ["Ace Combat 8: Wings of Theve"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Ace_Combat_8:_Wings_of_Theve#Input"
+    ],
+    "note": "使用 USB，扳机选项位于游戏性设置。",
+    "bluetooth": false
+  },
+  "2300120": {
+    "title": "止痛剂",
+    "route": "native",
+    "exe": ["Painkiller.exe"],
+    "aliases": ["Painkiller (2025)"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Painkiller_(2025)#Input"
+    ],
+    "note": "仅指 2025 年版。PC 版通过 USB 使用两项增强效果。",
+    "bluetooth": false
+  },
+  "2322010": {
+    "title": "战神：诸神黄昏",
+    "route": "native",
+    "exe": ["GoWR.exe"],
+    "aliases": ["God of War Ragnarök", "God of War Ragnarok"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/god-of-war-ragnarok/pc/",
+      "https://steamcommunity.com/games/2322010/announcements/detail/4681019441656919584",
+      "https://www.pcgamingwiki.com/wiki/God_of_War_Ragnar%C3%B6k#Input"
+    ],
+    "note": "扳机和高清触觉需 USB。蓝牙可连接手柄，未确认增强反馈。",
+    "bluetooth": false
+  },
+  "2357570": {
+    "title": "守望先锋",
+    "route": "native",
+    "exe": ["Overwatch.exe"],
+    "aliases": ["Overwatch", "Overwatch 2"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Overwatch_2#Input"
+    ],
+    "note": "Steam 版仅确认 USB 自适应扳机，高清触觉待确认。",
+    "bluetooth": false
+  },
+  "2358720": {
+    "title": "黑神话：悟空",
+    "route": "generic",
+    "exe": ["b1.exe", "b1-Win64-Shipping.exe"],
+    "aliases": ["Black Myth: Wukong"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Black_Myth:_Wukong#Input"
+    ],
+    "note": "PC 资料记录有线 R2 固定两段阻力，不随游戏事件变化。蓝牙可输入，未见高清触觉。",
+    "bluetooth": null
+  },
+  "2369390": {
+    "title": "孤岛惊魂 6",
+    "route": "native",
+    "exe": ["FarCry6.exe"],
+    "aliases": ["Far Cry 6"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Far_Cry_6#Input"
+    ],
+    "note": "蓝牙可用于输入，扳机和高清触觉需 USB。",
+    "bluetooth": false
+  },
+  "2377280": {
+    "title": "埃里克斯霍姆：被偷走的梦",
+    "route": "native",
+    "exe": ["Eriksholm.exe"],
+    "aliases": ["Eriksholm: The Stolen Dream"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Eriksholm:_The_Stolen_Dream#Input"
+    ],
+    "note": "高清触觉需 USB。蓝牙可输入，扳机连接要求待确认。",
+    "bluetooth": null
+  },
+  "2379390": {
+    "title": "彩虹六号：异种",
+    "route": "native",
+    "exe": ["R6-Extraction.exe"],
+    "aliases": ["Tom Clancy's Rainbow Six Extraction"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Tom_Clancy%27s_Rainbow_Six_Extraction#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机，未见高清触觉。",
+    "bluetooth": false
+  },
+  "2397500": {
+    "title": "蓝精灵 2：绿石之囚",
+    "route": "generic",
+    "exe": ["SM2.exe"],
+    "aliases": ["The Smurfs 2: The Prisoner of the Green Stone"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_Smurfs_2:_The_Prisoner_of_the_Green_Stone#Input"
+    ],
+    "note": "输入表说明输出为 XInput 震动，未确认 DualSense 高清触觉或自适应扳机。",
+    "bluetooth": null
+  },
+  "2417610": {
+    "title": "合金装备 Δ：食蛇者",
+    "route": "native",
+    "exe": ["MGSDelta.exe", "MGSDelta-Win64-Shipping.exe"],
+    "aliases": ["Metal Gear Solid Δ: Snake Eater", "Metal Gear Solid Delta: Snake Eater"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Metal_Gear_Solid_%CE%94:_Snake_Eater#Input"
+    ],
+    "note": "高清触觉需 USB 且需关闭 Steam Input。蓝牙可输入，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "2420110": {
+    "title": "地平线：西之绝境 完整版",
+    "route": "native",
+    "exe": ["HorizonForbiddenWest.exe"],
+    "aliases": ["Horizon Forbidden West Complete Edition", "Horizon Forbidden West"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.playstation.com/en-us/games/horizon-forbidden-west/pc/",
+      "https://www.pcgamingwiki.com/wiki/Horizon_Forbidden_West#Input"
+    ],
+    "note": "蓝牙可用扳机，震动退回普通模式。高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2420660": {
+    "title": "涅瓦",
+    "route": "native",
+    "exe": ["Neva.exe"],
+    "aliases": ["Neva"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Neva#Input"
+    ],
+    "note": "仅确认 USB 扳机，未见高清触觉。",
+    "bluetooth": false
+  },
+  "2427410": {
+    "title": "潜行者：切尔诺贝利的阴影 增强版",
+    "route": "native",
+    "exe": ["xrEngine.exe"],
+    "aliases": ["S.T.A.L.K.E.R.: Shadow of Chornobyl Enhanced Edition"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R.:_Shadow_of_Chornobyl_Enhanced_Edition#Input"
+    ],
+    "note": "仅增强版确认扳机，蓝牙与高清触觉待确认。",
+    "bluetooth": null
+  },
+  "2427420": {
+    "title": "潜行者：晴空 增强版",
+    "route": "native",
+    "exe": ["xrEngine.exe"],
+    "aliases": ["S.T.A.L.K.E.R.: Clear Sky Enhanced Edition"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R.:_Clear_Sky_Enhanced_Edition#Input"
+    ],
+    "note": "仅增强版确认扳机，蓝牙与高清触觉待确认。",
+    "bluetooth": null
+  },
+  "2427430": {
+    "title": "潜行者：普里皮亚季的召唤 增强版",
+    "route": "native",
+    "exe": ["xrEngine.exe"],
+    "aliases": ["S.T.A.L.K.E.R.: Call of Prypiat - Enhanced Edition", "S.T.A.L.K.E.R.: Call of Pripyat Enhanced Edition"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R.:_Call_of_Prypiat_Enhanced_Edition#Input"
+    ],
+    "note": "仅增强版确认扳机。与同系列另两部共用进程名，按 AppID 区分。",
+    "bluetooth": null
+  },
+  "2428810": {
+    "title": "乐高地平线大冒险",
+    "route": "native",
+    "exe": ["LegoHorizonAdventures.exe"],
+    "aliases": ["LEGO Horizon Adventures"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Lego_Horizon_Adventures#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "2440510": {
+    "title": "极限竞速 Motorsport",
+    "route": "forza",
+    "exe": ["forza_steamworks_release_final.exe"],
+    "aliases": ["Forza Motorsport", "Forza Motorsport (2023)"],
+    "features": [],
+    "sources": [
+      "https://support.forza.net/hc/en-us/articles/21742934024211-Forza-Motorsport-Data-Out-Documentation",
+      "https://www.pcgamingwiki.com/wiki/Forza_Motorsport#Input"
+    ],
+    "note": "优先用 Forza 的 Data Out 遥测。未确认 DualSense 原生增强反馈。",
+    "bluetooth": null
+  },
+  "2446540": {
+    "title": "无眠梦魇",
+    "route": "native",
+    "exe": ["ProjectHProd.exe"],
+    "aliases": ["Sleep Awake"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Sleep_Awake#Input"
+    ],
+    "note": "仅确认 USB 高清触觉。蓝牙输入有记录，未确认扳机。",
+    "bluetooth": false
+  },
+  "2452280": {
+    "title": "解限机",
+    "route": "native",
+    "exe": ["SeasunGame.exe"],
+    "aliases": ["Mecha Break"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Mecha_Break#Input"
+    ],
+    "note": "蓝牙可用扳机，Steam 版需关闭 Steam Input。其余为普通震动。",
+    "bluetooth": true
+  },
+  "2453160": {
+    "title": "海之剑",
+    "route": "native",
+    "exe": ["SwordOfTheSea.exe"],
+    "aliases": ["Sword of the Sea"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Sword_of_the_Sea#Input"
+    ],
+    "note": "高清触觉需 USB 并关闭 Steam Input。蓝牙输入有记录，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "2461850": {
+    "title": "地狱之刃 2：塞娜的史诗",
+    "route": "native",
+    "exe": ["Hellblade2.exe"],
+    "aliases": ["Hellblade II: Senua's Saga", "Senua's Saga: Hellblade II"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Hellblade_II:_Senua%27s_Saga#Input",
+      "https://steamcommunity.com/games/2461850/announcements/detail/528728489311864170"
+    ],
+    "note": "增强版更新加入 DualSense 支持。蓝牙可输入，两项增强反馈需 USB。",
+    "bluetooth": false
+  },
+  "2464280": {
+    "title": "受折磨的灵魂 2",
+    "route": "native",
+    "exe": ["TormentedSouls2.exe"],
+    "aliases": ["Tormented Souls 2"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Tormented_Souls_2#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "2483190": {
+    "title": "极限竞速：地平线 6",
+    "route": "forza",
+    "exe": ["ForzaHorizon6.exe"],
+    "aliases": ["Forza Horizon 6"],
+    "features": [],
+    "sources": [
+      "https://support.forza.net/hc/en-us/articles/51744149102611-Forza-Horizon-6-Data-Out-Documentation",
+      "https://www.pcgamingwiki.com/wiki/Forza_Horizon_6#Input"
+    ],
+    "note": "优先用 Forza 的 Data Out 遥测。第三方转换的扳机效果另计。",
+    "bluetooth": null
+  },
+  "2486820": {
+    "title": "索尼克赛车：交叉世界",
+    "route": "native",
+    "exe": ["SonicRacingCrossWorlds.exe"],
+    "aliases": ["Sonic Racing: CrossWorlds"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Sonic_Racing:_CrossWorlds#Input"
+    ],
+    "note": "1.4.1 起通过 Steam Input 支持 USB 高清触觉，蓝牙退回普通震动。",
+    "bluetooth": false
+  },
+  "2488620": {
+    "title": "一级方程式赛车 24",
+    "route": "native",
+    "exe": ["F1_24.exe"],
+    "aliases": ["F1 24"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/F1_24#Input"
+    ],
+    "note": "游戏原生支持 USB 扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "2507950": {
+    "title": "三角洲行动",
+    "route": "native",
+    "exe": ["DeltaForceClient-Win64-Shipping.exe"],
+    "aliases": ["Delta Force (2024)"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Delta_Force_(2024)#Input"
+    ],
+    "note": "国际服 Steam 版确认有线扳机。其余震动为普通模式。",
+    "bluetooth": false
+  },
+  "2515020": {
+    "title": "最终幻想 XVI",
+    "route": "native",
+    "exe": ["ffxvi.exe"],
+    "aliases": ["Final Fantasy XVI"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Final_Fantasy_XVI#Input",
+      "https://store.steampowered.com/news/app/2515020/view/4685522407035993829"
+    ],
+    "note": "1.01 新增无线输入。两项增强效果需 USB，可在手柄设置中调节扳机。",
+    "bluetooth": false
+  },
+  "2531310": {
+    "title": "最后生还者 第二部 重制版",
+    "route": "native",
+    "exe": ["tlou-ii.exe", "tlou-ii-l.exe"],
+    "aliases": ["The Last of Us Part II Remastered"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://store.steampowered.com/app/2531310/?l=english",
+      "https://support.nixxes.com/hc/en-us/articles/49360309084179-The-Last-of-Us-Part-II-Remastered-PC-Patch-1-3",
+      "https://www.pcgamingwiki.com/wiki/The_Last_of_Us_Part_II_Remastered#Input"
+    ],
+    "note": "蓝牙可用扳机，高清触觉需 USB。1.3 补丁补上 Steam Input 的扳机支持。",
+    "bluetooth": true
+  },
+  "2537590": {
+    "title": "微软模拟飞行 2024",
+    "route": "native",
+    "exe": ["FlightSimulator2024.exe"],
+    "aliases": ["Microsoft Flight Simulator 2024"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Microsoft_Flight_Simulator_2024#Input"
+    ],
+    "note": "蓝牙可用扳机但无震动，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2545710": {
+    "title": "托尼·霍克职业滑板 3+4",
+    "route": "native",
+    "exe": ["THPS34.exe"],
+    "aliases": ["Tony Hawk's Pro Skater 3 + 4"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Tony_Hawk%27s_Pro_Skater_3_%2B_4#Input"
+    ],
+    "note": "仅确认原生扳机。蓝牙增强反馈和高清触觉待确认。",
+    "bluetooth": null
+  },
+  "2561580": {
+    "title": "地平线：零之曙光 重制版",
+    "route": "native",
+    "exe": ["HorizonZeroDawnRemastered.exe"],
+    "aliases": ["Horizon Zero Dawn Remastered"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://store.steampowered.com/app/2561580/?l=english",
+      "https://support.nixxes.com/hc/en-us/articles/49282066978195-Horizon-Zero-Dawn-Remastered-PC-Patch-1-3",
+      "https://www.pcgamingwiki.com/wiki/Horizon_Zero_Dawn_Remastered#Input"
+    ],
+    "note": "仅重制版。蓝牙可用扳机，高清触觉需 USB 且关闭 Steam Input。",
+    "bluetooth": true
+  },
+  "2567870": {
+    "title": "链在一起",
+    "route": "generic",
+    "exe": ["ChainedTogether.exe", "ChainedTogether-Win64-Shipping.exe"],
+    "aliases": ["Chained Together"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Chained_Together#Input"
+    ],
+    "note": "未查到 PC 版原生扳机或高清触觉的明确记录。",
+    "bluetooth": null
+  },
+  "2582320": {
+    "title": "混音带",
+    "route": "native",
+    "exe": ["Mixtape.exe"],
+    "aliases": ["Mixtape"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Mixtape#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "2584270": {
+    "title": "致命躯壳 II",
+    "route": "native",
+    "exe": ["MortalShell2.exe"],
+    "aliases": ["Mortal Shell II"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Mortal_Shell_II#Input"
+    ],
+    "note": "扳机用于开枪，高清触觉限部分事件或过场。蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "2623190": {
+    "title": "上古卷轴 IV：湮灭 重制版",
+    "route": "native",
+    "exe": ["OblivionRemastered.exe"],
+    "aliases": ["The Elder Scrolls IV: Oblivion Remastered"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_Elder_Scrolls_IV:_Oblivion_Remastered#Input"
+    ],
+    "note": "弓、盾和耐力变化可触发扳机效果，USB 和蓝牙均可用。未确认高清触觉。",
+    "bluetooth": true
+  },
+  "2627260": {
+    "title": "忍者龙剑传 4",
+    "route": "native",
+    "exe": ["NINJAGAIDEN4-Steam.exe"],
+    "aliases": ["Ninja Gaiden 4"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Ninja_Gaiden_4#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，蓝牙退回普通震动。",
+    "bluetooth": false
+  },
+  "2651280": {
+    "title": "漫威蜘蛛侠 2",
+    "route": "native",
+    "exe": ["Spider-Man2.exe"],
+    "aliases": ["Marvel's Spider-Man 2"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://store.steampowered.com/app/2651280/?l=english",
+      "https://www.pcgamingwiki.com/wiki/Marvel%27s_Spider-Man_2#Input"
+    ],
+    "note": "蓝牙可用扳机。共生体和生物电能力的高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2677660": {
+    "title": "夺宝奇兵：古老之圈",
+    "route": "native",
+    "exe": ["TheGreatCircle.exe"],
+    "aliases": ["Indiana Jones and the Great Circle"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://steamcommunity.com/games/2677660/announcements/detail/592894082264596496",
+      "https://www.pcgamingwiki.com/wiki/Indiana_Jones_and_the_Great_Circle#Input"
+    ],
+    "note": "第 4 次更新加入两项效果。蓝牙可用扳机，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2680010": {
+    "title": "第一狂战士：卡赞",
+    "route": "native",
+    "exe": ["KZ.exe"],
+    "aliases": ["The First Berserker: Khazan"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_First_Berserker:_Khazan#Input"
+    ],
+    "note": "两项效果需 USB。可按动作调整高清触觉强度。",
+    "bluetooth": false
+  },
+  "2687400": {
+    "title": "破神者",
+    "route": "native",
+    "exe": ["Godbreakers.exe"],
+    "aliases": ["Godbreakers"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Godbreakers#Input"
+    ],
+    "note": "仅确认有线高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "2698940": {
+    "title": "飙酷车神：轰鸣盛典",
+    "route": "native",
+    "exe": ["TheCrewMotorfest.exe"],
+    "aliases": ["The Crew Motorfest"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_Crew_Motorfest#Input"
+    ],
+    "note": "游戏原生支持 USB 扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "2710920": {
+    "title": "埃特娜圣光",
+    "route": "native",
+    "exe": ["Aeterna Lucis.exe"],
+    "aliases": ["Aeterna Lucis"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Aeterna_Lucis#Input"
+    ],
+    "note": "PC 版支持 USB 扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "2713000": {
+    "title": "共鸣：瘟疫传说传承",
+    "route": "native",
+    "exe": ["Resonance.exe"],
+    "aliases": ["Resonance: A Plague Tale Legacy"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Resonance:_A_Plague_Tale_Legacy#Input"
+    ],
+    "note": "战斗使用钩爪时有扳机效果，触觉强度可调。蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "2751000": {
+    "title": "波斯王子：失落的王冠",
+    "route": "native",
+    "exe": ["TheLostCrown.exe"],
+    "aliases": ["Prince of Persia: The Lost Crown"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Prince_of_Persia:_The_Lost_Crown#Input"
+    ],
+    "note": "高清触觉需 USB。蓝牙可输入，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "2760560": {
+    "title": "克苏鲁：恐怖深渊",
+    "route": "native",
+    "exe": ["CthulhuTCA.exe"],
+    "aliases": ["Cthulhu: The Cosmic Abyss"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Cthulhu:_The_Cosmic_Abyss#Input"
+    ],
+    "note": "USB 和蓝牙均可使用扳机，未确认高清触觉。",
+    "bluetooth": true
+  },
+  "2767030": {
+    "title": "漫威争锋",
+    "route": "native",
+    "exe": ["Marvel-Win64-Shipping.exe"],
+    "aliases": ["Marvel Rivals"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Marvel_Rivals#Input"
+    ],
+    "note": "蓝牙支持扳机，但没有普通震动。高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2806050": {
+    "title": "光环：战役进化",
+    "route": "native",
+    "exe": ["HaloCampaignEvolved.exe"],
+    "aliases": ["Halo: Campaign Evolved"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Halo:_Campaign_Evolved#Input"
+    ],
+    "note": "仅确认 USB 扳机，蓝牙可输入。未确认高清触觉。",
+    "bluetooth": false
+  },
+  "2807960": {
+    "title": "战地风云 6",
+    "route": "native",
+    "exe": ["bf6.exe"],
+    "aliases": ["Battlefield 6"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Battlefield_6#Input"
+    ],
+    "note": "PC 版两项效果均需 USB。",
+    "bluetooth": false
+  },
+  "2814990": {
+    "title": "尖叫者",
+    "route": "native",
+    "exe": ["screamer.exe"],
+    "aliases": ["Screamer (2026)"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Screamer_(2026)#Input"
+    ],
+    "note": "仅指 2026 版。Steam 版蓝牙可用扳机，高清触觉需 USB。微软商店版不适用。",
+    "bluetooth": true
+  },
+  "2825860": {
+    "title": "沉没之城 2",
+    "route": "native",
+    "exe": ["TheSinkingCity2.exe"],
+    "aliases": ["The Sinking City 2"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/The_Sinking_City_2#Input"
+    ],
+    "note": "确认扳机和高清触觉。蓝牙可输入，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "2840770": {
+    "title": "阿凡达：潘多拉边境",
+    "route": "native",
+    "exe": ["afop.exe"],
+    "aliases": ["Avatar: Frontiers of Pandora"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Avatar:_Frontiers_of_Pandora#Input"
+    ],
+    "note": "蓝牙保留扳机，震动退回普通模式。高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2842040": {
+    "title": "星球大战：亡命之徒",
+    "route": "native",
+    "exe": ["Outlaws.exe"],
+    "aliases": ["Star Wars Outlaws"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Star_Wars_Outlaws#Input"
+    ],
+    "note": "蓝牙可用扳机，震动退回普通模式。高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2844850": {
+    "title": "幻想曲：新维度",
+    "route": "native",
+    "exe": ["FantasianND.exe"],
+    "aliases": ["Fantasian Neo Dimension"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Fantasian_Neo_Dimension#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "2853730": {
+    "title": "碧海黑帆",
+    "route": "native",
+    "exe": ["skullandbones.exe"],
+    "aliases": ["Skull and Bones"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Skull_and_Bones#Input"
+    ],
+    "note": "蓝牙可用扳机，扳机强度可调。高清触觉需 USB，蓝牙退回普通震动。",
+    "bluetooth": true
+  },
+  "2868840": {
+    "title": "杀戮尖塔 2",
+    "route": "generic",
+    "exe": ["SlayTheSpire2.exe"],
+    "aliases": ["Slay the Spire 2"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Slay_the_Spire_2#Input"
+    ],
+    "note": "有手柄输入记录，未确认原生扳机或高清触觉。",
+    "bluetooth": null
+  },
+  "2887580": {
+    "title": "活性物质",
+    "route": "native",
+    "exe": ["active_matter.exe"],
+    "aliases": ["Active Matter"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Active_Matter#Input"
+    ],
+    "note": "确认原生扳机。震动为普通模式，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "2909400": {
+    "title": "最终幻想 VII 重生",
+    "route": "native",
+    "exe": ["ff7rebirth.exe"],
+    "aliases": ["Final Fantasy VII Rebirth"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Final_Fantasy_VII_Rebirth#Input"
+    ],
+    "note": "蓝牙可用扳机，强度可在 0 至 3 之间调整。高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "2933080": {
+    "title": "法外枭雄：滚石城",
+    "route": "native",
+    "exe": ["CrimeBoss.exe"],
+    "aliases": ["Crime Boss: Rockay City"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Crime_Boss:_Rockay_City#Input"
+    ],
+    "note": "PC 版两项效果均需 USB。",
+    "bluetooth": false
+  },
+  "2947440": {
+    "title": "寂静岭 f",
+    "route": "generic",
+    "exe": ["SHf.exe", "SHf-Win64-Shipping.exe"],
+    "aliases": ["Silent Hill f"],
+    "features": [],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Silent_Hill_f#Input"
+    ],
+    "note": "蓝牙可用手柄输入，未见两项原生增强效果。",
+    "bluetooth": null
+  },
+  "3008130": {
+    "title": "消逝的光芒：困兽",
+    "route": "native",
+    "exe": ["DyingLightGame_TheBeast_x64_rwdi.exe"],
+    "aliases": ["Dying Light: The Beast"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Dying_Light:_The_Beast#Input"
+    ],
+    "note": "已确认扳机和高清触觉。建议 USB，蓝牙增强反馈待确认。",
+    "bluetooth": null
+  },
+  "3010850": {
+    "title": "战争机器：事变日",
+    "route": "native",
+    "exe": ["GoWEDay-Steam.exe"],
+    "aliases": ["Gears of War: E-Day"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Gears_of_War:_E-Day#Input"
+    ],
+    "note": "控制器设置可单独关闭自适应扳机。蓝牙输入有记录，扳机连接要求待确认。",
+    "bluetooth": null
+  },
+  "3017860": {
+    "title": "毁灭战士：黑暗时代",
+    "route": "native",
+    "exe": ["DOOMTheDarkAges.exe"],
+    "aliases": ["Doom: The Dark Ages"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Doom:_The_Dark_Ages#Input"
+    ],
+    "note": "原生扳机默认开启，未见单独开关。其余为普通震动，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "3035570": {
+    "title": "刺客信条：幻景",
+    "route": "native",
+    "exe": ["ACMirage.exe"],
+    "aliases": ["Assassin's Creed Mirage"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Assassin%27s_Creed_Mirage#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "3059520": {
+    "title": "一级方程式赛车 25",
+    "route": "native",
+    "exe": ["F1_25.exe"],
+    "aliases": ["F1 25"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/F1_25#Input"
+    ],
+    "note": "游戏原生支持 USB 扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "3065800": {
+    "title": "失落星船：马拉松",
+    "route": "native",
+    "exe": ["Marathon.exe"],
+    "aliases": ["Marathon (2026)"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Marathon_(2026)#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "3159330": {
+    "title": "刺客信条：影",
+    "route": "native",
+    "exe": ["ACShadows.exe"],
+    "aliases": ["Assassin's Creed Shadows"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Assassin%27s_Creed_Shadows#Input"
+    ],
+    "note": "PC 版通过 USB 使用自适应扳机和高清触觉。",
+    "bluetooth": false
+  },
+  "3164330": {
+    "title": "无限暖暖",
+    "route": "native",
+    "exe": ["InfinityNikki.exe", "X6Game-Win64-Shipping.exe"],
+    "aliases": ["Infinity Nikki"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Infinity_Nikki#Input"
+    ],
+    "note": "仅确认 USB 高清触觉，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "3228590": {
+    "title": "死域 Rogue",
+    "route": "native",
+    "exe": ["DeadzoneSteam.exe"],
+    "aliases": ["Deadzone: Rogue"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Deadzone:_Rogue#Input"
+    ],
+    "note": "仅确认 USB 自适应扳机。",
+    "bluetooth": false
+  },
+  "3240220": {
+    "title": "侠盗猎车手 V 增强版",
+    "route": "native",
+    "exe": ["GTA5_Enhanced.exe"],
+    "aliases": ["Grand Theft Auto V Enhanced", "GTA V Enhanced"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.rockstargames.com/newswire/article/7551a7k917554a/free-upgrade-for-grand-theft-auto-v-on-pc-now-available",
+      "https://store.steampowered.com/app/3240220/?l=english",
+      "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced#Input"
+    ],
+    "note": "仅增强版。自适应扳机需 USB，其他震动为普通模式。蓝牙可输入。",
+    "bluetooth": false
+  },
+  "3265250": {
+    "title": "心之眼",
+    "route": "native",
+    "exe": ["MindsEye.exe"],
+    "aliases": ["MindsEye"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/MindsEye#Input"
+    ],
+    "note": "确认自适应扳机和高清触觉。蓝牙可输入，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "3280350": {
+    "title": "死亡搁浅 2：冥滩之上",
+    "route": "native",
+    "exe": ["DS2.exe"],
+    "aliases": ["Death Stranding 2: On the Beach"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://support.nixxes.com/hc/en-us/articles/49584441309971-What-are-the-PC-features-in-DEATH-STRANDING-2-ON-THE-BEACH",
+      "https://store.steampowered.com/app/3280350/?l=english",
+      "https://www.pcgamingwiki.com/wiki/Death_Stranding_2:_On_the_Beach#Input"
+    ],
+    "note": "USB 可用战斗触觉和负重平衡扳机。蓝牙输入已记录，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "3282300": {
+    "title": "雾影猎人",
+    "route": "native",
+    "exe": ["MistfallHunter.exe"],
+    "aliases": ["Mistfall Hunter"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Mistfall_Hunter#Input"
+    ],
+    "note": "只在部分技能和菜单操作中有高清触觉，建议 USB。",
+    "bluetooth": false
+  },
+  "3290690": {
+    "title": "冥河：贪婪之刃",
+    "route": "native",
+    "exe": ["Styx3.exe"],
+    "aliases": ["Styx: Blades of Greed"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Styx:_Blades_of_Greed#Input"
+    ],
+    "note": "确认两项增强效果。蓝牙可输入，扳机连接要求待确认。",
+    "bluetooth": null
+  },
+  "3321460": {
+    "title": "红色沙漠：增强版",
+    "route": "native",
+    "exe": ["CrimsonDesert.exe"],
+    "aliases": ["Crimson Desert", "Crimson Desert Enhanced"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Crimson_Desert#Input"
+    ],
+    "note": "已确认原生扳机。蓝牙输入有记录，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "3354750": {
+    "title": "极速滑板",
+    "route": "native",
+    "exe": ["Skate.exe"],
+    "aliases": ["skate."],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Skate#Input"
+    ],
+    "note": "高清触觉需 USB，蓝牙退回普通震动。",
+    "bluetooth": false
+  },
+  "3357650": {
+    "title": "识质存在",
+    "route": "native",
+    "exe": ["PRAGMATA.exe"],
+    "aliases": ["Pragmata"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Pragmata#Input"
+    ],
+    "note": "蓝牙可用扳机，高清触觉需 USB。按键图标可在游戏中另选。",
+    "bluetooth": true
+  },
+  "3378960": {
+    "title": "失落之魂",
+    "route": "native",
+    "exe": ["LostSoulAside.exe"],
+    "aliases": ["Lost Soul Aside"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://store.steampowered.com/app/3378960/?l=english",
+      "https://www.pcgamingwiki.com/wiki/Lost_Soul_Aside#Input"
+    ],
+    "note": "两项效果可通过 USB 使用。蓝牙可输入但没有震动，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "3405690": {
+    "title": "EA SPORTS FC 26 足球",
+    "route": "native",
+    "exe": ["FC26.exe"],
+    "aliases": ["EA Sports FC 26"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.ea.com/games/ea-sports-fc/fc-26/news/pitch-notes-fc26-pc-deep-dive"
+    ],
+    "note": "EA 明确说明 PC 版两项效果通过 USB 提供，蓝牙只有普通震动。",
+    "bluetooth": false
+  },
+  "3489700": {
+    "title": "剑星",
+    "route": "native",
+    "exe": ["SB.exe", "SB-Win64-Shipping.exe"],
+    "aliases": ["Stellar Blade"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://store.steampowered.com/app/3489700/?l=english",
+      "https://www.playstation.com/en-us/games/stellar-blade/pc/",
+      "https://www.pcgamingwiki.com/wiki/Stellar_Blade#Input"
+    ],
+    "note": "蓝牙可用扳机。高清触觉需 USB，蓝牙或启用 Steam Input 时会退回普通震动。",
+    "bluetooth": true
+  },
+  "3513350": {
+    "title": "鸣潮",
+    "route": "native",
+    "exe": ["Client-Win64-Shipping.exe"],
+    "aliases": ["Wuthering Waves"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Wuthering_Waves#Input"
+    ],
+    "note": "扳机仅在部分场景生效，高清触觉需 USB。蓝牙可输入，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "3564740": {
+    "title": "燕云十六声",
+    "route": "native",
+    "exe": ["wwm.exe"],
+    "aliases": ["Where Winds Meet"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Where_Winds_Meet#Input"
+    ],
+    "note": "Steam 版支持 USB 扳机和高清触觉。蓝牙可用于输入。",
+    "bluetooth": false
+  },
+  "3595230": {
+    "title": "使命召唤：现代战争 II",
+    "route": "native",
+    "exe": ["cod22-cod.exe"],
+    "aliases": ["Call of Duty: Modern Warfare II (2022)", "Call of Duty: Modern Warfare II"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_II#Input"
+    ],
+    "note": "2022 版需 USB。可在控制器设置中调整扳机效果。",
+    "bluetooth": false
+  },
+  "3595270": {
+    "title": "使命召唤：现代战争 III",
+    "route": "native",
+    "exe": ["cod23-cod.exe"],
+    "aliases": ["Call of Duty: Modern Warfare III", "Call of Duty: Modern Warfare III (2023)"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Modern_Warfare_III#Input"
+    ],
+    "note": "2023 版确认 USB 扳机，可在控制器设置中调整。未确认高清触觉。",
+    "bluetooth": false
+  },
+  "3659280": {
+    "title": "逃脱藩篱",
+    "route": "native",
+    "exe": ["G01Client-Win64-Shipping.exe"],
+    "aliases": ["Off the Grid"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Off_the_Grid#Input"
+    ],
+    "note": "仅确认有线自适应扳机，高清触觉待确认。",
+    "bluetooth": false
+  },
+  "3669870": {
+    "title": "控制：共振",
+    "route": "native",
+    "exe": ["CONTROLResonant.exe"],
+    "aliases": ["Control Resonant"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Control_Resonant#Input"
+    ],
+    "note": "已确认扳机和高清触觉。蓝牙可输入，未确认蓝牙扳机。",
+    "bluetooth": null
+  },
+  "3681010": {
+    "title": "仁王 3",
+    "route": "native",
+    "exe": ["Nioh3.exe"],
+    "aliases": ["Nioh 3"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Nioh_3#Input"
+    ],
+    "note": "PC 版支持 USB 扳机和高清触觉，震动设置中选沉浸模式。",
+    "bluetooth": false
+  },
+  "3751950": {
+    "title": "刺客信条：黑旗 记忆重置",
+    "route": "native",
+    "exe": ["ACBlackFlag.exe"],
+    "aliases": ["Assassin's Creed: Black Flag Resynced"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Assassin%27s_Creed:_Black_Flag_Resynced#Input",
+      "https://steamcommunity.com/games/3751950/announcements/detail/683001509142594391"
+    ],
+    "note": "仅记忆重置版。扳机力度可调，两项增强效果需 USB。蓝牙可输入。",
+    "bluetooth": false
+  },
+  "3764200": {
+    "title": "生化危机：安魂曲",
+    "route": "native",
+    "exe": ["re9.exe"],
+    "aliases": ["Resident Evil Requiem"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Resident_Evil_Requiem#Input",
+      "https://steamcommunity.com/games/3764200/announcements/detail/688631008673661817"
+    ],
+    "note": "2026 年 5 月更新加入增强反馈。蓝牙可用扳机，高清触觉需 USB。",
+    "bluetooth": true
+  },
+  "3768760": {
+    "title": "007 初露锋芒",
+    "route": "native",
+    "exe": ["007FirstLight.exe"],
+    "aliases": ["007 First Light"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/007_First_Light#Input"
+    ],
+    "note": "高清触觉需 USB。无线可用普通震动，蓝牙扳机待确认。",
+    "bluetooth": null
+  },
+  "3787240": {
+    "title": "漫威斗魂",
+    "route": "native",
+    "exe": ["MTFSSteam-Win64-Shipping.exe"],
+    "aliases": ["Marvel Tōkon: Fighting Souls", "Marvel Tokon: Fighting Souls"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Marvel_T%C5%8Dkon:_Fighting_Souls#Input"
+    ],
+    "note": "仅确认 USB 高清触觉。蓝牙可用手柄输入，未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "3936520": {
+    "title": "环法自行车赛 2026",
+    "route": "native",
+    "exe": ["TDF.exe"],
+    "aliases": ["Tour de France 2026"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Tour_de_France_2026#Input"
+    ],
+    "note": "仅确认 USB 高清触觉。蓝牙输入有记录，未见自适应扳机。",
+    "bluetooth": false
+  },
+  "3937550": {
+    "title": "人中之龙 极 3 与人中之龙 3 外传",
+    "route": "native",
+    "exe": ["yakuzakiwami3.exe"],
+    "aliases": ["Yakuza Kiwami 3 & Dark Ties"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Yakuza_Kiwami_3_%26_Dark_Ties#Input"
+    ],
+    "note": "扳机通过 USB 或蓝牙工作，未见游戏内关闭选项。未确认高清触觉。",
+    "bluetooth": true
+  },
+  "4078430": {
+    "title": "星球大战：银河赛车手",
+    "route": "native",
+    "exe": ["SWGR-Win64-Shipping.exe"],
+    "aliases": ["Star Wars: Galactic Racer"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Star_Wars:_Galactic_Racer#Input"
+    ],
+    "note": "仅确认 USB 扳机，可在控制设置中开关。蓝牙可输入。",
+    "bluetooth": false
+  },
+  "4080220": {
+    "title": "EA SPORTS FC 27 足球",
+    "route": "native",
+    "exe": ["FC27.exe"],
+    "aliases": ["EA Sports FC 27"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.ea.com/games/ea-sports-fc/fc-27/accessibility",
+      "https://www.playstation.com/en-gb/pc/pc-accessories/"
+    ],
+    "note": "PC 版扳机阻力默认关闭，震动可选增强模式。建议 USB，蓝牙增强反馈待确认。",
+    "bluetooth": null
+  },
+  "4115450": {
+    "title": "影之刃零",
+    "route": "native",
+    "exe": ["PBZ.exe", "ProjectPBZ-Win64-Shipping.exe"],
+    "aliases": ["Phantom Blade Zero", "Phantom Blade Ø"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Phantom_Blade_Zero#Input"
+    ],
+    "note": "PCGamingWiki 确认有线扳机与高清触觉。蓝牙仅确认手柄输入。",
+    "bluetooth": false
+  },
+  "4162040": {
+    "title": "绝区零",
+    "route": "native",
+    "exe": ["ZenlessZoneZero.exe"],
+    "aliases": ["Zenless Zone Zero"],
+    "features": ["triggers"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Zenless_Zone_Zero#Input"
+    ],
+    "note": "有线扳机用于钓鱼小游戏。触觉依赖额外音频配置，暂不列为原生高清触觉。",
+    "bluetooth": false
+  },
+  "4315530": {
+    "title": "雷曼：起源 增强版",
+    "route": "native",
+    "exe": ["Rayman_Origins_Enhanced_Edition.exe"],
+    "aliases": ["Rayman Origins: Enhanced Edition"],
+    "features": ["haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Rayman_Origins:_Enhanced_Edition#Input"
+    ],
+    "note": "仅增强版确认高清触觉，建议 USB。未确认自适应扳机。",
+    "bluetooth": false
+  },
+  "4384550": {
+    "title": "使命召唤：黑色行动 6",
+    "route": "native",
+    "exe": ["cod-cod24.exe"],
+    "aliases": ["Call of Duty: Black Ops 6"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Call_of_Duty:_Black_Ops_6#Input"
+    ],
+    "note": "两项效果需 USB。控制器设置中的扳机效果默认关闭。",
+    "bluetooth": false
+  },
+  "4508340": {
+    "title": "异环",
+    "route": "native",
+    "exe": ["NTEGlobalGame.exe"],
+    "aliases": ["Neverness to Everness", "NTE: Neverness to Everness"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://www.pcgamingwiki.com/wiki/Neverness_to_Everness#Input"
+    ],
+    "note": "两项效果需 USB。扳机需在游戏内的系统功能设置中开启。",
+    "bluetooth": false
+  },
+  "4732690": {
+    "title": "明日方舟：终末地",
+    "route": "native",
+    "exe": ["Endfield.exe"],
+    "aliases": ["Arknights: Endfield"],
+    "features": ["triggers", "haptics"],
+    "sources": [
+      "https://endfield.gryphline.com/en-us/news/1331",
+      "https://www.pcgamingwiki.com/wiki/Arknights:_Endfield#Input"
+    ],
+    "note": "蓝牙可用扳机，但没有手柄震动或扬声器输出。完整效果需 USB。",
+    "bluetooth": true
+  }
+}

@@ -1,0 +1,75 @@
+"""Short opt-in previews. No simulated input is sent to any game."""
+
+import math
+
+from .protocol import OFF, bow, feedback, vibration, weapon, zoned
+from .telemetry import Effect
+
+LABELS = {
+    "left": "左扳机阻力",
+    "right": "右扳机击发",
+    "bow": "弓弦张力",
+    "recoil": "连发后坐力",
+    "haptic_left": "左握把",
+    "haptic_right": "右握把",
+    "shift": "加速与换挡",
+    "brake": "重刹打滑",
+    "road": "左右路肩",
+    "charge": "蓄力释放",
+    "reload": "换弹",
+    "damage": "受击",
+}
+DURATION = 1.5
+
+
+def preview(kind, age):
+    fx = Effect(label="测试 · " + LABELS[kind], source="test")
+    if kind == "left":
+        fx.left = feedback(1, 2)
+    elif kind == "right":
+        fx.right = weapon(3, 6, 2)
+    elif kind in ("bow", "charge"):
+        draw = min(1, age / 1.05)
+        if age < 1.2:
+            fx.right = bow(1, 7, 1 + round(draw * 3), 3)
+            if kind == "charge":
+                fx.amplitude_r = 0.15 * draw
+                fx.frequency_r = 65 + 85 * draw
+        else:
+            fx.amplitude_r = 0.4 * math.exp(-(age - 1.2) / 0.067)
+            fx.amplitude_l = fx.amplitude_r * 0.4
+    elif kind == "recoil":
+        fx.right = vibration(2, 2, 18)
+        fx.amplitude_r = 0.33 * math.exp(-(age % 0.135) / 0.046)
+        fx.amplitude_l = fx.amplitude_r * 0.36
+    elif kind == "haptic_left":
+        fx.amplitude_l = 0.25
+        fx.frequency_l = 80
+    elif kind == "haptic_right":
+        fx.amplitude_r = 0.25
+        fx.frequency_r = 150
+    elif kind == "brake":
+        fx.left = zoned([0, 0, 1, 1, 2, 2, 3, 3, 4, 5]) if age < 0.63 else vibration(2, 3, 12)
+        if age > 0.63:
+            fx.amplitude_l = 0.14 * math.exp(-(age % 0.086) / 0.034)
+    elif kind == "shift":
+        step = age % 0.72
+        fx.right = feedback(2, 1) if step < 0.55 or step > 0.60 else OFF
+        fx.amplitude_r = 0.035 * step if step < 0.55 else 0.32 * math.exp(-(step - 0.55) / 0.038)
+        fx.amplitude_l = fx.amplitude_r * 0.6
+        fx.frequency_r = 52 + step * 86
+    elif kind == "road":
+        bump = 0.28 * math.exp(-((age % 0.75) % 0.13) / 0.052)
+        if age < 0.75:
+            fx.amplitude_l = bump
+        else:
+            fx.amplitude_r = bump
+    elif kind == "reload":
+        for start in (0.16, 0.83, 1.05):
+            if 0 <= age - start < 0.14:
+                fx.amplitude_r = 0.24 * math.exp(-(age - start) / 0.04)
+    elif kind == "damage":
+        fx.amplitude_l = 0.4 * math.exp(-age / 0.12)
+        fx.amplitude_r = 0.34 * math.exp(-age / 0.16)
+        fx.frequency_l = 47
+    return fx

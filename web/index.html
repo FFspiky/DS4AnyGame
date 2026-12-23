@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0d12">
+  <title>DS4AnyGame · 控制台</title>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script>window.DSANY_TOKEN=__TOKEN__;try{document.documentElement.dataset.theme=localStorage.getItem('dsa.theme')||'dark'}catch{}</script>
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到控制区</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#home" aria-label="DS4AnyGame 控制台"><img src="/assets/logo.svg" width="36" height="36" alt=""><span>DS4AnyGame</span></a>
+      <nav aria-label="主导航" id="nav">
+        <a href="#home" aria-current="page"><i data-i="LayoutDashboard"></i>控制台</a>
+        <a href="#games"><i data-i="LibraryBig"></i>游戏库</a>
+        <a href="#lab"><i data-i="AudioLines"></i>手感测试</a>
+        <a href="#system"><i data-i="Activity"></i>诊断</a>
+      </nav>
+      <div class="actions">
+        <button id="theme" class="icon-button" aria-label="切换到浅色" title="切换外观"><i data-i="Sun"></i></button>
+        <button id="pause" class="button pause" disabled><i data-i="Pause"></i><span>暂停反馈</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap">
+    <div id="offline" class="banner" role="status" hidden>
+      <i data-i="WifiOff"></i><span>正在连接本机服务</span><button class="text" id="reconnect">重新连接</button>
+    </div>
+    <section class="page" data-page="home" aria-label="控制台">
+      <aside class="session panel" id="session" hidden>
+        <img id="session-cover" alt="" hidden><div class="session-info"><strong id="session-title"></strong><div class="small" id="session-hint"></div></div>
+        <button class="button" id="session-game">管理方案<i data-i="ArrowUpRight"></i></button>
+      </aside>
+      <div class="dashboard">
+        <article class="device panel" id="device">
+          <header class="device-head">
+            <div class="device-name"><h1 id="model-name">DualSense</h1><span id="link-state" class="pill"><b></b>连接中</span></div>
+            <div class="device-metrics">
+              <span class="metric" title="过去一秒有效的输入报告数"><i data-i="Radio"></i><span id="hz">—</span> Hz</span>
+              <span class="divider"></span>
+              <span class="metric" id="battery"><span class="battery-icon"><b></b></span><span id="charge">—</span></span>
+            </div>
+          </header>
+          <div class="stage" id="stage">
+            <div class="depth"></div>
+            <div class="meter-bank left">
+              <span class="meter-header"><strong>L2</strong><output id="l-num">—</output></span>
+              <div class="meter"><span id="l-meter"></span></div>
+            </div>
+            <div class="meter-bank right">
+              <span class="meter-header"><strong>R2</strong><output id="r-num">—</output></span>
+              <div class="meter"><span id="r-meter"></span></div>
+            </div>
+            <div id="viewer" class="viewer">
+              <img src="/assets/controller.png" draggable="false" alt="DualSense 手柄正面">
+              <canvas aria-label="3D 手柄，拖动或使用方向键旋转，双击或按 Home 键复位" tabindex="0"></canvas>
+            </div>
+            <div class="stage-toolbar">
+              <span id="view-hint"><i data-i="Rotate3d"></i><span>拖动旋转</span></span>
+              <div class="views" aria-label="模型视角">
+                <button data-view="front" class="icon-button" aria-label="恢复正面" title="恢复正面"><i data-i="RotateCcw"></i></button>
+                <button data-view="back" class="icon-button" aria-label="查看背面" title="查看背面"><i data-i="FlipHorizontal2"></i></button>
+                <button id="enlarge" class="icon-button" aria-label="放大模型" title="放大模型"><i data-i="Maximize"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="monitor feedback-monitor">
+            <div class="signal-icon"><i data-i="AudioLines"></i></div>
+            <div class="signal-text"><div class="fine">当前反馈</div><strong id="cue" aria-live="polite">正在连接服务</strong></div>
+            <div class="channels">
+              <div class="channel l"><span>L</span><canvas id="scope-l" aria-label="左握把最近输出强度" role="img"></canvas></div>
+              <div class="channel r"><span>R</span><canvas id="scope-r" aria-label="右握把最近输出强度" role="img"></canvas></div>
+            </div>
+          </div>
+          <div class="monitor native-activity" id="native-activity" hidden>
+            <div class="signal-icon"><i data-i="Activity"></i></div>
+            <div class="signal-text"><div class="fine">近 6 秒</div><strong>原生信号</strong></div>
+            <dl class="native-signals" aria-label="近 6 秒原生信号" aria-live="polite" aria-atomic="true">
+              <div><dt>输入转发</dt><dd id="activity-input">未知</dd></div>
+              <div><dt>HID 回传</dt><dd id="activity-hid">未知</dd></div>
+              <div><dt>PCM 数据</dt><dd id="activity-pcm">未知</dd></div>
+            </dl>
+          </div>
+        </article>
+        <article class="settings panel" aria-label="反馈设置">
+          <header class="split">
+            <h2><i data-i="SlidersHorizontal"></i>反馈设置</h2>
+            <button id="defaults" class="text secondary" title="重置反馈方案和三项强度"><i data-i="RotateCcw"></i>恢复默认</button>
+          </header>
+          <div class="mode-section">
+            <div class="split mode-heading">
+              <span class="field-title">输入模式</span>
+              <button id="native-quick" class="text" hidden disabled><i data-i="ShieldCheck"></i><span id="native-label"></span></button>
+            </div>
+            <div class="segments" id="modes" role="group" aria-label="输入模式">
+              <button data-mode="steam" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="platform"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M1 12l6.3 2.55a3.2 3.2 0 1 0 3.43 4.56L15.4 14a5.1 5.1 0 1 0-4.76-4.83L7.7 13 1 10.35z" fill="var(--platform-cut)"/><circle cx="15.65" cy="9" r="3.74" fill="currentColor"/><circle cx="15.65" cy="9" r="2.7" fill="var(--platform-cut)"/><path d="m4.5 14.4 4.7 2.04" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Steam</button>
+              <button data-mode="xinput" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="platform" fill="currentColor"><path d="M5 3.6A11 11 0 0 1 19 3.6Q17 2 12 5.5Q7 2 5 3.6ZM3.6 5C-1 9.7.8 16 3.4 19.2c-1-2.2 3.6-7.64 6.22-10.35C7 6.4 4.04 4.1 3.6 5ZM20.4 5c4.6 4.7 2.8 11 .2 14.2 1-2.2-3.6-7.64-6.22-10.35C17 6.4 19.96 4.1 20.4 5ZM12 11C6.9 14.9 4 18.4 4.7 20.2a11 11 0 0 0 14.6 0c.7-1.8-2.2-5.3-7.3-9.2Z"/></svg>Xbox</button>
+              <button data-mode="native" aria-pressed="false" aria-describedby="mode-note" disabled><i data-i="Gamepad2"></i>原生</button>
+            </div>
+            <div class="note" id="mode-note">沿用 Steam 输入，由本应用叠加游戏反馈。</div>
+          </div>
+          <div class="profile-field split">
+            <label class="field-title" for="profile">反馈方案</label>
+            <div class="select-wrap">
+              <select id="profile"><option value="auto">自动识别</option><option value="racing">仅赛车遥测</option><option value="mods">仅游戏插件</option><option value="pistol">射击预设</option><option value="bow">弓箭预设</option><option value="melee">近战预设</option><option value="pedals">踏板预设</option><option value="free">自由扳机</option><option value="classic">双马达直映</option></select>
+              <i data-i="ChevronDown"></i>
+            </div>
+          </div>
+          <div class="levels" id="levels"></div>
+          <div class="switch-field">
+          <div class="split">
+            <div class="switch-label"><label for="matching">自动匹配游戏</label><button class="help icon-button" aria-label="了解自动匹配" id="matching-info"><i data-i="CircleHelp"></i></button></div>
+            <input type="checkbox" id="matching" class="toggle" role="switch">
+          </div>
+          <div class="split">
+            <div class="switch-label"><label for="audio">音频增强</label><button class="help icon-button" aria-label="了解音频增强" id="audio-info"><i data-i="CircleHelp"></i></button></div>
+            <input type="checkbox" id="audio" class="toggle" role="switch">
+          </div>
+          </div>
+        </article>
+      </div>
+      <div class="quick">
+        <header class="split"><h2>快速测试</h2><a class="text" href="#lab">全部测试<i data-i="ArrowRight"></i></a></header>
+        <div id="quick-list" class="quick-list"></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="games" aria-labelledby="games-heading" hidden>
+      <header class="page-heading split">
+        <div><h1 id="games-heading">游戏库</h1><p id="game-count">正在读取本机游戏</p></div>
+        <div class="row library-actions">
+          <button class="button" id="add-game"><i data-i="Plus"></i>添加游戏</button>
+          <button class="button" id="rescan"><i data-i="RefreshCw"></i>重新扫描</button>
+        </div>
+      </header>
+      <div class="game-split">
+        <aside class="library panel">
+          <label class="search"><i data-i="Search"></i><input id="search" type="search" placeholder="搜索游戏" aria-label="搜索游戏"></label>
+          <div class="filter-row" id="game-filters"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="data">游戏数据</button><button data-filter="native">原生</button><button data-filter="xinput">通用</button></div>
+          <div id="games-list" class="game-list"></div>
+        </aside>
+        <article class="game-detail panel" id="game-detail">
+          <div class="game-art" id="game-art"><div><span id="game-badge"></span><h2 id="game-title">选择游戏</h2></div></div>
+          <div class="detail-body">
+            <div class="split"><h3 id="route-name"></h3><span class="pill" id="route-state"></span></div>
+            <p id="route-info"></p>
+            <ol class="steps" id="route-steps"></ol>
+            <div class="rule-field split">
+              <label for="rule">本游戏的方案</label>
+              <div class="select-wrap"><select id="rule"><option value="auto">跟随自动匹配</option><option value="native">原生桥接</option><option value="forza">赛车遥测</option><option value="plugin">游戏插件</option><option value="generic">Xbox 通用</option><option value="steam">Steam 协作</option></select><i data-i="ChevronDown"></i></div>
+            </div>
+            <div id="style-control" hidden>
+              <div class="split">
+                <label for="game-style">通用手感</label>
+                <div class="select-wrap"><select id="game-style" aria-describedby="style-description"><option value="auto">动态联动</option><option value="pistol">射击预设</option><option value="bow">弓箭预设</option><option value="melee">近战预设</option><option value="pedals">踏板预设</option><option value="free">自由扳机</option><option value="classic">双马达直映</option></select><i data-i="ChevronDown"></i></div>
+              </div>
+              <p id="style-description" class="note"></p>
+            </div>
+            <div id="live-game" class="live-game" hidden></div>
+            <div class="row" id="route-actions"></div>
+            <section id="addon" hidden></section>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" data-page="lab" aria-labelledby="lab-heading" hidden>
+      <header class="page-heading split">
+        <div><h1 id="lab-heading">手感测试</h1><p>每项持续 1.5 秒，随时可以结束。</p></div>
+        <button class="button" id="cancel" disabled><i data-i="Square"></i>结束测试</button>
+      </header>
+      <div class="lab-split">
+        <div class="test-grid" id="lab-tests"></div>
+        <div class="lab-monitor panel">
+          <header class="split"><h2>实时输入</h2><span class="pill" id="lab-state"></span></header>
+          <div class="sticks" id="sticks"></div>
+          <div class="keys" id="keys" aria-label="按键指示"></div>
+          <div class="split lab-info"><h3>触控板</h3><span class="note" id="touch-label">未触摸</span></div>
+          <div class="touch" id="touch"><b hidden></b></div>
+          <div class="split lab-info"><h3>运动传感器</h3><span class="note">原始读数</span></div>
+          <div class="vector" id="vector"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" data-page="system" aria-labelledby="system-heading" hidden>
+      <header class="page-heading split">
+        <div><h1 id="system-heading">连接诊断</h1><p>检查蓝牙链路、遥测端口及输入模式。</p></div>
+        <a class="button" href="/api/diagnostics" download title="只下载连接状态、设置和统计，不含游戏名称、路径、按键或日志"><i data-i="Download"></i>导出脱敏诊断</a>
+      </header>
+      <div class="diagnostics">
+        <article class="panel inset">
+          <header class="split"><h2><i data-i="Bluetooth"></i>手柄连接</h2><span class="pill" id="diag-link"></span></header>
+          <p class="small" id="activity-note" hidden>仅显示近 6 秒是否检测到数据，无法判断实际反馈强度或发送数据的应用。“未知”表示活动数据不可用。</p>
+          <dl id="device-details"></dl>
+          <div class="split line-top"><label class="field-title" for="keep">蓝牙空闲保活</label><input type="checkbox" id="keep" class="toggle" role="switch"></div>
+          <p class="small">连续 10 秒没有输出时发送一次空控制包。Steam 的手柄闲置关机设置仍单独生效。</p>
+          <div id="login-options" hidden>
+            <div class="split line-top"><label class="field-title" for="login-start">登录后在后台启动</label><input type="checkbox" id="login-start" class="toggle" role="switch"></div>
+            <p class="small" id="login-note">仅当前 Windows 用户生效，后台识别游戏，不打开浏览器。</p>
+          </div>
+        </article>
+        <article class="panel inset">
+          <header class="split"><h2><i data-i="Radio"></i>游戏数据</h2><span class="note">127.0.0.1</span></header>
+          <div id="receivers" class="receivers"></div>
+          <form class="port-form" id="port-form">
+            <label for="port">Forza 端口</label>
+            <input type="number" inputmode="numeric" id="port" min="1024" max="65535" required>
+            <button class="button" type="submit">应用</button>
+          </form>
+          <form class="port-form" id="f1-form">
+            <label for="f1-port">F1 端口</label>
+            <input type="number" inputmode="numeric" id="f1-port" min="1024" max="65535" required>
+            <button class="button" type="submit">应用</button>
+          </form>
+          <p class="small" id="port-note">游戏中的端口需要与此处一致。神力科莎通过共享内存读取，无需设置端口。</p>
+        </article>
+        <article class="panel inset" id="bridge-panel" tabindex="-1">
+          <header><h2><i data-i="Cable"></i>输入与桥接</h2></header>
+          <dl id="bridge-details"></dl>
+          <p class="small" id="bridge-note"></p>
+          <div class="split line-top service-heading">
+            <h3><i data-i="ShieldCheck"></i>原生授权服务</h3>
+            <span id="service-state" class="pill" role="status"></span>
+          </div>
+          <p class="small" id="service-note"></p>
+          <p class="small" id="service-error" hidden></p>
+          <div id="bridge-actions" class="row"></div>
+        </article>
+        <article class="panel inset">
+          <header class="split"><h2><i data-i="ScrollText"></i>运行记录</h2><span class="note">本次会话</span></header>
+          <ul class="logs" id="logs"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.3.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
+  <dialog id="credits-dialog" aria-labelledby="credits-title">
+    <div class="split"><h2 id="credits-title">关于 DS4AnyGame</h2><button class="icon-button" id="close-credits" aria-label="关闭"><i data-i="X"></i></button></div>
+    <p>控制台 v0.3.0 · 本机处理手柄输入、游戏遥测和可选的播放音频。游戏封面来自本机 Steam 缓存。</p>
+    <h3>模型与许可</h3>
+    <p>3D 手柄由 <a href="https://sketchfab.com/3d-models/ps5-controller-b7bb9c5102a04cb0b1966c6d02bad7d6" target="_blank" rel="noopener noreferrer">Taohid Animation</a> 创作。使用 <a href="https://github.com/SafaElmali/dualsense-studio/blob/main/controller/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">SafaElmali 拆件版</a>，并在本程序中调整材质、光照和按键联动。遵循 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。</p>
+    <div class="note">控制台使用 Three.js、Inter 和 Lucide。完整声明随程序附在 THIRD-PARTY-NOTICES.md 中。</div>
+  </dialog>
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <div class="split"><h2 id="add-title">添加本地游戏</h2><button class="icon-button" id="close-add" aria-label="关闭"><i data-i="X"></i></button></div>
+    <form class="add-form" id="add-form" autocomplete="off">
+      <p>在资源管理器中右键游戏主程序，选择“复制文件地址”，然后粘贴到下方。仅用于识别运行中的游戏，不会启动该程序。</p>
+      <label for="exe-path">游戏程序路径</label>
+      <input id="exe-path" type="text" required maxlength="2048" placeholder="D:\Games\Example\Game.exe" spellcheck="false" autofocus>
+      <label for="local-name">游戏名称 <span class="note">可选</span></label>
+      <input id="local-name" maxlength="100" placeholder="默认使用程序名">
+      <p role="alert" id="local-error" hidden></p>
+      <div class="row"><button class="button" type="button" id="cancel-add">取消</button><button class="button primary" id="confirm-add" type="submit">添加游戏</button></div>
+    </form>
+  </dialog>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="split"><h2 id="dialog-title"></h2><button class="icon-button" id="dismiss" aria-label="关闭"><i data-i="X"></i></button></div>
+    <p id="dialog-copy"></p>
+    <label class="split login-confirm" id="login-confirm" hidden>登录后在后台启动 DS4AnyGame<input type="checkbox" class="toggle" id="confirm-launch" role="switch"></label>
+    <div class="row"><button class="button" id="dialog-cancel">取消</button><button class="button primary" id="dialog-ok">确定</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

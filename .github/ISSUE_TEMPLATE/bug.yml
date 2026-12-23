@@ -1,0 +1,61 @@
+name: 报告问题 · Bug report
+description: 连接、桥接、游戏识别或手感异常
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请勿上传原始日志、存档、设备地址、Steam ID、GSI 配置或整个 runtime 目录。只需提供复现问题所需的信息。
+  - type: input
+    id: version
+    attributes:
+      label: DS4AnyGame 版本与 Windows 版本
+      placeholder: "0.3.0 / Windows 11 x64"
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: 手柄连接方式
+      options:
+        - DualSense 蓝牙
+        - DualSense USB
+        - DualSense Edge 蓝牙
+        - DualSense Edge USB
+        - 未连接或无法识别
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: 出问题时使用的方案
+      options:
+        - 自动匹配或不确定
+        - 原生蓝牙桥接
+        - USB 直连
+        - 赛车遥测
+        - 游戏插件或 GSI
+        - Xbox 通用反馈
+        - Steam 协作
+        - 手感测试或控制台
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 如何重现
+      description: 请写明游戏名称与版本、启动顺序、Steam 输入设置，以及出现问题的动作。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际表现和预期表现
+      description: 例如哪一侧的扳机、握把或按键受到影响，退出后能否恢复。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 脱敏诊断（可选）
+      description: 从“诊断”页面选择“导出脱敏诊断”，确认内容后粘贴或附加 JSON。

@@ -1,0 +1,10 @@
+{
+  "modid": "ds4anygame_sts1",
+  "name": "DS4AnyGame - Slay the Spire",
+  "author_list": ["DS4AnyGame"],
+  "description": "Optional local controller feedback for solo battles. Enable only this mod and BaseMod. Does not change gameplay.",
+  "version": "1.0.0",
+  "sts_version": "12-18-2022",
+  "mts_version": "3.30.0",
+  "dependencies": ["basemod"]
+}
