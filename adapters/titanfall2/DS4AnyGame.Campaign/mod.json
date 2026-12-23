@@ -1,0 +1,15 @@
+{
+  "Name": "DS4AnyGame.Campaign",
+  "Description": "Offline single-player campaign telemetry. Writes two private Safe I/O snapshots for DS4AnyGame.",
+  "Version": "2.0.0",
+  "LoadPriority": 0,
+  "Scripts": [
+    {
+      "Path": "ds4ag_tf2_campaign.nut",
+      "RunOn": "SERVER && SP && !MP",
+      "ServerCallback": {
+        "After": "DS4AG_TF2_Start"
+      }
+    }
+  ]
+}

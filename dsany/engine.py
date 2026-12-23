@@ -8,13 +8,15 @@ import time
 from collections import deque
 from pathlib import Path
 
-from . import VERSION
+from . import VERSION, signal_preview
 from .assettocorsa import AssettoReader
 from .cs2 import GameState
 from .cyberpunk import CyberpunkSource
 from .device import DeviceWorker
+from .equipment import Equipment
 from .events import DsxState, SemanticEffects, normalize_event
 from .f1 import F1Parser
+from .game_signals import Session
 from .generic import STYLES, GenericEffects
 from .preview import DURATION, LABELS, preview
 from .protocol import scale_trigger
@@ -42,6 +44,7 @@ class Engine:
         self.re4_root = None
         self.cs2_key = None
         self.restrict_sources = False
+        self.equipment = Equipment(self.runtime)
         self.assetto = AssettoReader()
         self.assetto_samples = 0
         self.enabled = True
@@ -235,8 +238,92 @@ class Engine:
                 if event["game"] == "re4":
                     self.semantic.accept(event, now)
 
+    def select_signals(self, target):
+        with self.lock:
+            if self.signal_hub is None and target is None:
+                return
+            if self.signal_hub is None or self.signal_hub.target != target:
+                self.equipment.reset()
+                self.signal_hub = Session(target) if target else None
+
+    def equipment_id(self):
+        hub = self.signal_hub
+        if hub and hub.target.equipment_id and self._can_read(hub):
+            return hub.target.equipment_id
+        return None
+
+    def configure_equipment(self, action, side, category):
+        with self.lock:
+            self.equipment.control(action, side, category, self.equipment_id(), time.monotonic())
+            if self.signal_hub:
+                self.signal_hub.equipped = {}
+        self.equipment.save(self.lock)
+
+    def _can_read(self, hub):
+        return (
+            self.signal_hub is hub
+            and hub.target.enabled
+            and self.active_game_id == hub.target.key
+            and self.enabled
+            and self.restrict_sources
+            and self.mode in ("steam", "xinput")
+            and self.game_profile in ("auto", "mods")
+            and self.device.status.get("connected")
+            and not self.stop_event.is_set()
+        )
+
+    def poll_title(self, hub):
+        # The session object is a generation token. An old read cannot land in
+        # another game, a newly connected device or a revoked HUD session.
+        with self.lock:
+            if not self._can_read(hub):
+                return
+            token = self.equipment_id()
+            sides = self.equipment.sides(token, time.monotonic()) if token else ()
+            generation = self.equipment.generation
+        started = time.monotonic()
+        try:
+            batch = hub.poll(started, sides)
+            now = time.monotonic()
+            with self.lock:
+                if not self._can_read(hub):
+                    return
+                if now - started >= 0.14:
+                    hub.clear()
+                    hub.reader = None
+                    return
+                hub.accept(batch, started)
+                if token and generation == self.equipment.generation:
+                    old_revision = self.equipment.revision
+                    self.equipment.observe(hub.reader.icons, token, started)
+                    hub.equipped = dict(self.equipment.matches)
+                    changed = old_revision != self.equipment.revision
+                else:
+                    changed = False
+            if changed:
+                try:
+                    self.equipment.save(self.lock)
+                except OSError:
+                    pass  # The storage error is shown next to the equipment control.
+        except Exception:
+            # Third-party files can be malformed. Do not expose paths or raw
+            # content in diagnostics or interrupt the physical controller thread.
+            with self.lock:
+                if self.signal_hub is hub:
+                    hub.clear()
+                    hub.reader = None
+                    hub.message = "状态读取失败，已回到普通反馈"
+                    hub.unavailable = True
+
     def game_loop(self):
         while not self.stop_event.is_set():
+            hub = self.signal_hub
+            if hub is not None and self._can_read(hub):
+                self.poll_title(hub)
+                self.stop_event.wait(
+                    0.20 if hub.unavailable else 0.050 if hub.tag in ("eldenring", "sekiro") else 0.016
+                )
+                continue
             reader = self.re4
             if reader is not None and self.enabled and self.mode not in ("native", "usb"):
                 self.poll_re4(reader, time.monotonic())
@@ -285,6 +372,8 @@ class Engine:
         return 0, 4
 
     def _reset_signals(self):
+        self.equipment.reset()
+        self.signal_hub = None
         self.re4 = RE4Reader() if self.re4_root else None
         if self.re4:
             self.re4.configure(self.re4_root)
@@ -320,9 +409,17 @@ class Engine:
         if self.mode in ("native", "usb"):
             return Effect(label="游戏直接控制反馈", source="native")
         if self.preview and now < self.preview_until:
-            return preview(self.preview, max(0.0, now - self.preview_until + DURATION))
+            age = max(0.0, now - self.preview_until + DURATION)
+            if self.preview in signal_preview.LABELS:
+                return signal_preview.render(self.preview, age)
+            return preview(self.preview, age)
         self.preview = None
         if profile in ("auto", "mods"):
+            hub = self.signal_hub
+            if hub is not None and self._can_read(hub):
+                effect = hub.render(now, self.generic.motors)
+                if effect is not None:
+                    return effect
             cp = (
                 None
                 if self.restrict_sources and self.active_adapter != "cyberpunk"
@@ -460,7 +557,7 @@ class Engine:
         self.audio_status = "已停止"
 
     def test_effect(self, kind):
-        if kind not in LABELS:
+        if kind not in LABELS and kind not in signal_preview.LABELS:
             raise ValueError("无效的测试项目")
         with self.lock:
             if self.mode in ("native", "usb"):
@@ -471,7 +568,7 @@ class Engine:
                 raise ValueError("请先连接手柄")
             self.preview = kind
             self.preview_until = time.monotonic() + DURATION
-        self.log("手感测试 · " + LABELS[kind])
+        self.log("手感测试 · " + (LABELS.get(kind) or signal_preview.LABELS[kind]))
 
     def cancel_test(self):
         with self.lock:
@@ -542,6 +639,8 @@ class Engine:
                 "cyberpunk": self.cyberpunk.status(),
                 "cs2": self.cs2.status(now),
                 "events": self.semantic.snapshot(now),
+                "game_signals": self.signal_hub.status(now) if self.signal_hub else None,
+                "equipment": self.equipment.status(self.equipment_id(), now),
                 "effective_profile": self.game_profile or self.profile,
                 "game_style": self.game_style,
                 "logs": list(self.logs)[:35],

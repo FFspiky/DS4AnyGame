@@ -1,0 +1,60 @@
+"""Short synthetic demos of the same mappings used by the four readers.
+
+No game, window, player settings, telemetry state or file reader is touched.
+"""
+
+from pathlib import Path
+
+from .game_signals import TITLES, Session, Target
+from .generic import Motor
+from .telemetry import Effect
+
+LABELS = {
+    "demo_sekiro": "自身架势上升 · 生命减少",
+    "demo_eldenring": "右手弓阻力 · 精力与专注消耗",
+    "demo_wukong": "棍势升层 · 蓄力转重棍",
+    "demo_titanfall2": "铁驭射击 · 泰坦射击",
+}
+_IDS = {tag: app for app, tag in TITLES.items()}
+_REST = (Motor(), Motor())
+
+
+def render(kind, age):
+    tag = kind.removeprefix("demo_")
+    # A disposable rendering context, with reading disabled. No input is sent.
+    session = Session(Target(_IDS[tag], tag, Path(), False))
+    session.expires = 1.5
+    session.state = {"event": "state"}
+    if tag == "sekiro":
+        pulses = [("bar_posture", 0.22), ("bar_posture", 0.56), ("bar_hp", 1.06)]
+    elif tag == "eldenring":
+        if age < 1.32:
+            session.equipped = {"right": "bow"}
+        pulses = [("bar_stamina", 0.32), ("bar_fp", 0.68), ("bar_hp", 1.06)]
+    elif tag == "wukong":
+        if age < 1.10:
+            session.state.update(event="charge", focus_level=int(age / 0.36), draw=age / 1.10)
+        pulses = [("focus", 0.36), ("focus", 0.72), ("charged_heavy", 1.10)]
+    else:
+        titan = age >= 0.77
+        session.state.update(
+            role="titan" if titan else "pilot",
+            weapon="mp_titanweapon_40mm" if titan else "mp_weapon_car",
+            aim=0,
+            melee_active=False,
+            reloading=False,
+        )
+        pulses = [
+            ("pilot_fire", 0.20),
+            ("pilot_fire", 0.35),
+            ("pilot_fire", 0.50),
+            ("titan", 0.77),
+            ("titan_fire", 1.17),
+        ]
+    for name, start in pulses:
+        if age >= start:
+            session._cue(name, start, 0.76 if name == "pilot_fire" else 1)
+    effect = session.render(age, _REST) or Effect()
+    effect.source = "test"
+    effect.label = "模拟演示 · " + LABELS[kind]
+    return effect

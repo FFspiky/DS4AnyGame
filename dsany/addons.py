@@ -25,8 +25,40 @@ STORY_FILES = {
     "ScriptHookRDR2.dll": "3ac29fbe8c92b664e358f7d4f0af2ec9f1ca674885975087ef76bd98bf972a4c",
     "dinput8.dll": "956fb3765572d00f6c08bcae11e9856a00a68107464a87b6ccc6c1ffed46b88a",
 }
+WUKONG_ENV = Path("b1/Binaries/Win64/ue4ss")
+WUKONG_MOD = WUKONG_ENV / "Mods/DS4AnyGame_Wukong"
+TITAN_MOD = Path("R2Northstar/mods/DS4AnyGame.Campaign")
+CAMPAIGN_ENV = Path("R2Northstar/mods")
+SINGLE_PLAYER = {
+    "wukong": (
+        WUKONG_ENV / "UE4SS.dll",
+        WUKONG_ENV / "Mods/shared/UEHelpers/UEHelpers.lua",
+    ),
+    "titanfall2": (
+        CAMPAIGN_ENV / "Northstar.Client/mod.json",
+        CAMPAIGN_ENV / "Northstar.Custom/mod.json",
+        CAMPAIGN_ENV / "Northstar.CustomServers/mod.json",
+    ),
+}
+
 # game id, process, package directory, destination, files, upstream prerequisites
 SPECS = {
+    "wukong": (
+        2358720,
+        "b1/Binaries/Win64/b1-Win64-Shipping.exe",
+        "wukong",
+        WUKONG_MOD,
+        ("Scripts/main.lua", "enabled.txt"),
+        "https://docs.ue4ss.com/guides/creating-a-lua-mod.html",
+    ),
+    "titanfall2": (
+        1237970,
+        "Titanfall2.exe",
+        "titanfall2/DS4AnyGame.Campaign",
+        TITAN_MOD,
+        ("mod/scripts/vscripts/ds4ag_tf2_campaign.nut", "mod.json"),
+        "https://docs.northstar.tf/Wiki/using-northstar/mods/",
+    ),
     "re4": (
         2050650,
         "re4.exe",
@@ -135,6 +167,12 @@ def cs2_key(root):
 
 
 def prerequisites(kind, root):
+    if kind in SINGLE_PLAYER:
+        try:
+            required = (Path(SPECS[kind][1]), *SINGLE_PLAYER[kind])
+            return all(_plain_file(_target(root, name)) for name in required)
+        except (ValueError, OSError):
+            return False
     if kind in ("re4", "sts1", "sts2"):
         try:
             if not _plain_file(_target(root, Path(SPECS[kind][1]))):
@@ -252,7 +290,18 @@ class Addons:
 
     def describe(self, kind, root):
         _, _, directory, dest, names, link = SPECS[kind]
-        own = [(self.root / directory / name, root / dest / name) for name in names]
+        try:
+            own = [(self.root / directory / name, _target(root, dest / name)) for name in names]
+        except (OSError, ValueError):
+            return dict(
+                ready=False,
+                installed=False,
+                conflict=True,
+                available=False,
+                story_cached=False,
+                story_owned=False,
+                url=link,
+            )
         matches = (
             [bool(cs2_key(root))]
             if kind == "cs2"
@@ -308,7 +357,9 @@ class Addons:
             running(root / "jre/bin" / name, appid) for name in ("java.exe", "javaw.exe")
         ):
             raise ValueError("请先关闭 ModTheSpire 与游戏后再管理插件")
-        if kind in ("ror2", "sts2", "re4") and action == "install" and not offline:
+        if kind == "wukong" and running(root / "b1.exe", appid):
+            raise ValueError("请先退出游戏及启动器")
+        if kind in ("ror2", "sts2", "re4", *SINGLE_PLAYER) and action == "install" and not offline:
             raise ValueError("请先确认只在单人离线模式使用")
         if kind == "rdr2" and action == "install" and not offline:
             raise ValueError("请先确认仅使用离线故事模式")
@@ -354,6 +405,8 @@ class Addons:
                     if digest(path) == hashlib.sha256(paths[path]).hexdigest():
                         path.unlink()
                 raise
+            if kind in SINGLE_PLAYER:
+                return "离线脚本已放入模组目录。请在兼容的单人环境中启用并确认收到游戏状态"
             return "已安装，重新启动游戏后生效"
         if include_runtime:
             if not snapshot["story_owned"]:

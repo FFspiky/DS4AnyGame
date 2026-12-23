@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · DualSense feedback on Windows over Bluetooth">
 
-**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.3.0/DS4AnyGame-0.3.0-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.3.0)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
+**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.4.0/DS4AnyGame-0.4.0-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.4.0)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
 
 </div>
 
@@ -35,6 +35,17 @@ The current dashboard and detailed guides are in Simplified Chinese. This guide 
 <a href="docs/images/library.png"><img width="49%" src="docs/images/library.png" alt="Example game library and telemetry setup"></a>
 <a href="docs/images/lab.png"><img width="49%" src="docs/images/lab.png" alt="Test lab showing twelve effects and live inputs"></a>
 </div>
+
+## Experimental Steam integrations
+
+**游戏库 → 游戏状态** shows the current signal and the latest observation. These four integrations have offline replay coverage. In-game validation is still pending.
+
+- [Black Myth: Wukong](docs/wukong.zh-CN.md) can report focus levels, selected charge and recovery states, see-through markers, spell starts and a locked target's HP loss. HP loss alone cannot identify the attacker.
+- [Titanfall 2](docs/titanfall2.zh-CN.md) can report the pilot or Titan, weapon, confirmed ammo-consuming shots, reload starts and melee activity in the single-player campaign.
+- [Sekiro](docs/sekiro.zh-CN.md) can measure visible health and posture changes. These bars cannot distinguish a deflect, block, posture break or deathblow.
+- [Elden Ring](docs/eldenring.zh-CN.md) can measure HP, FP and stamina changes. You can label armament icons locally for per-hand trigger resistance. The icon cannot confirm a parry, charge or arrow release.
+
+Use these options only in permitted offline single-player sessions. The first two need an existing compatible mod environment. No loaders are installed. HUD detection is off by default and enabled separately per game. Only selected regions of the foreground game window are read. Frames are never saved or uploaded. [Setup, privacy and limitations](docs/game-signals.zh-CN.md)
 
 ## Optional native Bluetooth bridge
 

@@ -33,6 +33,10 @@ a = Analysis(
 # Treat them as immutable documents to avoid collecting a user's installed
 # mod loader and the game's own runtime libraries during DLL analysis.
 for filename in (
+    'adapters/wukong/Scripts/main.lua',
+    'adapters/wukong/enabled.txt',
+    'adapters/titanfall2/DS4AnyGame.Campaign/mod.json',
+    'adapters/titanfall2/DS4AnyGame.Campaign/mod/scripts/vscripts/ds4ag_tf2_campaign.nut',
     'adapters/re4/DS4AnyGame_RE4.lua',
     'adapters/sts1/DS4AnyGame.StS1.jar',
     'adapters/sts2/DS4AnyGameSTS2.dll',

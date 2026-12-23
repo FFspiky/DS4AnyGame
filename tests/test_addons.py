@@ -22,6 +22,7 @@ def manager(tmp_path, monkeypatch):
         source = app / "adapters" / directory
         source.mkdir(parents=True)
         for name in names:
+            (source / name).parent.mkdir(exist_ok=True, parents=True)
             (source / name).write_bytes(b"unit test plugin")
     return addons.Addons(app, runtime), game
 
@@ -209,3 +210,46 @@ def test_ror2_solo_only_known_game_and_existing_loader_required(manager, monkeyp
     mod.apply("ror2", game, "remove")
     assert not target.exists() and (game / addons.ROR2_CORE).is_file()
     assert (game / addons.ROR2_GAME).read_bytes() == b"new game version"
+
+
+@pytest.mark.parametrize("kind", ["wukong", "titanfall2"])
+def test_optional_game_scripts_require_environment_and_never_change_it(manager, kind):
+    mod, root = manager
+    for file in addons.SINGLE_PLAYER[kind]:
+        dependency_file(root / file)
+    control = root / (
+        "b1/Binaries/Win64/ue4ss/Mods/mods.txt" if kind == "wukong" else "R2Northstar/enabledmods.json"
+    )
+    control.write_text("example")
+    original = {f: f.read_bytes() for f in root.rglob("*") if f.is_file()}
+    assert addons.prerequisites(kind, root)
+    with pytest.raises(ValueError, match="离线"):
+        mod.apply(kind, root, "install")
+    with pytest.raises(ValueError, match="前置"):
+        mod.apply(kind, root, "install", offline=True, include_runtime=True)
+    assert not mod.describe(kind, root)["installed"]
+    mod.apply(kind, root, "install", offline=True)
+    assert mod.describe(kind, root)["installed"]
+    _, _, _, dest, names, _ = addons.SPECS[kind]
+    written = [root / dest / name for name in names]
+    assert all(file.read_bytes() == b"unit test plugin" for file in written)
+    user = root / dest / "local-note.txt"
+    user.write_text("keep")
+    mod.apply(kind, root, "remove")
+    assert user.read_text() == "keep" and not any(f.exists() for f in written)
+    assert all(p.read_bytes() == b for p, b in original.items())
+
+
+@pytest.mark.parametrize("kind", ["wukong", "titanfall2"])
+def test_optional_script_conflict_prevents_partial_install(manager, kind):
+    mod, root = manager
+    for file in addons.SINGLE_PLAYER[kind]:
+        dependency_file(root / file)
+    _, _, _, dest, names, _ = addons.SPECS[kind]
+    last = root / dest / names[-1]
+    last.parent.mkdir(parents=True, exist_ok=True)
+    last.write_text("owned elsewhere")
+    with pytest.raises(ValueError, match="不同版本"):
+        mod.apply(kind, root, "install", offline=True)
+    assert not (root / dest / names[0]).exists()
+    assert last.read_text() == "owned elsewhere"

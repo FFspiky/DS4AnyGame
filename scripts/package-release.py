@@ -31,11 +31,23 @@ GUIDES = [
     "sts1.zh-CN.md",
     "sts2.zh-CN.md",
     "game-feel.zh-CN.md",
+    "wukong.zh-CN.md",
+    "titanfall2.zh-CN.md",
+    "sekiro.zh-CN.md",
+    "eldenring.zh-CN.md",
+    "game-signals.zh-CN.md",
     "ror2.zh-CN.md",
     "validation.zh-CN.md",
     "game-events.md",
     "getting-started.zh-CN.md",
 ]
+# Manual offline integrations. Never ship loaders, user telemetry or general directory trees.
+OFFLINE_SCRIPTS = (
+    "adapters/wukong/Scripts/main.lua",
+    "adapters/wukong/enabled.txt",
+    "adapters/titanfall2/DS4AnyGame.Campaign/mod.json",
+    "adapters/titanfall2/DS4AnyGame.Campaign/mod/scripts/vscripts/ds4ag_tf2_campaign.nut",
+)
 SOURCES = {
     "re4": ("DS4AnyGame_RE4.lua",),
     "sts1": ("Loopback.java", "Sts1Mod.java", "ModTheSpire.json", "DS4AnyGame.StS1.jar"),
@@ -77,6 +89,11 @@ def check(name):
         "settings.json",
         "games.json",
         "routing.json",
+        "equipment.json",
+        "ds4anygame_wukong.json",
+        "guard_log.jsonl",
+        "ds4ag_tf2_0.txt",
+        "ds4ag_tf2_1.txt",
         "local-games.json",
         "bridge.selftest.exe",
         "ds4anygame.bridge.exe",
@@ -134,6 +151,10 @@ def assemble(stage):
         copy(ROOT / name, package / name)
     for name in GUIDES:
         copy(ROOT / "docs" / name, package / "docs" / name)
+    for name in OFFLINE_SCRIPTS:
+        copy(ROOT / name, package / name)
+        if (internal / name).read_bytes() != (package / name).read_bytes():
+            raise RuntimeError("Frozen offline script mismatch: " + name)
     for folder, names in SOURCES.items():
         for name in names:
             rel = Path("adapters") / folder / name

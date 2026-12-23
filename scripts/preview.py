@@ -36,6 +36,8 @@ if __name__ == "__main__":
             646570,
             2868840,
             814380,
+            2358720,
+            1237970,
         )
         samples = [
             dict(store="steam", id=str(i), name=str(i), path=folder / str(i), executables=[])

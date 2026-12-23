@@ -17,6 +17,8 @@ from .addons import SPECS, Addons
 from .broker import Broker
 from .diagnostics import shareable
 from .engine import Engine
+from .game_signals import describe as describe_signals
+from .game_signals import identify
 from .library import Library
 from .local_user import LocalUser
 from .login import LoginShortcut
@@ -59,8 +61,17 @@ class Routing(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     enabled: bool | None = None
     key: int | None = None
+    hud: bool | None = None
     style: Literal["auto", "free", "classic", "pistol", "bow", "melee", "pedals"] | None = None
     route: Literal["auto", "native", "forza", "plugin", "generic", "steam"] | None = None
+
+
+class EquipmentChange(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    key: Literal[1245620]
+    action: Literal["learn", "cancel", "clear"]
+    side: Literal["left", "right"] | None = None
+    category: Literal["blade", "heavy", "shield", "bow", "crossbow", "staff"] | None = None
 
 
 class AdapterChange(BaseModel):
@@ -296,17 +307,16 @@ def create_app(root, runtime, hardware=True, *, library=None):
             records = []
             for game in library.entries():
                 key = game["id"]
-                addon = (
-                    addons.describe(game["adapter"], library.paths[key])
-                    if game["adapter"] in SPECS
-                    else None
-                )
+                kind = game["adapter"] or identify(game)
+                addon = addons.describe(kind, library.paths[key]) if kind in SPECS else None
                 records.append(
                     {
                         **game,
                         "rule": router.rules.get(key, "auto"),
                         "style": router.styles.get(key, "auto"),
                         "addon": addon,
+                        "addon_kind": kind if addon else None,
+                        "signals": describe_signals(game, library.paths[key], router.consents),
                     }
                 )
             result = {"games": records, "revision": library.revision}
@@ -317,9 +327,19 @@ def create_app(root, runtime, hardware=True, *, library=None):
     @app.post("/api/routing")
     def configure_routing(s: Routing):
         try:
-            router.configure(s.enabled, s.key, s.route, s.style)
+            router.configure(s.enabled, s.key, s.route, s.style, s.hud)
         except (ValueError, RuntimeError, OSError) as e:
             raise HTTPException(409, str(e)) from e
+        return status()
+
+    @app.post("/api/equipment")
+    def equipment(s: EquipmentChange):
+        try:
+            with switching:
+                engine.configure_equipment(s.action, s.side, s.category)
+        except (ValueError, OSError) as e:
+            detail = str(e) if isinstance(e, ValueError) else "无法保存本机装备记录"
+            raise HTTPException(409, detail) from e
         return status()
 
     @app.get("/api/library/{key}/{asset_name}")
@@ -350,12 +370,13 @@ def create_app(root, runtime, hardware=True, *, library=None):
         try:
             with switching:
                 game = library.items.get(s.key)
-                if not game or game["adapter"] not in SPECS:
+                kind = game and (game["adapter"] or identify(game))
+                if kind not in SPECS:
                     raise ValueError("没有可管理的游戏插件")
                 if router.current == s.key:
                     raise ValueError("请先退出当前游戏")
                 message = addons.apply(
-                    game["adapter"],
+                    kind,
                     library.paths[s.key],
                     s.action,
                     offline=s.offline,

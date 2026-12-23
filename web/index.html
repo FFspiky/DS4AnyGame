@@ -148,6 +148,65 @@
         <article class="game-detail panel" id="game-detail">
           <div class="game-art" id="game-art"><div><span id="game-badge"></span><h2 id="game-title">选择游戏</h2></div></div>
           <div class="detail-body">
+            <section id="game-signals" aria-labelledby="signals-heading" hidden>
+              <header class="split">
+                <h3 id="signals-heading"><i data-i="Activity"></i>游戏状态<span>仅限单人离线</span></h3>
+                <span id="signals-state" class="pill" role="status"></span>
+              </header>
+              <div class="note"><strong id="signals-title"></strong><span id="signals-description"></span></div>
+              <div class="fine" id="signals-notes" hidden></div>
+              <div class="signals-live" id="signals-live" hidden>
+                <div id="signals-current" hidden><span id="signals-source"></span><span id="signals-message"></span></div>
+                <div id="signals-event" hidden><span>最近事件</span><span id="signals-last"></span></div>
+              </div>
+              <div class="signal-tools">
+                <button type="button" class="button" id="signals-demo" disabled><i data-i="Play"></i><span id="signals-demo-label">试手感</span></button>
+                <span class="fine" id="signals-demo-caption"></span>
+                <a id="signals-guide" target="_blank" rel="noopener noreferrer">接入说明 ↗</a>
+              </div>
+              <div id="hud-option" hidden>
+                <div class="split">
+                  <label for="game-hud" class="field-title">识别本游戏状态栏</label>
+                  <input type="checkbox" class="toggle" role="switch" id="game-hud" aria-describedby="hud-info" autocomplete="off" disabled>
+                </div>
+                <div class="fine" id="hud-info">仅在本游戏位于前台时读取状态栏局部区域。<span id="hud-icons" hidden>如已录入图标，还会读取对应侧的图标区域。</span>切出即停，不保存或上传画面。</div>
+              </div>
+              <details id="equipment" hidden>
+                <summary>
+                  <i data-i="ChevronRight"></i><span>记住装备图标</span>
+                  <span id="equipment-count" title="已记住的图标数 / 上限"></span>
+                  <span id="equipment-timer" role="timer" hidden></span>
+                </summary>
+                <div class="equipment-body">
+                  <div class="fine" id="equipment-scope">类别由你手动标注。匹配装备格后提示阻力，无法确认双持、弓箭发射或格挡等动作。</div>
+                  <div class="equipment-controls">
+                    <div class="select-wrap">
+                      <select id="equipment-side" aria-label="装备手别">
+                        <option value="right">右手</option><option value="left">左手</option>
+                      </select><i data-i="ChevronDown"></i>
+                    </div>
+                    <div class="select-wrap">
+                      <select id="equipment-category" aria-label="手动标注装备类别">
+                        <option value="" disabled selected>选择类别</option>
+                        <option value="blade">轻刃</option><option value="heavy">重武器</option>
+                        <option value="shield">盾牌</option><option value="bow">弓</option>
+                        <option value="crossbow">弩</option><option value="staff">法杖</option>
+                      </select><i data-i="ChevronDown"></i>
+                    </div>
+                    <button type="button" class="button primary" id="equipment-learn" aria-describedby="equipment-scope equipment-hint" disabled>开始学习</button>
+                    <button type="button" class="button" id="equipment-cancel" hidden>取消学习</button>
+                  </div>
+                  <div class="equipment-footer">
+                    <div>
+                      <div class="fine" id="equipment-hint"></div>
+                      <div class="note" id="equipment-message" role="status" hidden></div>
+                      <div id="equipment-matches" hidden></div>
+                    </div>
+                    <button type="button" class="text secondary" id="equipment-clear" hidden><i data-i="Trash2"></i>清空全部</button>
+                  </div>
+                </div>
+              </details>
+            </section>
             <div class="split"><h3 id="route-name"></h3><span class="pill" id="route-state"></span></div>
             <p id="route-info"></p>
             <ol class="steps" id="route-steps"></ol>
@@ -240,10 +299,10 @@
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.3.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
+  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.4.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
   <dialog id="credits-dialog" aria-labelledby="credits-title">
     <div class="split"><h2 id="credits-title">关于 DS4AnyGame</h2><button class="icon-button" id="close-credits" aria-label="关闭"><i data-i="X"></i></button></div>
-    <p>控制台 v0.3.0 · 本机处理手柄输入、游戏遥测和可选的播放音频。游戏封面来自本机 Steam 缓存。</p>
+    <p>控制台 v0.4.0 · 本机处理手柄输入、游戏遥测及自选的播放音频和状态栏。游戏封面来自本机 Steam 缓存。</p>
     <h3>模型与许可</h3>
     <p>3D 手柄由 <a href="https://sketchfab.com/3d-models/ps5-controller-b7bb9c5102a04cb0b1966c6d02bad7d6" target="_blank" rel="noopener noreferrer">Taohid Animation</a> 创作。使用 <a href="https://github.com/SafaElmali/dualsense-studio/blob/main/controller/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">SafaElmali 拆件版</a>，并在本程序中调整材质、光照和按键联动。遵循 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。</p>
     <div class="note">控制台使用 Three.js、Inter 和 Lucide。完整声明随程序附在 THIRD-PARTY-NOTICES.md 中。</div>

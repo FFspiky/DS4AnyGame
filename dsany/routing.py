@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from .addons import cs2_key
+from .game_signals import consent_id, target_for
 from .generic import STYLES
 from .running import RunningGames
 
@@ -69,6 +70,16 @@ class GameRouter:
             if isinstance(styles, dict)
             else {}
         )
+        hud = data.get("hud", {})
+        self.consents = (
+            {
+                int(k): v
+                for k, v in hud.items()
+                if k in ("814380", "1245620") and isinstance(v, str) and len(v) == 64
+            }
+            if isinstance(hud, dict)
+            else {}
+        )
         self.current = None
         self.saved = None
         self.manual = False
@@ -89,6 +100,17 @@ class GameRouter:
 
     def publish(self):
         game = self.library.items.get(self.current)
+        target = None
+        if (
+            game
+            and self.automatic
+            and not self.manual
+            and self.engine.enabled
+            and self.route in ("generic", "steam", "plugin")
+            and self.engine.mode in ("xinput", "steam")
+        ):
+            target = target_for(game, self.library.paths.get(self.current), self.consents)
+        self.engine.select_signals(target)
         self.snapshot = dict(
             enabled=self.automatic,
             game=game and {k: game[k] for k in ("id", "title", "cover", "store")},
@@ -138,13 +160,22 @@ class GameRouter:
             self.changed.wait(0.8)
             self.changed.clear()
 
-    def configure(self, enabled=None, key=None, route=None, style=None):
+    def configure(self, enabled=None, key=None, route=None, style=None, hud=None):
         with self.switching:
             rules = dict(self.rules)
             styles = dict(self.styles)
-            if key is not None or route is not None or style is not None:
-                if key not in self.library.items or (route is None and style is None):
+            consents = dict(self.consents)
+            if key is not None or route is not None or style is not None or hud is not None:
+                if key not in self.library.items or (route is None and style is None and hud is None):
                     raise ValueError("游戏或反馈方案无效")
+                if hud is not None:
+                    token = consent_id(self.library.items[key], self.library.paths.get(key))
+                    if not token or type(hud) is not bool:
+                        raise ValueError("此游戏不支持状态栏识别")
+                    if hud:
+                        consents[key] = token
+                    else:
+                        consents.pop(key, None)
                 if route is not None:
                     if route not in ROUTES:
                         raise ValueError("反馈方案无效")
@@ -162,15 +193,21 @@ class GameRouter:
             automatic = self.automatic if enabled is None else enabled
             tmp = self.path.with_suffix(".tmp")
             tmp.write_text(
-                json.dumps({"enabled": automatic, "games": rules, "styles": styles}, indent=2), "utf-8"
+                json.dumps(
+                    {"enabled": automatic, "games": rules, "styles": styles, "hud": consents}, indent=2
+                ),
+                "utf-8",
             )
             tmp.replace(self.path)
-            if rules != self.rules or styles != self.styles:
+            if rules != self.rules or styles != self.styles or consents != self.consents:
                 self.library.revision += 1
             self.rules = rules
             self.styles = styles
+            self.consents = consents
             self.automatic = automatic
-            if enabled is not None or key == self.current:
+            if enabled is not None or (
+                key == self.current and (route is not None or style is not None)
+            ):
                 self.manual = False
                 self.applied = self.failed = None
                 self.update(self.current, time.monotonic(), immediate=True)

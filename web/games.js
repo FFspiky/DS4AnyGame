@@ -1,6 +1,7 @@
 import { $, elem, icon, all, txt, button, badge, api, toast, routes, dialog } from './common.js'
 
 import { adapterPanel } from './addons.js'
+import { gameSignals, hasSignals, initGameSignals } from './game-signals.js'
 import { landscape } from './landscape.js'
 import { nativeButton } from './native.js'
 
@@ -42,7 +43,7 @@ let games = [],
   fetchStatus,
   gameKey = ''
 const gameByID = (id) => games.find((g) => g.id === id)
-const dataRoute = (g) => g.adapter || g.route === 'forza'
+const dataRoute = (g) => g.adapter || g.route === 'forza' || hasSignals(g)
 const racing = (g) => ['forza', 'assetto', 'f1'].includes(g.adapter)
 const pretty = (r) => routes[r] || '自动匹配'
 const routeOf = (g) =>
@@ -107,9 +108,11 @@ function paintList() {
     const tuned = effective(g) === 'generic' && g.tuning && g.style === 'auto'
     const caption =
       (g.rule !== 'auto' ? '已指定 · ' : '') + (tuned ? '震动 · ' + g.tuning.name : pretty(effective(g)))
+    const extra = hasSignals(g) && effective(g) === 'generic'
+      ? g.signals.hud ? ' · 状态栏' : ' · 离线脚本' : ''
     meta.append(
       elem('strong', '', g.title),
-      elem('small', '', caption + (pending ? (g.adapter === 'cs2' ? ' · 可启用 GSI' : ' · 可装插件') : '')),
+      elem('small', '', caption + (pending ? (g.adapter === 'cs2' ? ' · 可启用 GSI' : ' · 可装插件') : extra)),
     )
     b.append(meta, icon('ChevronRight'))
     return b
@@ -238,6 +241,7 @@ function guide(g, route, s) {
 function detail() {
   const s = status,
     g = gameByID(selected)
+  gameSignals(g, s, examples)
   if (!s || !g) return
   let route = effective(g)
   const active = s.routing.game?.id === g.id
@@ -253,6 +257,11 @@ function detail() {
     indicator = !s.enabled ? '已暂停' : s.routing.error ? '已降级' : s.routing.label
     style = s.routing.error ? 'warn' : s.enabled ? 'good' : ''
     details.push('当前方案 · ' + s.routing.label + '　' + (s.routing.error || s.routing.reason))
+  }
+  if (active && hasSignals(g) && s.game_signals?.id === g.id && s.game_signals.state === 'active') {
+    indicator = g.signals.hud ? '状态栏可见' : '已收到脚本数据'
+    style = 'good'
+    details[0] = s.game_signals.source + '　' + s.game_signals.message
   }
   if (isCP) {
     indicator = cp.in_game ? '已收到游戏状态' : '菜单 / 暂停'
@@ -351,7 +360,8 @@ function detail() {
   )
   const channel = channels[route] || channels.generic
   const tune = route === 'generic' && g.style === 'auto' ? g.tuning : null
-  txt('route-name', tune ? 'Xbox 震动 · ' + tune.name : channel[0])
+  const fallback = hasSignals(g) && tune ? '无数据时 · ' : ''
+  txt('route-name', tune ? fallback + 'Xbox 震动 · ' + tune.name : channel[0])
   const description = route === 'native' ? g.note || channel[1] : channel[1]
   const available = route === 'generic' && g.adapter && !racing(g) && !g.adapter_ready
   txt(
@@ -441,7 +451,7 @@ function detail() {
       ),
     )
   $('route-actions').replaceChildren(...actions)
-  adapterPanel(g, setGames)
+  adapterPanel(g.addon_kind && !g.adapter ? { ...g, adapter: g.addon_kind } : g, setGames)
 }
 async function updateRule(route) {
   const game = gameByID(selected)
@@ -467,6 +477,7 @@ export function initGames(change, refresh, request) {
   postChange = change
   fetchStatus = refresh
   requestNative = request
+  initGameSignals(postChange, fetchStatus)
   $('add-game').onclick = () => {
     $('add-form').reset()
     $('local-error').hidden = true

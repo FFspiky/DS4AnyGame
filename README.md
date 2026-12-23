@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · Windows 上的 DualSense 蓝牙反馈控制台">
 
-**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.3.0/DS4AnyGame-0.3.0-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.3.0)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
+**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.4.0/DS4AnyGame-0.4.0-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.4.0)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
 
 </div>
 
@@ -44,6 +44,19 @@
     <td align="center"><strong>手感测试</strong>　试用 12 种动作，查看实时输入</td>
   </tr>
 </table>
+
+## 四款 Steam 游戏的实验接入
+
+打开 **游戏库 → 游戏状态** 查看接入条件和最近事件。没有数据时仍可使用原来的震动方案。以下功能已做离线回放，**四款均待游戏内实测**。
+
+| 游戏 | 信号与手感 |
+| --- | --- |
+| [黑神话：悟空](docs/wukong.zh-CN.md) | 单人离线脚本读取棍势、部分蓄力与收招、识破标记和法术起手。锁定目标失血可能来自队友或持续伤害。 |
+| [泰坦陨落 2](docs/titanfall2.zh-CN.md) | 单人战役脚本读取武器、射击计数和实际耗弹，区分换弹、铁驭与泰坦近战。 |
+| [只狼](docs/sekiro.zh-CN.md) | 自选识别生命和自身架势条变化。还不能区分弹反、普通格挡、架势崩溃或忍杀。 |
+| [艾尔登法环](docs/eldenring.zh-CN.md) | 自选识别生命、专注和精力条。可标注常用装备图标，匹配后自动切换左右扳机阻力。尚不能确认盾反、蓄力和放箭。 |
+
+[接入说明与隐私选项](docs/game-signals.zh-CN.md)　仅限单人离线。两个脚本需要已有的兼容模组环境，程序不会安装加载器。局部识别默认为关，只有逐款开启后才读取前台游戏窗口的指定区域。图像不保存、不上传。
 
 ## 蓝牙原生桥接
 

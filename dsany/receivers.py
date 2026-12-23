@@ -129,7 +129,7 @@ class Receivers:
                     return None
             elif name == "events":
                 game = parsed["game"].casefold()
-                if game in ("cs2", "re4"):
+                if game in ("cs2", "re4", "sekiro", "eldenring", "titanfall2", "wukong"):
                     return None  # Reserved for the authenticated GSI and local file readers.
                 if (
                     getattr(e, "restrict_sources", False)
