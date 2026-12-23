@@ -1,7 +1,9 @@
 import zlib
+from types import SimpleNamespace
 
 import pytest
 
+from dsany.device import DeviceWorker
 from dsany.protocol import (
     OFF,
     bow,
@@ -59,6 +61,31 @@ def test_input_wire_layout_and_corruption_detection():
     report[7] ^= 1
     with pytest.raises(ValueError):
         parse_input(report)
+
+
+def test_bad_bt_input_cannot_latch_a_trigger_or_hide_the_next_release():
+    def packet(r2):
+        report = bytearray(78)
+        report[0] = 0x31
+        report[7] = r2
+        return checksum(report, 0xA1)
+
+    bad = bytearray(packet(255))
+    bad[7] ^= 1
+    # Empty reads separate polls. No physical device or output thread is opened.
+    reports = iter([packet(72), bad, b"\x31", b"", bad, b"", bad, packet(0), b""])
+    observed = []
+    worker = DeviceWorker(None)
+    worker.handle = SimpleNamespace(read=lambda size, timeout_ms: next(reports))
+    worker.monitor = SimpleNamespace(observe=lambda state, now: observed.append(state["r2"]))
+    assert worker._read(0) == 1
+    assert worker.status["input"]["r2"] == 72
+    assert worker._read(0.003) == 0
+    assert worker.status["input"]["r2"] == 72
+    assert worker._read(0.006) == 1
+    assert worker.status["input"]["r2"] == 0
+    assert worker.status["invalid_reports"] == 4
+    assert observed == [72, 0]
 
 
 @pytest.mark.parametrize(
