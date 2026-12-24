@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · Windows 上的 DualSense 蓝牙反馈控制台">
 
-**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.7.0/DS4AnyGame-0.7.0-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.7.0)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
+**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.8.0/DS4AnyGame-0.8.0-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.8.0)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
 
 </div>
 
@@ -20,6 +20,8 @@
 > **只想试手感？** 不必先装虚拟手柄驱动。在“手感测试”里试试弓弦张力、换挡冲击或连续射击。每项 1.5 秒，随时可以停止。
 
 **《地平线 6》换挡扳机**　打开 **游戏库 → 极限竞速：地平线 6 → 换挡扳机**，选择 **强力回顶**。地板油升挡时 R2 先卸力再顶一下，半油门仍有短脉冲。按住 R2 到底，点 **对比 R2**，先试 0.6.1 再试新版，握把全程静音。握把换挡冲击和扳机回弹可分开调节。[设置和使用范围](docs/getting-started.zh-CN.md#地平线-6-换挡扳机)
+
+**《艾尔登法环》联机手感增强**　从 Steam 正常启动，在 **游戏库 → 艾尔登法环 → 联机手感增强** 比较轻刃、重武器、弓弩和法杖。R2 随按压加重，松开卸力。默认只用手柄输入和可用震动，不加载游戏插件。属于 B 级增强，尚未实测联机。[设置与限制](docs/eldenring.zh-CN.md)
 
 **《艾尔登法环》离线动作预览**　打开 **游戏库 → 艾尔登法环 → 游戏状态**，可直接试 **重击、格挡与盾反** 和 **拉弓、松弦与受击**。两段演示无需插件。要接收游戏动作，请先阅读[适用环境和判定依据](docs/eldenring.zh-CN.md)。
 
@@ -58,7 +60,7 @@
 | [黑神话：悟空](docs/wukong.zh-CN.md) | 单人脚本读取棍势、部分蓄力和收招、精准闪避、识破与退寸标记、法术起手。标记不足时保留共用提示。锁定目标失血无法确认伤害来自玩家。 |
 | [泰坦陨落 2](docs/titanfall2.zh-CN.md) | 单人战役脚本读取武器、射击计数和实际耗弹、换弹、近战、滑墙与隐身。铁驭和泰坦手感不同，护盾减少、耗尽、进入濒毁各有一段反馈。 |
 | [只狼](docs/sekiro.zh-CN.md) | 可选读取兼容的实时 `fights` CSV，按玩家弹开、格挡、架势崩溃、忍杀、识破、接雷后挥出六类动作反馈。原版不生成这份日志。没有日志也能单独识别敌我状态栏。 |
-| [艾尔登法环](docs/eldenring.zh-CN.md) | 0.7.0 提供[实验性离线插件源码](adapters/eldenring/README.md)。区分持法、重击与变招、格挡与盾反动作、松弦与玩家箭矢。目标失血与玩家来源分别判断。仍为 B 级，待存档验证。普通 Steam 启动可选状态栏、装备标注与瞄准反馈。 |
+| [艾尔登法环](docs/eldenring.zh-CN.md) | 常规启动使用手柄增强，另有[实验性离线插件源码](adapters/eldenring/README.md)。区分持法、重击与变招、格挡与盾反动作、松弦与玩家箭矢。目标失血与玩家来源分别判断。仍为 B 级，待存档验证。普通 Steam 启动可选状态栏、装备标注与瞄准反馈。 |
 
 [接入说明与隐私选项](docs/game-signals.zh-CN.md)　仅限许可的离线单人环境。脚本需要已有的兼容模组环境。程序不会安装加载器或日志导出工具。离线动作、日志和画面读取分别授权，默认关闭。画面不保存、不上传。0.5.0 的状态栏授权和装备标注继续有效。
 

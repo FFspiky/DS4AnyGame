@@ -17,6 +17,8 @@ async (page) => {
     enabled = false,
     combat = false,
     observer = false,
+    scheme = 'adaptive',
+    power = 'normal',
     count = 0,
     learning = false,
     received = true,
@@ -36,7 +38,9 @@ async (page) => {
         if (g.id === 1245620) {
           g.signals.enabled = enabled
           g.signals.observer_enabled = observer
-        g.signals.build_hint = '本体 2.7.2.0 · 符合插件版本要求'
+          g.signals.er_scheme = scheme
+          g.signals.er_power = power
+          g.signals.build_hint = '本体 2.7.2.0 · 符合插件版本要求'
         }
       for (const g of body.games) if (g.id === 814380) g.signals.combat_enabled = combat
       body.revision = rev
@@ -59,6 +63,17 @@ async (page) => {
         })
       }
       verify(b.key === 1245620, 'cross-game request')
+      if ('er_scheme' in b || 'er_power' in b) {
+        verify(endpoint === 'routing' && Object.keys(b).length === 2, 'mixed settings')
+        scheme = b.er_scheme || scheme
+        power = b.er_power || power
+        rev++
+        const state = await (await page.request.get(base + 'api/status')).json()
+        state.device.connected = true
+        state.routing.revision = rev
+        state.routing.enabled = true
+        return route.fulfill({json:state})
+      }
       if ('observer' in b) {
         verify(
           endpoint === 'routing' && typeof b.observer === 'boolean' && Object.keys(b).length === 2,
@@ -157,6 +172,19 @@ async (page) => {
     await page.reload()
     await choose(1245620)
     await demo('eldenring')
+    verify(await page.locator('#er-pad-panel').isVisible(), 'missing pad panel')
+    for (const [id, value] of [['scheme','off'],['scheme','heavy'],['power','strong']]) {
+      await page.selectOption('#er-pad-' + id, value)
+      await page.waitForFunction(([key,v]) => {
+        const node = document.querySelector('#er-pad-' + key)
+        return !node.disabled && node.value === v
+      }, [id, value], {timeout:5000})
+      verify(await page.locator('#er-pad-demo').isDisabled() === (value === 'off'), 'wrong pad demo state ' + value)
+    }
+    await click('#er-pad-demo')
+    await wait(() => !document.querySelector('#er-pad-demo').disabled)
+    verify(scenes.at(-1) === 'pad_er_heavy_strong', 'wrong online preview')
+    verify(!enabled && !observer && !commands.length,'preview enabled other sources')
     verify((await page.locator('#observer-version').innerText()).includes('2.7.2.0'), 'missing build hint')
     verify(await page.locator('#game-hud').isVisible(), 'per-title consent absent')
     verify(!(await page.locator('#reception').isVisible()), 'receipt visible before consent')
@@ -177,6 +205,7 @@ async (page) => {
         !document.querySelector('#game-observer').disabled,
     )
     verify(!(await page.locator('#game-hud').isChecked()), 'observer silently enabled HUD')
+    verify((await page.locator('#er-pad-status').innerText()).includes('离线'), 'conflicting modes')
     verify(await page.locator('#reception').isVisible(), 'missing observer receipt')
     await click('#game-observer')
     await wait(
@@ -217,6 +246,7 @@ async (page) => {
         return [
           document.documentElement.scrollWidth - innerWidth,
           e.scrollWidth - e.clientWidth,
+          document.querySelector('#er-pad-panel').scrollWidth - document.querySelector('#er-pad-panel').clientWidth,
           r.scrollWidth - r.clientWidth,
           document.querySelector('#observer-option').scrollWidth -
             document.querySelector('#observer-option').clientWidth,
@@ -282,6 +312,7 @@ async (page) => {
         await wait(() => !document.querySelector('#game-combat').checked)
       }
       if (id !== 646570) await demo({ 814380: 'sekiro', 2358720: 'wukong', 1237970: 'titanfall2' }[id])
+      verify(!(await page.locator('#er-pad-panel').isVisible()), 'another game exposed pad')
       verify(!(await page.locator('#game-observer').isVisible()), 'another game exposed observer')
       verify(!(await page.locator('#equipment').isVisible()), 'another game exposed equipment')
       verify(!(await page.locator('#signals-live').isVisible()), 'other title showed stale stream')

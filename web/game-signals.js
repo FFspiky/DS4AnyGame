@@ -74,9 +74,72 @@ function reception(g, status, examples) {
 
 export const hasSignals = (g) => !!g?.signals && Object.keys(g.signals).length > 0
 
+const padTips = {
+  adaptive: 'R2 越按越沉，松开卸力。L1 支撑、L2 分段。开启局部识别后可跟随已标注的右手装备。',
+  blade: 'R1 清脆，R2 较早达到阻力上限，松手后迅速收尾。',
+  heavy: 'R2 阻力缓慢加深，松手时右侧低频回落。按住 L1 时，震动增强会带来左侧冲击。',
+  bow: '按住 R1 或 R2 逐渐绷紧右扳机，松手时有两段短促余振。L1 瞄准时左侧提供轻支撑。',
+  crossbow: 'R2 中段有阻力点，扣过后短促回弹。R1 按下时同样有轻响般的震感。',
+  staff: '双扳机柔和加压，R2 松开时右侧余振稍长。不会推断法术是否施放成功。',
+  off: '沿用通用手感。画面识别和离线动作接收分别由下方开关控制。',
+}
+let padStatus = null
+let tryingPad = false
+function syncPad(pending) {
+  const g = hudGame
+  const info = g?.signals
+  const show = g?.id === 1245620 && info.observer && Object.hasOwn(padTips, info.er_scheme)
+  $('er-pad-panel').hidden = !show
+  txt('signals-scope', show ? '可选来源' : '仅限单人离线')
+  if (!show) return
+  const s = padStatus
+  const live = s?.routing?.game?.id === g.id ? s.er_pad : null
+  const scheme = info.er_scheme
+  const off = scheme === 'off'
+  const direct = ['native', 'usb'].includes(s?.mode)
+  const route = g.rule === 'auto' ? g.route : g.rule
+  const reason = off
+    ? '已关闭'
+    : info.observer_enabled
+      ? '离线接收已开启'
+      : !['steam', 'generic'].includes(route)
+        ? '请选择通用或 Steam 方案'
+        : g.style && g.style !== 'auto'
+          ? '请将通用手感改为动态联动'
+          : !s?.routing?.enabled
+            ? '请开启自动匹配'
+            : !s.enabled
+              ? '反馈已暂停'
+              : !s.device?.connected
+                ? '等待手柄'
+                : ''
+  $('er-pad-scheme').value = scheme
+  $('er-pad-power').value = info.er_power
+  $('er-pad-scheme').disabled = pending
+  $('er-pad-power').disabled = pending || off
+  $('er-pad-demo').disabled =
+    pending || tryingPad || pendingDemo || off || direct || !s?.enabled || !s.device?.connected
+  badge(
+    'er-pad-state',
+    pending ? '正在保存' : reason ? (off ? reason : '暂未启用') : live?.state || '等待游戏',
+    !reason && live?.ready ? 'good' : reason && !off ? 'warn' : '',
+  )
+  txt('er-pad-hint', padTips[scheme])
+  const hint =
+    reason ||
+    (live?.ready
+      ? [live.label, live.rumble ? '近期收到游戏震动' : '按键与扳机', live.last]
+          .filter(Boolean)
+          .join(' · ')
+      : '默认按键布局 · 切出游戏后卸力')
+  $('er-pad-status').hidden = off
+  txt('er-pad-status', hint)
+}
+
 function syncSwitch() {
   const input = $('game-hud')
   const pending = saving.has(hudGame?.id)
+  syncPad(pending)
   const checked = hudGame?.signals.enabled === true
   if (input.checked !== checked) input.checked = checked
   input.disabled = !hudGame || pending
@@ -97,6 +160,40 @@ function syncSwitch() {
 
 export function initGameSignals(postChange, refresh) {
   initEquipment(postChange)
+  for (const [id, field] of [
+    ['er-pad-scheme', 'er_scheme'],
+    ['er-pad-power', 'er_power'],
+  ]) {
+    $(id).onchange = async (event) => {
+      const g = hudGame
+      const value = event.target.value
+      if (g?.id !== 1245620 || saving.has(g.id) || !$('offline').hidden || $(id).disabled) return
+      saving.add(g.id)
+      syncSwitch()
+      try {
+        if (await postChange('routing', { key: g.id, [field]: value }, '已保存法环手感')) {
+          if (hudGame?.id === g.id) hudGame.signals[field] = value
+          await refresh()
+        }
+      } finally {
+        saving.delete(g.id)
+        syncSwitch()
+      }
+    }
+  }
+  $('er-pad-demo').onclick = async () => {
+    if (hudGame?.id !== 1245620 || $('er-pad-demo').disabled || !$('offline').hidden) return
+    const info = hudGame.signals
+    const kind = 'pad_er_' + info.er_scheme + '_' + info.er_power
+    tryingPad = true
+    syncSwitch()
+    try {
+      await postChange('test', { kind }, '模拟演示 · 不会发送游戏按键')
+    } finally {
+      tryingPad = false
+      syncSwitch()
+    }
+  }
   $('reception-clear').onclick = async () => {
     const key = reportID
     if (!key || !$('offline').hidden) return
@@ -189,7 +286,7 @@ export function initGameSignals(postChange, refresh) {
         '接收《艾尔登法环》的离线动作？',
         '仅限已获许可的离线单人环境。需要额外的实验插件，普通 Steam 启动不会提供这些数据。请勿用于联机或受保护会话。\n\n' +
           '只在游戏位于前台时读取本机插件发布的武器、动作、生命和锁定目标变化。不会安装或加载插件、修改存档或开启画面识别。\n\n' +
-          '关闭此项仅停止控制台接收。移除插件需先完整退出游戏。',
+          '开启后暂停联机增强。关闭此项只停止控制台接收，移除插件需先完整退出游戏。',
         '仅接收离线动作',
         true,
       )
@@ -224,7 +321,9 @@ export function initGameSignals(postChange, refresh) {
       const icons = equipment?.game.id === g.id
       const confirmed = await dialog(
         '开启状态栏识别？',
-        '仅限单人离线使用。此授权只适用于「' +
+        (icons
+          ? '默认手柄增强无需读屏。此授权也适用于正常 Steam 启动，工具未经官方联机认证。仅适用于「'
+          : '仅限单人离线使用。此授权只适用于「') +
           g.title +
           '」。\n\n' +
           (icons
@@ -279,6 +378,7 @@ export function gameSignals(g, status, examples) {
   reception(g, status, examples)
   if (!info && panel.hidden) return
   panel.hidden = !info
+  padStatus = status
   hudGame = info?.hud === true && !examples ? g : null
   // Top-level equipment has no game ID of its own and belongs only to Elden Ring.
   equipment = !examples && g?.id === 1245620 && info?.equipment === true ? { game: g, status } : null

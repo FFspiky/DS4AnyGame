@@ -8,7 +8,7 @@ import time
 from collections import deque
 from pathlib import Path
 
-from . import VERSION, signal_preview
+from . import VERSION, elden_online, signal_preview
 from .assettocorsa import AssettoReader
 from .cs2 import GameState
 from .cyberpunk import CyberpunkSource
@@ -287,9 +287,11 @@ class Engine:
         self.equipment.save(self.lock)
 
     def _can_read(self, hub):
+        return hub.target.enabled and self._in_title(hub)
+
+    def _in_title(self, hub):
         return (
             self.signal_hub is hub
-            and hub.target.enabled
             and self.active_game_id == hub.target.key
             and self.enabled
             and self.restrict_sources
@@ -342,9 +344,33 @@ class Engine:
                     hub.message = "状态读取失败，已回到普通反馈"
                     hub.unavailable = True
 
+    def poll_pad_focus(self, hub):
+        started = time.monotonic()
+        try:
+            current = bool(hub.foreground())
+        except (AttributeError, OSError, ValueError):
+            current = False
+        with self.lock:
+            if not self._in_title(hub):
+                return
+            now = time.monotonic()
+            current = current and now - started < 0.105
+            if hub.last_focus != current:
+                self.generic = GenericEffects()
+                hub.clear()
+                hub.reader = None
+                hub.last_focus = current
+            hub.pad.focus(current, started)
+
     def game_loop(self):
         while not self.stop_event.is_set():
             hub = self.signal_hub
+            if hub is not None and hub.pad and self._in_title(hub):
+                self.poll_pad_focus(hub)
+                if hub.last_focus and self._can_read(hub):
+                    self.poll_title(hub)
+                self.stop_event.wait(0.045 if hub.target.enabled else 0.034)
+                continue
             if hub is not None and self._can_read(hub):
                 self.poll_title(hub)
                 self.stop_event.wait(0.20 if hub.unavailable else hub.poll_delay())
@@ -443,6 +469,8 @@ class Engine:
             age = max(0.0, now - self.preview_until + DURATION)
             if self.preview in signal_preview.LABELS:
                 return signal_preview.render(self.preview, age)
+            if self.preview in elden_online.DEMOS:
+                return elden_online.preview(self.preview, age)
             if self.preview in SHIFT_TESTS:
                 pedals = self.device.status.get("input") or {}
                 if age % SHIFT_PERIOD < SHIFT_AT:
@@ -462,6 +490,25 @@ class Engine:
         self.preview = None
         if profile in ("auto", "mods"):
             hub = self.signal_hub
+            if hub and hub.pad and self._in_title(hub):
+                if not hub.last_focus:
+                    return Effect()
+                raw = self.device.status.get("input") or {}
+                hud = hub.render(now, self.generic.motors) if self._can_read(hub) else None
+                state = hub.state if hub.state and now < hub.expires else {}
+                fx = self.generic.render("auto", raw, now, elden_online.APP)
+                return hub.pad.render(
+                    raw,
+                    self.device.input_at,
+                    now,
+                    self.generic.motors,
+                    fx,
+                    icons=hub.equipped if state else None,
+                    sight=bool(state.get("reticle")),
+                    hud=hud,
+                    hud_events=hub.pulses if state else (),
+                    audio=self.audio_enabled,
+                )
             if hub is not None and self._can_read(hub):
                 effect = hub.render(now, self.generic.motors)
                 if effect is not None:
@@ -531,6 +578,10 @@ class Engine:
         # Native/telemetry/mod feedback wins; audio is an explicit fallback.
         if fx.source not in ("audio", "idle", "rumble", "preset"):
             audio = None
+        if self.signal_hub and self.signal_hub.pad:
+            # In this profile an opt-in transient may colour an input.
+            # Do not stream continuous desktop audio into the grips.
+            audio = None
         out = []
         for i in range(32):
             left_signal = math.sin(self.phase_l) * fx.amplitude_l
@@ -591,6 +642,11 @@ class Engine:
                                 and self.mode not in ("native", "usb")
                             ):
                                 stamp = time.monotonic()
+                                hub = self.signal_hub
+                                if hub and hub.pad and self._in_title(hub):
+                                    hub.pad.audio(float(np.sqrt(np.mean(low * low))), stamp)
+                                    self.audio_frames.clear()
+                                    continue
                                 for i in range(0, len(low) - 31, 32):
                                     self.audio_frames.append(
                                         (stamp, low[i : i + 32].reshape(-1).tolist())
@@ -613,7 +669,7 @@ class Engine:
         self.audio_status = "已停止"
 
     def test_effect(self, kind):
-        if kind not in LABELS and kind not in signal_preview.LABELS:
+        if kind not in LABELS and kind not in signal_preview.LABELS and kind not in elden_online.DEMOS:
             raise ValueError("无效的测试项目")
         with self.lock:
             if self.mode in ("native", "usb"):
@@ -625,9 +681,14 @@ class Engine:
             if kind in SHIFT_TESTS and self._driving(time.monotonic()):
                 raise ValueError("请先暂停驾驶")
             self.preview_kick = None
+            if self.signal_hub and self.signal_hub.pad:
+                self.signal_hub.pad.reset()
             self.preview = kind
             self.preview_until = time.monotonic() + DURATION
-        self.log("手感测试 · " + (LABELS.get(kind) or signal_preview.LABELS[kind]))
+        self.log(
+            "手感测试 · "
+            + (LABELS.get(kind) or signal_preview.LABELS.get(kind) or elden_online.DEMOS[kind])
+        )
 
     def cancel_test(self):
         with self.lock:
@@ -700,6 +761,9 @@ class Engine:
                 "cs2": self.cs2.status(now),
                 "events": self.semantic.snapshot(now),
                 "game_signals": self.signal_hub.status(now) if self.signal_hub else None,
+                "er_pad": self.signal_hub.pad.status(now, self.mode == "xinput")
+                if self.signal_hub and self.signal_hub.pad
+                else None,
                 "reception": [r.snapshot(k) for k, r in self.reception.items() if r.frames],
                 "equipment": self.equipment.status(self.equipment_id(), now),
                 "effective_profile": self.game_profile or self.profile,

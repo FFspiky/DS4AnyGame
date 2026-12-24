@@ -110,6 +110,7 @@ class DeviceWorker:
         self.pid = None
         self.monitor = LiveMonitor()
         self.connected_at = self.last_write = None
+        self.input_at = -100.0
         self.status = {
             "connected": False,
             "transport": None,
@@ -214,6 +215,7 @@ class DeviceWorker:
             self.status["keepalives"] += 1
 
     def _close(self):
+        self.input_at = -100.0
         if self.handle:
             try:
                 if self.engine.mode != "usb":
@@ -276,6 +278,7 @@ class DeviceWorker:
                 continue
             count += 1
             self.status["input"] = state
+            self.input_at = now
             self.monitor.observe(state, now)
         return count
 

@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: DS4AnyGame 版本与 Windows 版本
-      placeholder: "0.7.0 / Windows 11 x64"
+      placeholder: "0.8.0 / Windows 11 x64"
     validations:
       required: true
   - type: dropdown

@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · DualSense feedback on Windows over Bluetooth">
 
-**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.7.0/DS4AnyGame-0.7.0-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.7.0)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
+**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.8.0/DS4AnyGame-0.8.0-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.8.0)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
 
 </div>
 
@@ -45,7 +45,7 @@ Open **游戏库 → 游戏状态** to try eleven 1.5-second demos across these 
 - [Black Myth: Wukong](docs/wukong.zh-CN.md) can report focus, selected charge and recovery states, precise dodge markers, spell starts and HP changes. It separates two counter types when the corresponding markers coincide. A locked target losing HP cannot identify the attacker.
 - [Titanfall 2](docs/titanfall2.zh-CN.md) can report weapon class, shots backed by both shot count and ammo loss, reload and melee activity, wall running, cloaking and pilot or Titan control in the campaign. Shield loss, a depleted shield and entering the doomed state each feel different.
 - [Sekiro](docs/sekiro.zh-CN.md) can read a live local `fights` CSV from a compatible offline exporter. Player animation starts distinguish deflects, guards, posture breaks, deathblows, Mikiri counters and lightning returns. The game does not write this file by itself. HUD measurements remain available independently. An animation cannot guarantee the combat verdict.
-- [Elden Ring](docs/eldenring.zh-CN.md) has a new [experimental offline observer](adapters/eldenring/README.md) for Steam 1245620. It maps active weapons, heavy-attack phases, guard reactions and player-owned arrows. A drop in target health alone cannot establish who caused it. The portable release includes source only. It requires an existing permitted offline mod host and has yet to be verified in a save. Ordinary Steam play keeps the existing feedback, opt-in gauge readings, armament labels and precision-aim effects.
+- [Elden Ring](docs/eldenring.zh-CN.md) now defaults to controller-side feedback on the standard Steam launch. Choose balanced, blade, heavy weapon, bow, crossbow or staff with three strength levels. It uses button pressure and available rumble without loading a game plugin. Grade B only. No co-op or PvP session has been verified. The separate [experimental offline observer](adapters/eldenring/README.md) for Steam 1245620 maps active weapons, heavy-attack phases, guard reactions and player-owned arrows. A drop in target health alone cannot establish who caused it. The portable release includes source only. It requires an existing permitted offline mod host and has yet to be verified in a save. Ordinary Steam play keeps the existing feedback, opt-in gauge readings, armament labels and precision-aim effects.
 
 Use these options only in permitted offline single-player sessions. The first two need an existing compatible mod environment. The app never installs a loader or exporter. Local file access for Sekiro and HUD detection are separate opt-ins. Only small regions of the foreground game window are sampled. Frames are never saved or uploaded. Version 0.5.0 HUD permissions and saved equipment labels are retained. [Setup, privacy and limitations](docs/game-signals.zh-CN.md)
 

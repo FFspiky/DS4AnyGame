@@ -67,6 +67,8 @@ class Routing(BaseModel):
     hud: bool | None = None
     combat: bool | None = None
     observer: bool | None = None
+    er_scheme: Literal["adaptive", "blade", "heavy", "bow", "crossbow", "staff", "off"] | None = None
+    er_power: Literal["soft", "normal", "strong"] | None = None
     style: Literal["auto", "free", "classic", "pistol", "bow", "melee", "pedals"] | None = None
     route: Literal["auto", "native", "forza", "plugin", "generic", "steam"] | None = None
 
@@ -324,6 +326,8 @@ def create_app(root, runtime, hardware=True, *, library=None):
                 )
                 if hardware and signals and signals["observer"]:
                     signals["build_hint"] = elden_build.hint(library.paths[key])
+                if signals and signals["observer"]:
+                    signals["er_scheme"], signals["er_power"] = router.er_pad
                 records.append(
                     {
                         **game,
@@ -342,7 +346,9 @@ def create_app(root, runtime, hardware=True, *, library=None):
     @app.post("/api/routing")
     def configure_routing(s: Routing):
         try:
-            router.configure(s.enabled, s.key, s.route, s.style, s.hud, s.combat, s.observer)
+            router.configure(
+                s.enabled, s.key, s.route, s.style, s.hud, s.combat, s.observer, s.er_scheme, s.er_power
+            )
         except (ValueError, RuntimeError, OSError) as e:
             raise HTTPException(409, str(e)) from e
         return status()

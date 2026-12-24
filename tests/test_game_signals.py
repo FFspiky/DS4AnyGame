@@ -239,7 +239,8 @@ def test_malformed_reader_and_timing_overrun_do_not_lock_engine(router, monkeypa
     ],
 )
 def test_bar_pulses_do_not_invent_combat(router, app, event):
-    router.configure(key=app, hud=True)
+    # Isolate the original HUD-only path from the foreground-gated pad profile.
+    router.configure(key=app, hud=True, er_scheme="off" if app == 1245620 else None)
     router.update(app, 2)
     e = router.engine
     fx = accept(router, 2, dict(event="state"), dict(event=event, pixels=33))
@@ -262,7 +263,7 @@ def test_marker_loss_is_a_short_double_pulse_and_does_not_claim_the_action(route
 
 @pytest.mark.parametrize("slot", (1, 2))
 def test_elden_precision_mode_tension_and_release_only_on_the_r2_slot(router, slot):
-    router.configure(key=1245620, hud=True)
+    router.configure(key=1245620, hud=True, er_scheme="off")
     router.update(1245620, 1)
     aim = dict(event="state", reticle=True)
     ammo = dict(event=f"ammo_{slot}")
@@ -690,3 +691,123 @@ def test_elden_control_plane_accepts_no_dll_path_pid_or_frame_injection(tmp_path
         )
         assert "Local\\" not in c.get("/api/diagnostics").text
         assert c.post(url, json=row | {"observer": False}, headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize("route,mode", [("auto", "xinput"), ("steam", "steam")])
+def test_er_pad_uses_unmodified_input_and_no_unrequested_sources(router, route, mode):
+    key = 1245620
+    router.configure(key=key, route=route)
+    router.update(key, 1)
+    e = router.engine
+    hub = e.signal_hub
+    assert e.mode == mode and e.game_style == "auto" and hub.pad
+    assert not e._can_read(hub) and not hub.reader and not hub.reception
+    assert not hub.target.observer and not hub.target.allow_hud
+    seen = []
+
+    def foreground(path):
+        seen.append(path)
+        return True
+
+    hub.window = SimpleNamespace(foreground=foreground)
+    now = time.monotonic()
+    raw = dict(b0=8, b1=0, b2=0, l2=0, r2=0)
+    e.device.status["input"] = raw
+    e.device.input_at = now
+    assert e.resolve(now).source == "idle"
+    e.poll_pad_focus(hub)
+    assert seen[0].parts[-2:] == ("Game", "eldenring.exe")
+    now = time.monotonic()
+    e.resolve(now)
+    raw["r2"] = 235
+    e.resolve(now + 0.01)
+    fx = e.resolve(now + 0.06)
+    assert fx.right != OFF and fx.source == "eldenring"
+    assert not e.thresholds() and raw["r2"] == 235 and not hub.reader and not e.reception
+    hub.window = SimpleNamespace(foreground=lambda _: False)
+    e.poll_pad_focus(hub)
+    assert e.resolve(now + 0.07).right == OFF
+    assert not hub.pad.active
+    e.device_released()
+    router.update(key, 2)
+    assert e.signal_hub is not hub and not e.signal_hub.pad.active
+    router.update(1293830, 3)
+    assert not e.signal_hub
+    router.update(key, 4)
+    assert e.signal_hub.pad and e.signal_hub.last_focus is None
+    router.configure(key=key, route="native")
+    assert e.resolve(now + 0.08).source == "native" and e.signal_hub is None
+
+
+def test_er_pad_modes_and_fresh_consent(router):
+    key = 1245620
+    e = router.engine
+    router.update(key, 1)
+    hub = e.signal_hub
+    legacy = target_for(
+        router.library.items[key],
+        router.library.paths[key],
+        {key: consent_id(router.library.items[key], router.library.paths[key])},
+    )
+    old = hashlib.sha256((legacy.equipment_id + "\nplayer-aim-ammo-v2").encode()).hexdigest()
+    assert not target_for(router.library.items[key], router.library.paths[key], {key: old}).enabled
+    router.configure(key=key, er_scheme="bow", er_power="soft")
+    assert e.signal_hub is not hub and e.signal_hub.pad.scheme == "bow"
+    assert GameRouter(e, router.library, Bridge(e), threading.RLock()).er_pad == ("bow", "soft")
+    router.configure(key=key, hud=True)
+    assert e.signal_hub.pad and e._can_read(e.signal_hub) and not e.signal_hub.target.observer
+    router.configure(key=key, observer=True)
+    assert e.signal_hub.target.observer and e.signal_hub.pad is None
+    router.configure(key=key, observer=False, hud=False)
+    assert e.signal_hub.pad and not e._can_read(e.signal_hub)
+    router.configure(key=key, style="free")
+    assert e.signal_hub.pad is None
+    router.configure(key=key, style="auto", er_scheme="off")
+    assert e.signal_hub.pad is None
+
+
+def test_er_pad_control_is_restricted_and_has_no_event_injection(tmp_path):
+    app = server.create_app(tmp_path, tmp_path / "config", hardware=False, library=library(tmp_path))
+    headers = {"X-DSAny-Token": app.state.token}
+    with TestClient(app) as c:
+
+        def post(**fields):
+            return c.post("/api/routing", headers=headers, json=fields)
+
+        for key in (814380, 124, 2622380):
+            assert post(key=key, er_scheme="heavy").status_code == 409
+        assert post(key=1245620, er_scheme="bow", er_power="strong").status_code == 200
+        for payload in (
+            dict(er_power="very strong"),
+            dict(er_scheme="file"),
+            dict(er_scheme="bow", r2=225),
+        ):
+            assert post(key=1245620, **payload).status_code == 422
+        data = next(g for g in c.get("/api/library").json()["games"] if g["id"] == 1245620)["signals"]
+        assert data["er_scheme"] == "bow" and data["er_power"] == "strong"
+        assert not data["enabled"] and not data["observer_enabled"]
+
+
+def test_er_live_pad_and_opt_in_hud_fuse_and_discard_stale_samples(router):
+    key = 1245620
+    router.configure(key=key, hud=True)
+    router.update(key, 1)
+    e = router.engine
+    hub = e.signal_hub
+    hub.window = SimpleNamespace(foreground=lambda path: True)
+    e.poll_pad_focus(hub)
+    now = time.monotonic()
+    raw = dict(b0=8, b1=0, b2=0, l2=0, r2=0)
+    e.device.status["input"] = raw
+    e.device.input_at = now
+    assert accept(router, now, dict(event="state", reticle=True)).right != OFF
+    raw["r2"] = 222
+    e.resolve(now + 0.01)
+    assert e.resolve(now + 0.06).right != OFF and hub.pad.style == "bow"
+    shot = accept(router, now + 0.07, dict(event="ammo_2"))
+    assert shot.right == OFF and shot.amplitude_r > 0.4
+    assert "弹药" in shot.label
+    assert e.resolve(now + 0.3).right == OFF
+    router.configure(key=key, hud=False)
+    assert not e._can_read(e.signal_hub) and not e.signal_hub.state
+    assert e.resolve(now + 0.31).source == "idle"

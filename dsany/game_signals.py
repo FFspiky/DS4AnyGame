@@ -3,9 +3,9 @@
 import hashlib
 import os
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
-from . import elden_feedback, eldenring, hud, sekiro, titanfall2, wukong
+from . import elden_feedback, elden_online, eldenring, hud, sekiro, titanfall2, wukong
 from .equipment import CATEGORIES, resistance
 from .protocol import OFF, feedback, vibration, weapon, zoned
 from .telemetry import Effect
@@ -18,9 +18,9 @@ INFO = {
         "仅限单人离线。动作标记无法保证每次判定。状态栏识别需要 16∶9 默认界面，不能单独确认招式。",
     ),
     "eldenring": (
-        "武器、蓄力与防御",
-        "可选离线插件提供持法、重击阶段、格挡与弓弩动作。单独开启画面识别，可在没有插件数据时使用状态栏、装备标注与瞄准反馈。",
-        "仅限离线单人。动作插件为实验功能，需另行加载。画面识别需要 16∶9 默认界面。目标失血无法单独证明命中。",
+        "可选画面与离线动作",
+        "局部识别可补充三条状态栏、装备标注和弓弩瞄准。单人离线插件另行授权。",
+        "画面识别需要 16∶9 默认界面。弹药减少不能证明命中。",
     ),
     "wukong": (
         "棍势与战斗状态",
@@ -65,7 +65,7 @@ def consent_id(game, root):
     # labels keep their installation identity. Do not persist the actual path.
     install = _installation_id(game, root)
     if install:
-        scope = "player-boss-v2" if identify(game) == "sekiro" else "player-aim-ammo-v2"
+        scope = "player-boss-v2" if identify(game) == "sekiro" else "player-aim-ammo-v3-online"
         return hashlib.sha256((install + "\n" + scope).encode("ascii")).hexdigest()
 
 
@@ -115,9 +115,10 @@ class Target:
     combat_log: Path | None = None
     allow_hud: bool = False
     observer: bool = False
+    pad: tuple[str, str] | None = None
 
 
-def target_for(game, root, consents, combat=None, runtime=None, observer=None):
+def target_for(game, root, consents, combat=None, runtime=None, observer=None, pad=None):
     tag = identify(game)
     if tag and root and Path(root).is_absolute() and not str(root).startswith(("\\\\", "//")):
         token = consent_id(game, root)
@@ -135,6 +136,7 @@ def target_for(game, root, consents, combat=None, runtime=None, observer=None):
             log,
             enabled,
             er,
+            pad if tag == "eldenring" and not er and pad and pad[0] != "off" else None,
         )
     return None
 
@@ -263,6 +265,10 @@ class Session:
         self.tag = target.tag
         self.reception = reception
         self.reader = None
+        self.pad = elden_online.Feel(*target.pad) if target.pad else None
+        self.window = None
+
+        self.last_focus = None
         self.message = ""
         self.unavailable = False
         self.last = ""
@@ -275,6 +281,12 @@ class Session:
         self.expires = 0.0
         self.pulses = {}
         self.last = ""
+
+    def foreground(self):
+        # Path query only. Do not acquire a DC, enumerate windows or read pixels.
+        if self.window is None:
+            self.window = hud.WindowReader()
+        return self.window.foreground(PureWindowsPath(self.target.root, *hud.PLANS["eldenring"][0]))
 
     def poll_delay(self):
         if self.target.observer:

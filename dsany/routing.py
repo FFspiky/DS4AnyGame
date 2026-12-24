@@ -6,6 +6,7 @@ import threading
 import time
 from pathlib import Path
 
+from . import elden_online
 from .addons import cs2_key
 from .game_signals import consent_id, fight_consent, observer_consent, target_for
 from .generic import STYLES
@@ -82,6 +83,10 @@ class GameRouter:
         )
         observer = data.get("observer")
         self.observer = observer if isinstance(observer, str) and len(observer) == 64 else None
+        self.er_pad = elden_online.DEFAULT
+        pad = data.get("er_pad")
+        if isinstance(pad, list) and len(pad) == 2 and elden_online.valid(*pad):
+            self.er_pad = tuple(pad)
         combat = data.get("combat")
         self.combat = combat if isinstance(combat, str) and len(combat) == 64 else None
         self.current = None
@@ -120,6 +125,11 @@ class GameRouter:
                 self.combat,
                 self.engine.runtime,
                 self.observer,
+                self.er_pad
+                if self.route in ("generic", "steam")
+                and getattr(self.engine, "game_style", "auto") == "auto"
+                and self.styles.get(self.current, "auto") == "auto"
+                else None,
             )
         self.engine.select_signals(target)
         self.snapshot = dict(
@@ -172,18 +182,39 @@ class GameRouter:
             self.changed.clear()
 
     def configure(
-        self, enabled=None, key=None, route=None, style=None, hud=None, combat=None, observer=None
+        self,
+        enabled=None,
+        key=None,
+        route=None,
+        style=None,
+        hud=None,
+        combat=None,
+        observer=None,
+        er_scheme=None,
+        er_power=None,
     ):
         with self.switching:
             rules = dict(self.rules)
             styles = dict(self.styles)
             consents = dict(self.consents)
             er = self.observer
+            pad = self.er_pad
             record = self.combat
-            changing = any(v is not None for v in (route, style, hud, combat, observer))
+            changing = any(
+                v is not None for v in (route, style, hud, combat, observer, er_scheme, er_power)
+            )
             if key is not None or changing:
                 if key not in self.library.items or not changing:
                     raise ValueError("游戏或反馈方案无效")
+                if er_scheme is not None or er_power is not None:
+                    pad = (
+                        er_scheme if er_scheme is not None else pad[0],
+                        er_power if er_power is not None else pad[1],
+                    )
+                    if not observer_consent(
+                        self.library.items[key], self.library.paths.get(key)
+                    ) or not elden_online.valid(*pad):
+                        raise ValueError("只支持艾尔登法环本体的手柄手感设置")
                 if observer is not None:
                     token = observer_consent(self.library.items[key], self.library.paths.get(key))
                     if not token or type(observer) is not bool:
@@ -227,6 +258,7 @@ class GameRouter:
                         "hud": consents,
                         "combat": record,
                         "observer": er,
+                        "er_pad": pad,
                     },
                     indent=2,
                 ),
@@ -239,12 +271,14 @@ class GameRouter:
                 or consents != self.consents
                 or record != self.combat
                 or er != self.observer
+                or pad != self.er_pad
             ):
                 self.library.revision += 1
             self.rules = rules
             self.styles = styles
             self.consents = consents
             self.observer = er
+            self.er_pad = pad
             self.combat = record
             self.automatic = automatic
             if enabled is not None or (

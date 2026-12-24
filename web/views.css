@@ -306,6 +306,7 @@
   white-space: pre-line;
   color: var(--secondary);
 }
+#er-pad-panel,
 #fh6-shift,
 #game-signals {
   display: grid;
@@ -344,6 +345,73 @@
 #shift-demo-hint {
   line-height: 1.55;
 }
+#er-pad-panel {
+  gap: 11px;
+  background: linear-gradient(112deg, rgba(125, 107, 246, .12), transparent 83%), var(--layer);
+  border-color: rgba(149, 133, 244, .32);
+}
+#er-pad-panel header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#er-pad-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+#er-pad-heading svg {
+  color: var(--purple);
+  width: 19px;
+}
+.er-pad-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.er-pad-options label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 5px;
+  color: var(--secondary);
+}
+.er-pad-options select {
+  min-width: 0;
+  width: 100%;
+  height: 38px;
+}
+#er-pad-panel p {
+  margin: 0;
+  line-height: 1.65;
+}
+#er-pad-hint {
+  font-size: 13px;
+}
+.er-pad-foot {
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+#er-pad-panel {
+  container-type: inline-size;
+}
+@container (max-width: 415px) {
+  .er-pad-options {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .er-pad-options select {
+    padding-left: 8px;
+    padding-right: 24px;
+  }
+  .er-pad-options .select-wrap svg {
+    right: 6px;
+  }
+  #er-pad-demo {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+#offline:not([hidden]) ~ [data-page='games'] #er-pad-panel,
 #offline:not([hidden]) ~ [data-page='games'] #fh6-shift,
 #offline:not([hidden]) ~ [data-page='games'] #game-signals {
   display: none;
@@ -590,6 +658,7 @@
   color: var(--red);
 }
 @media (max-width: 480px) {
+  #er-pad-panel,
   #game-signals {
     padding: 12px;
   }

@@ -261,7 +261,7 @@ function detail() {
     details.push('当前方案 · ' + s.routing.label + '　' + (s.routing.error || s.routing.reason))
   }
   if (active && hasSignals(g) && s.game_signals?.id === g.id && s.game_signals.state === 'active') {
-    indicator = g.signals.hud ? '状态栏可见' : '已收到脚本数据'
+    indicator = g.signals.observer_enabled ? '离线动作' : g.signals.hud ? '状态栏可见' : '已收到脚本数据'
     style = 'good'
     details[0] = s.game_signals.source + '　' + s.game_signals.message
   }
@@ -383,7 +383,10 @@ function detail() {
     $('route-info').append(a)
   }
   $('rule').value = g.rule
-  $('style-control').hidden = effective(g) !== 'generic' && !(active && s.routing.route === 'generic')
+  $('style-control').hidden =
+    effective(g) !== 'generic' &&
+    !(active && s.routing.route === 'generic') &&
+    !(g.signals?.er_scheme && g.style !== 'auto' && effective(g) === 'steam')
   $('game-style').value = g.style || 'auto'
   txt('style-description', tune?.description || styleHelp[g.style || 'auto'])
   $('route-steps').replaceChildren(

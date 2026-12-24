@@ -5,7 +5,7 @@
 | 曲线 | 游戏 | 作用 |
 | --- | --- | --- |
 | 刀锋 | [只狼](https://www.fromsoftware.jp/manual/sekiroshadowsdietwice/win/operation.html) | 按住 L1 时让已有冲击更短、更清脆。左右扳机自由，不推断弹反成功 |
-| 重击 | [艾尔登法环](https://www.fromsoftware.jp/manual/eldenring/win/operation.html) | 保留左握把低频重量。只在按住 R2 且马达信号突增时短暂回弹，随按压深度变化 |
+| 重击 | [艾尔登法环](https://www.fromsoftware.jp/manual/eldenring/win/operation.html) | 保留左握把低频重量。默认叠加[联机手感增强](eldenring.zh-CN.md)，关闭增强后只在 R2 按住且震动突增时回弹 |
 | 棍势 | [黑神话：悟空](https://primagames.com/tips/black-myth-wukong-complete-controls-for-pc-controller) | 左侧偏重，右侧快速衰减。保留 R2 的法术组合键手感 |
 | 快速射击 | [泰坦陨落 2](https://eaassets-a.akamaihd.net/eahelp/manuals/titanfall-2-pc-uk.pdf#page=3)、[雨中冒险 2](ror2.zh-CN.md) | 按住 R2 时跟随震动上升沿短促回弹，L2 不跟着抖 |
 | 稳枪 | [生化危机 4 重制版](re4.zh-CN.md)、[荒野大镖客 2](rdr2.zh-CN.md) | 同时扣下 L2 和 R2 时响应马达冲击。专用插件能进一步区分武器和弹药或弓弦状态 |

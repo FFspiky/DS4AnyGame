@@ -148,9 +148,32 @@
         <article class="game-detail panel" id="game-detail">
           <div class="game-art" id="game-art"><div><span id="game-badge"></span><h2 id="game-title">选择游戏</h2></div></div>
           <div class="detail-body">
+            <section id="er-pad-panel" hidden aria-labelledby="er-pad-heading">
+              <header class="split">
+                <h3 id="er-pad-heading"><i data-i="Gamepad2"></i>联机手感增强</h3>
+                <span class="pill" role="status" id="er-pad-state"></span>
+              </header>
+              <div class="er-pad-options">
+                <div>
+                  <label for="er-pad-scheme">武器手感</label>
+                  <div class="select-wrap"><select id="er-pad-scheme" aria-describedby="er-pad-hint">
+                    <option value="adaptive">均衡</option><option value="blade">轻刃</option><option value="heavy">重武器</option>
+                    <option value="bow">弓</option><option value="crossbow">弩</option><option value="staff">法杖</option><option value="off">关闭增强</option>
+                  </select><i data-i="ChevronDown"></i></div>
+                </div>
+                <div>
+                  <label for="er-pad-power">增强力度</label>
+                  <div class="select-wrap"><select id="er-pad-power"><option value="soft">柔和</option><option value="normal">标准</option><option value="strong">强劲</option></select><i data-i="ChevronDown"></i></div>
+                </div>
+                <button type="button" class="button" id="er-pad-demo" disabled><i data-i="Play"></i>试手感 · 1.5 秒</button>
+              </div>
+              <p id="er-pad-hint"></p>
+              <div class="fine" id="er-pad-status"></div>
+              <p class="fine er-pad-foot">从 Steam 正常启动，无需游戏插件。按压与震动只用于塑造手感，无法判定命中或盾反成功。</p>
+            </section>
             <section id="game-signals" aria-labelledby="signals-heading" hidden>
               <header class="split">
-                <h3 id="signals-heading"><i data-i="Activity"></i>游戏状态<span>仅限单人离线</span></h3>
+                <h3 id="signals-heading"><i data-i="Activity"></i>游戏状态<span id="signals-scope">仅限单人离线</span></h3>
                 <span id="signals-state" class="pill" role="status"></span>
               </header>
               <div class="note"><strong id="signals-title"></strong><span id="signals-description"></span></div>
@@ -196,7 +219,7 @@
                   <input type="checkbox" class="toggle" role="switch" id="game-observer" aria-describedby="observer-version observer-info" autocomplete="off" disabled>
                 </div>
                 <div class="fine" id="observer-version" hidden></div>
-                <div class="fine" id="observer-info">实验功能 · 需另行加载兼容插件，仅限离线单人。开启后等待插件数据，不会安装模组或开启画面识别。</div>
+                <div class="fine" id="observer-info">仅限许可的离线单人环境。开启后暂停联机增强，等待另行加载的实验插件。关闭接收不会卸载插件。</div>
               </div>
               <div id="hud-option" hidden>
                 <div class="split">
@@ -373,10 +396,10 @@
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.7.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
+  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.8.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
   <dialog id="credits-dialog" aria-labelledby="credits-title">
     <div class="split"><h2 id="credits-title">关于 DS4AnyGame</h2><button class="icon-button" id="close-credits" aria-label="关闭"><i data-i="X"></i></button></div>
-    <p>控制台 v0.7.0 · 本机处理手柄输入、游戏遥测及自选的播放音频、离线战斗动作、战斗记录和状态栏。游戏封面来自本机 Steam 缓存。</p>
+    <p>控制台 v0.8.0 · 本机处理手柄输入、游戏遥测及自选的播放音频、离线战斗动作、战斗记录和状态栏。游戏封面来自本机 Steam 缓存。</p>
     <h3>模型与许可</h3>
     <p>3D 手柄由 <a href="https://sketchfab.com/3d-models/ps5-controller-b7bb9c5102a04cb0b1966c6d02bad7d6" target="_blank" rel="noopener noreferrer">Taohid Animation</a> 创作。使用 <a href="https://github.com/SafaElmali/dualsense-studio/blob/main/controller/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">SafaElmali 拆件版</a>，并在本程序中调整材质、光照和按键联动。遵循 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。</p>
     <div class="note">控制台使用 Three.js、Inter 和 Lucide。完整声明随程序附在 THIRD-PARTY-NOTICES.md 中。</div>
