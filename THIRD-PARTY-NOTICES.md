@@ -20,7 +20,9 @@ CET is GPLv3 with its Cyberpunk 2077 exception; upstream provides corresponding
 source and bundled license files. The archive retains all upstream notices.
 DS4AnyGame does not bundle CET into its own executable.
 
-ForzaDualSense was reviewed as a reference for behavior and packet fields. Its
+[ForzaDualSense](https://github.com/HamzaYslmn/Forza-Horizon-DualSense-Python)
+was reviewed as a reference for behavior and packet fields, including the
+version 1.4.2 Default shift pulses and pedal thresholds. Its
 application source is not included or copied. The Forza adapter is independently
 implemented. No local copies of the reference application are included.
 

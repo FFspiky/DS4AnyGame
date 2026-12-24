@@ -4,7 +4,35 @@ import math
 import struct
 from dataclasses import dataclass, field
 
-from .protocol import OFF, vibration, zoned
+from .protocol import OFF, raw, scale_trigger, vibration, zoned
+
+FH6_ID = 2483190
+SHIFT_MODES = ("adaptive", "pulse", "release")
+SHIFT_DURATION = 0.100
+
+# Match the two trigger blocks emitted by ForzaDualSense 1.4.2's Default
+# preset, independently of its HID transport and without touching grip output.
+# Its deep-pedal 0x26 packet places 20 in byte 7, unlike standard zoned()
+# vibration (byte 9). Keep that quirk local to this exact compatibility preset.
+_SHIFT_TAP = raw([0x06, 20, 255])
+_SHIFT_DEEP = raw([0x26, 0xFF, 0x03, 0xFF, 0xFF, 0xFF, 0x3F, 20])
+_DEEP_PEDAL = 252 / 255
+BRAKE_PEDAL = zoned([0, 0, 1, 1, 2, 2, 3, 3, 4, 5])
+GAS_PEDAL = zoned([0, 0, 1, 1, 1, 1, 1, 2, 2, 2])
+
+
+def shift_pedals(left, right, brake, throttle, mode, strength, now, started):
+    """Temporarily replace only the pedal effects, never the grip waveform."""
+    if mode == "release":
+        return left, OFF if started <= now < started + 0.040 else right
+    if strength <= 0 or not started <= now < started + SHIFT_DURATION:
+        return left, right
+
+    def pulse(pedal):
+        deep = mode == "adaptive" and pedal >= _DEEP_PEDAL
+        return scale_trigger(_SHIFT_DEEP if deep else _SHIFT_TAP, strength)
+
+    return pulse(brake), pulse(throttle)
 
 
 @dataclass
@@ -91,7 +119,7 @@ class ForzaEffects:
 
     def reset(self):
         self.last = None
-        self.sample_at = self.shift_at = self.impact_at = -100
+        self.sample_at = self.shift_at = self.impact_at = self.burst_at = -100
         self.road = [0.0, 0.0]
         self.impact = 0.0
 
@@ -110,6 +138,10 @@ class ForzaEffects:
         if old:
             if min(old["gear"], t["gear"]) > 0 and t["gear"] != old["gear"] and t["speed"] > 4:
                 self.shift_at = now
+                # A transient gear or flapping telemetry must not hold the
+                # triggers on. Always allow a release between strong bursts.
+                if now >= self.burst_at + SHIFT_DURATION + 0.020:
+                    self.burst_at = now
             prev = t["suspension"]
             motion = [
                 min(0.26, max(0, abs(x - y) / dt - 1.15) * 0.014)
@@ -132,7 +164,7 @@ class ForzaEffects:
         self.last = t
         self.sample_at = now
 
-    def update(self, t, now, road_gain=1.0):
+    def update(self, t, now, road_gain=1.0, *, shift_mode="adaptive", shift_strength=1.0):
         if not t["active"]:
             if self.last:
                 self.reset()
@@ -142,8 +174,7 @@ class ForzaEffects:
         moving = unit((speed - 2) / 20)
         ratio = unit((t["rpm"] - t["idle_rpm"]) / max(1, t["max_rpm"] - t["idle_rpm"]))
         gas = t["throttle"]
-        left = zoned([0, 0, 1, 1, 2, 2, 3, 3, 4, 5])
-        right = zoned([0, 0, 1, 1, 1, 1, 1, 2, 2, 2])
+        left, right = BRAKE_PEDAL, GAS_PEDAL
         label = "滑行" if speed > 2 else "静止"
         elapsed = max(0, now - self.sample_at)
         # One short bump per wheel and separate texture for a kerb, standing water or dirt.
@@ -193,8 +224,11 @@ class ForzaEffects:
         kick = impact = 0.0
         if 0 <= now - self.shift_at < 0.13:
             age = now - self.shift_at
-            if age < 0.04:
-                right = OFF
+            mode = shift_mode if t["layout"] == "Horizon" else "release"
+            left, right = shift_pedals(
+                left, right, t["brake"], gas, mode, shift_strength, now,
+                self.shift_at if mode == "release" else self.burst_at,
+            )
             kick = 0.25 * math.exp(-age / 0.037)
             label = "换挡"
         if 0 <= now - self.impact_at < 0.22:

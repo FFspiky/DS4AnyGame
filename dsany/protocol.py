@@ -194,7 +194,8 @@ def scale_trigger(data, amount):
         b[3] = lower(b[3] & 7)
     elif b[0] in (0x22, 0x27):
         b[3] = lower(b[3] & 7) | (lower((b[3] >> 3) & 7) << 3)
-    elif b[0] == 1:
+    elif b[0] in (0x01, 0x06):
+        # Simple vibration keeps its frequency in byte 1 and amplitude in byte 2.
         b[2] = round(b[2] * amount)
     elif b[0] == 2:
         b[3] = round(b[3] * amount)

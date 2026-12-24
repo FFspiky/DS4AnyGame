@@ -34,6 +34,8 @@ class Settings(BaseModel):
     strength: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
     trigger_strength: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
     road_strength: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
+    fh6_shift_strength: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
+    fh6_shift_mode: Literal["adaptive", "pulse", "release"] | None = None
     forza_port: int | None = Field(default=None, ge=1024, le=65535)
     f1_port: int | None = Field(default=None, ge=1024, le=65535)
     profile: (
@@ -428,8 +430,13 @@ def create_app(root, runtime, hardware=True, *, library=None):
 
     @app.get("/api/previews")
     def patterns():
+        mode, strength = engine.fh6_shift_mode, engine.fh6_shift_strength
+
         def pattern(kind):
-            frames = [preview(kind, i / 60) for i in range(round(DURATION * 60))]
+            frames = [
+                preview(kind, i / 60, shift_mode=mode, shift_strength=strength)
+                for i in range(round(DURATION * 60))
+            ]
             return [
                 [round(f.amplitude_l * 100), round(f.amplitude_r * 100), f.left[0], f.right[0]]
                 for f in frames

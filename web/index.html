@@ -233,6 +233,33 @@
                 </div>
               </details>
             </section>
+            <section id="fh6-shift" aria-labelledby="shift-heading" hidden>
+              <header class="split">
+                <h3 id="shift-heading"><i data-i="SlidersHorizontal"></i>换挡扳机</h3>
+                <div class="select-wrap">
+                  <select id="fh6-shift-mode" aria-label="换挡方式" aria-describedby="shift-help" autocomplete="off">
+                    <option value="adaptive">跟随踏板</option>
+                    <option value="pulse">全程脉冲</option>
+                    <option value="release">旧版卸力</option>
+                  </select>
+                  <i data-i="ChevronDown"></i>
+                </div>
+              </header>
+              <p class="note" id="shift-help"></p>
+              <div class="range-field" id="shift-level">
+                <div class="split">
+                  <label for="fh6-shift-strength">换挡回弹力度</label>
+                  <output for="fh6-shift-strength" id="shift-value"></output>
+                </div>
+                <input type="range" min="0" max="100" id="fh6-shift-strength" autocomplete="off">
+              </div>
+              <div class="signal-tools">
+                <button type="button" id="shift-demo" class="button" disabled>
+                  <i data-i="Play"></i><span id="shift-demo-title">试换挡 · 1.5 秒</span>
+                </button>
+                <span class="small" id="shift-demo-hint"></span>
+              </div>
+            </section>
             <div class="split"><h3 id="route-name"></h3><span class="pill" id="route-state"></span></div>
             <p id="route-info"></p>
             <ol class="steps" id="route-steps"></ol>
@@ -325,10 +352,10 @@
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.6.0</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
+  <footer class="wrap footer"><a id="health" href="#system"><b></b>本机服务连接中</a><a id="library-count" href="#games"></a><span id="version">v0.6.1</span><button id="credits" class="text">关于</button><button class="text secondary" id="quit"><i data-i="Power"></i>退出服务</button></footer>
   <dialog id="credits-dialog" aria-labelledby="credits-title">
     <div class="split"><h2 id="credits-title">关于 DS4AnyGame</h2><button class="icon-button" id="close-credits" aria-label="关闭"><i data-i="X"></i></button></div>
-    <p>控制台 v0.6.0 · 本机处理手柄输入、游戏遥测及自选的播放音频、战斗记录和状态栏。游戏封面来自本机 Steam 缓存。</p>
+    <p>控制台 v0.6.1 · 本机处理手柄输入、游戏遥测及自选的播放音频、战斗记录和状态栏。游戏封面来自本机 Steam 缓存。</p>
     <h3>模型与许可</h3>
     <p>3D 手柄由 <a href="https://sketchfab.com/3d-models/ps5-controller-b7bb9c5102a04cb0b1966c6d02bad7d6" target="_blank" rel="noopener noreferrer">Taohid Animation</a> 创作。使用 <a href="https://github.com/SafaElmali/dualsense-studio/blob/main/controller/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">SafaElmali 拆件版</a>，并在本程序中调整材质、光照和按键联动。遵循 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。</p>
     <div class="note">控制台使用 Three.js、Inter 和 Lucide。完整声明随程序附在 THIRD-PARTY-NOTICES.md 中。</div>

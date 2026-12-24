@@ -2,6 +2,7 @@ import { $, elem, icon, all, txt, button, badge, api, toast, routes, dialog } fr
 
 import { adapterPanel } from './addons.js'
 import { gameSignals, hasSignals, initGameSignals } from './game-signals.js'
+import { initShift, showShift } from './forza.js'
 import { landscape } from './landscape.js'
 import { nativeButton } from './native.js'
 
@@ -242,6 +243,7 @@ function detail() {
   const s = status,
     g = gameByID(selected)
   gameSignals(g, s, examples)
+  showShift(s, !!g && (g.steam_id || g.id) === 2483190 && effective(g) === 'forza')
   if (!s || !g) return
   let route = effective(g)
   const active = s.routing.game?.id === g.id
@@ -478,6 +480,7 @@ export function initGames(change, refresh, request) {
   fetchStatus = refresh
   requestNative = request
   initGameSignals(postChange, fetchStatus)
+  initShift(postChange, detail)
   $('add-game').onclick = () => {
     $('add-form').reset()
     $('local-error').hidden = true

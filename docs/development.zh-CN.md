@@ -53,6 +53,7 @@ npm.cmd run build
 playwright-cli -s=preview open http://127.0.0.1:26763/
 playwright-cli -s=preview run-code --filename=scripts/test-dashboard.js
 playwright-cli -s=preview run-code --filename=scripts/test-signals.js
+playwright-cli -s=preview run-code --filename=scripts/test-fh6.js
 playwright-cli -s=preview run-code --filename=scripts/test-native-view.js
 playwright-cli -s=preview close
 ```

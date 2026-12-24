@@ -306,6 +306,7 @@
   white-space: pre-line;
   color: var(--secondary);
 }
+#fh6-shift,
 #game-signals {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -316,6 +317,28 @@
   border: 1px solid var(--line);
   border-radius: 12px;
 }
+#fh6-shift header {
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+#shift-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+#shift-heading svg {
+  width: 17px;
+  color: var(--purple);
+}
+#shift-help {
+  line-height: 1.65;
+  margin: 0;
+}
+#shift-level {
+  margin-top: 4px;
+}
+#offline:not([hidden]) ~ [data-page='games'] #fh6-shift,
 #offline:not([hidden]) ~ [data-page='games'] #game-signals {
   display: none;
 }

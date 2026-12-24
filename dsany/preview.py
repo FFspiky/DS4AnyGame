@@ -2,8 +2,8 @@
 
 import math
 
-from .protocol import OFF, bow, feedback, vibration, weapon, zoned
-from .telemetry import Effect
+from .protocol import bow, feedback, vibration, weapon, zoned
+from .telemetry import BRAKE_PEDAL, GAS_PEDAL, Effect, shift_pedals
 
 LABELS = {
     "left": "左扳机阻力",
@@ -22,7 +22,7 @@ LABELS = {
 DURATION = 1.5
 
 
-def preview(kind, age):
+def preview(kind, age, *, shift_mode="adaptive", shift_strength=1.0, pedals=None):
     fx = Effect(label="测试 · " + LABELS[kind], source="test")
     if kind == "left":
         fx.left = feedback(1, 2)
@@ -54,7 +54,13 @@ def preview(kind, age):
             fx.amplitude_l = 0.14 * math.exp(-(age % 0.086) / 0.034)
     elif kind == "shift":
         step = age % 0.72
-        fx.right = feedback(2, 1) if step < 0.55 or step > 0.60 else OFF
+        # Only the preview uses live trigger travel. In-game pedal depth
+        # always comes from the car, including with nonstandard bindings.
+        pedals = pedals or {}
+        fx.left, fx.right = shift_pedals(
+            BRAKE_PEDAL, GAS_PEDAL, pedals.get("l2", 0) / 255, pedals.get("r2", 0) / 255,
+            shift_mode, shift_strength, step, 0.55,
+        )
         fx.amplitude_r = 0.035 * step if step < 0.55 else 0.32 * math.exp(-(step - 0.55) / 0.038)
         fx.amplitude_l = fx.amplitude_r * 0.6
         fx.frequency_r = 52 + step * 86

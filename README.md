@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · Windows 上的 DualSense 蓝牙反馈控制台">
 
-**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.6.0/DS4AnyGame-0.6.0-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.6.0)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
+**[下载 Windows x64 便携版](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.6.1/DS4AnyGame-0.6.1-win64.zip)**　 · 　[发布说明与校验值](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.6.1)　 · 　[游戏支持表](docs/game-support.md)　 · 　[English](README.en.md)
 
 </div>
 
@@ -18,6 +18,8 @@
 
 > [!TIP]
 > **只想试手感？** 不必先装虚拟手柄驱动。在“手感测试”里试试弓弦张力、换挡冲击或连续射击。每项 1.5 秒，随时可以停止。
+
+**《地平线 6》换挡扳机**　进入 **游戏库 → 极限竞速：地平线 6 → 换挡扳机**，按住 L2 或 R2，点 **试换挡**。默认跟随踏板深度，两个扳机在换挡时一起回弹 100 毫秒。喜欢满油门时也有脉冲，可选 **全程脉冲**。换挡力度独立可调，保留原有握把震动。[设置和使用范围](docs/getting-started.zh-CN.md#地平线-6-换挡扳机)
 
 ## 游戏会用哪种反馈？
 

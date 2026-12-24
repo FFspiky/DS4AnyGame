@@ -22,10 +22,10 @@ from .preview import DURATION, LABELS, preview
 from .protocol import scale_trigger
 from .re4 import RE4Reader
 from .receivers import Receivers
-from .telemetry import Effect, ForzaEffects
+from .telemetry import FH6_ID, SHIFT_MODES, Effect, ForzaEffects
 
 PROFILES = (*STYLES, "racing", "mods")
-LEVELS = {"strength": 0.65, "trigger_strength": 1.0, "road_strength": 1.0}
+LEVELS = {"strength": 0.65, "trigger_strength": 1.0, "road_strength": 1.0, "fh6_shift_strength": 1.0}
 
 
 class Engine:
@@ -75,6 +75,8 @@ class Engine:
             v = obj.get(key, default)
             setattr(self, key, v if type(v) in (float, int) and 0 <= v <= 1 else default)
         self.profile = obj.get("profile") if obj.get("profile") in PROFILES else "auto"
+        shift = obj.get("fh6_shift_mode")
+        self.fh6_shift_mode = shift if shift in SHIFT_MODES else "adaptive"
         self.keep_alive = obj.get("keep_alive", True) is not False
         self.enabled = obj.get("enabled", True) is not False
         for name in ("forza", "f1"):
@@ -88,6 +90,7 @@ class Engine:
         return {
             **{key: getattr(self, key) for key in LEVELS},
             "profile": self.profile,
+            "fh6_shift_mode": self.fh6_shift_mode,
             "keep_alive": self.keep_alive,
             "enabled": self.enabled,
             "forza_port": self.sources["forza"]["port"],
@@ -419,6 +422,11 @@ class Engine:
             age = max(0.0, now - self.preview_until + DURATION)
             if self.preview in signal_preview.LABELS:
                 return signal_preview.render(self.preview, age)
+            if self.preview == "shift":
+                return preview(
+                    "shift", age, shift_mode=self.fh6_shift_mode,
+                    shift_strength=self.fh6_shift_strength, pedals=self.device.status.get("input"),
+                )
             return preview(self.preview, age)
         self.preview = None
         if profile in ("auto", "mods"):
@@ -443,7 +451,14 @@ class Engine:
         else:
             cp = event = None
         if profile in ("auto", "racing") and self.telemetry is not None and now - self.forza_at < 0.75:
-            fx = self.forza.update(self.telemetry, now, self.road_strength)
+            # With no game context a standalone Horizon Data Out feed is also
+            # supported. Known other titles keep their original shift profiles.
+            fh6 = self.vehicle_source in (None, "forza") and self.active_game_id in (None, FH6_ID)
+            fx = self.forza.update(
+                self.telemetry, now, self.road_strength,
+                shift_mode=self.fh6_shift_mode if fh6 else "release",
+                shift_strength=self.fh6_shift_strength,
+            )
             fx.source = self.vehicle_source or "forza"
             return fx
         if cp is not None:
@@ -619,6 +634,7 @@ class Engine:
                 "mode": self.mode,
                 **self.preferences(),
                 "device": self.device.snapshot(),
+                "test": self.preview,
                 "audio_enabled": self.audio_enabled,
                 "audio_status": self.audio_status
                 if self.audio_enabled or self.audio_status.startswith("音频不可用")
