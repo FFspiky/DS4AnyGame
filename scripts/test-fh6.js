@@ -15,7 +15,9 @@ async (page) => {
   const game = (id) => page.locator('.game[data-id="' + id + '"]')
   const mode = page.locator('#fh6-shift-mode')
   const level = page.locator('#fh6-shift-strength')
+  const grip = page.locator('#fh6-shift-grip')
   const demo = page.locator('#shift-demo')
+  const compare = page.locator('#shift-compare')
   let test = null,
     live = false,
     layouts = 0
@@ -66,9 +68,18 @@ async (page) => {
     await page.reload()
     await game(2483190).click()
     check((await level.inputValue()) === '77' && (await mode.inputValue()) === 'pulse', 'persistence')
-    for (const v of ['release', 'pulse', 'adaptive']) {
+    await set('kick')
+    const newGrip = (await grip.inputValue()) === '140' ? '125' : '140'
+    await save(() => grip.fill(newGrip))
+    await page.reload()
+    await game(2483190).click()
+    check((await level.inputValue()) === '77' && (await grip.inputValue()) === newGrip, 'separate levels')
+    check((await mode.inputValue()) === 'kick', 'kick persistence')
+    for (const v of ['release', 'pulse', 'adaptive', 'kick']) {
       await set(v)
       check((await level.isVisible()) === (v !== 'release'), 'level visibility ' + v)
+      check((await grip.isVisible()) === (v === 'kick'), 'grip visibility ' + v)
+      check((await compare.isVisible()) === (v === 'kick'), 'R2 comparison visibility ' + v)
       for (const width of [320, 375, 600, 768, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 })
         await page.waitForTimeout(55)
@@ -95,6 +106,14 @@ async (page) => {
         timeout: 4000,
       })
     await waitButton(false)
+    await slide(0)
+    check(await compare.isDisabled(), 'comparison at zero strength')
+    await slide(100)
+    await compare.click()
+    await page.waitForFunction(() => document.getElementById('shift-compare-title').innerText === '结束测试')
+    check((await demo.isDisabled()) && (await mode.isDisabled()), 'prevent overlapping tests')
+    await compare.click()
+    await waitButton(false)
     await demo.click()
     await page.waitForFunction(
       () => document.getElementById('shift-demo-title').innerText === '结束测试',
@@ -107,9 +126,10 @@ async (page) => {
       null,
       { timeout: 4000 },
     )
-    check(JSON.stringify(acts) === '["shift",null]', 'test and cancel')
+    check(JSON.stringify(acts) === '["shift_r2",null,"shift",null]', 'test and cancel')
     live = true
     await waitButton(true)
+    check(await compare.isDisabled(), 'block comparison while driving')
     check((await page.locator('#shift-demo-hint').innerText()).includes('暂停'), 'block active driving')
     check(errors.length === 0, errors.join('; '))
     return { layouts, actions: acts, errors }
@@ -118,7 +138,11 @@ async (page) => {
     page.off('pageerror', onError)
     await page.request.post(base + 'api/settings', {
       headers: { 'X-DSAny-Token': await page.evaluate(() => window.DSANY_TOKEN) },
-      data: { fh6_shift_strength: initial.fh6_shift_strength, fh6_shift_mode: initial.fh6_shift_mode },
+      data: {
+        fh6_shift_strength: initial.fh6_shift_strength,
+        fh6_shift_mode: initial.fh6_shift_mode,
+        fh6_shift_grip: initial.fh6_shift_grip,
+      },
     })
     await page.setViewportSize({ width: 1440, height: 900 })
   }

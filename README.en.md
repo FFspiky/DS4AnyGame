@@ -2,7 +2,7 @@
 
 <img src="docs/images/cover.png" width="100%" alt="DS4AnyGame · DualSense feedback on Windows over Bluetooth">
 
-**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.6.1/DS4AnyGame-0.6.1-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.6.1)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
+**[Download for Windows x64](https://github.com/FFspiky/DS4AnyGame/releases/download/v0.6.2/DS4AnyGame-0.6.2-win64.zip)**　 · 　[Notes and SHA-256](https://github.com/FFspiky/DS4AnyGame/releases/tag/v0.6.2)　 · 　[Game list](docs/game-support.md)　 · 　[简体中文](README.md)
 
 </div>
 
@@ -12,7 +12,7 @@
 
 The current dashboard and detailed guides are in Simplified Chinese. This guide includes the names you will see on screen.
 
-**Forza Horizon 6** · Open **游戏库 → 极限竞速：地平线 6 → 换挡扳机**. Hold L2 or R2 and click **试换挡** for two shifts. The default gives both triggers a 100 ms kick and switches the deeply pressed pedal to stronger resistance. Use **全程脉冲** for a pulse at full throttle or **旧版卸力** for the original R2 release. The slider adjusts only the shift kick. Grip feedback stays the same.
+**Forza Horizon 6** · Open **游戏库 → 极限竞速：地平线 6 → 换挡扳机** and select **强力回顶**. A full-throttle upshift releases R2 for 20 ms and pushes back for 80 ms. Partial throttle keeps its short pulses. Hold R2 down and click **对比 R2** to compare 0.6.1 with the new effect, in that order, with both grips silent. Adjust the grip impact separately from the trigger force.
 
 ## Start here
 

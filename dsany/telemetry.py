@@ -4,11 +4,15 @@ import math
 import struct
 from dataclasses import dataclass, field
 
-from .protocol import OFF, raw, scale_trigger, vibration, zoned
+from .protocol import OFF, feedback, raw, scale_trigger, vibration, zoned
 
 FH6_ID = 2483190
-SHIFT_MODES = ("adaptive", "pulse", "release")
+DEFAULT_SHIFT_MODE = "kick"
+SHIFT_MODES = (DEFAULT_SHIFT_MODE, "adaptive", "pulse", "release")
 SHIFT_DURATION = 0.100
+KICK_RELEASE = 0.020
+KICK_THROTTLE = 240 / 255
+DEFAULT_SHIFT_GRIP = 1.25
 
 # Match the two trigger blocks emitted by ForzaDualSense 1.4.2's Default
 # preset, independently of its HID transport and without touching grip output.
@@ -17,11 +21,14 @@ SHIFT_DURATION = 0.100
 _SHIFT_TAP = raw([0x06, 20, 255])
 _SHIFT_DEEP = raw([0x26, 0xFF, 0x03, 0xFF, 0xFF, 0xFF, 0x3F, 20])
 _DEEP_PEDAL = 252 / 255
+# A brief step in *resistance* across all ten zones, including the end stop.
+# A weapon detent disengages after its break point and is unsuitable here.
+_SHIFT_PUSH = feedback(0, 8)
 BRAKE_PEDAL = zoned([0, 0, 1, 1, 2, 2, 3, 3, 4, 5])
 GAS_PEDAL = zoned([0, 0, 1, 1, 1, 1, 1, 2, 2, 2])
 
 
-def shift_pedals(left, right, brake, throttle, mode, strength, now, started):
+def shift_pedals(left, right, brake, throttle, mode, strength, now, started, *, kick_back=False):
     """Temporarily replace only the pedal effects, never the grip waveform."""
     if mode == "release":
         return left, OFF if started <= now < started + 0.040 else right
@@ -29,10 +36,21 @@ def shift_pedals(left, right, brake, throttle, mode, strength, now, started):
         return left, right
 
     def pulse(pedal):
-        deep = mode == "adaptive" and pedal >= _DEEP_PEDAL
+        deep = mode in ("adaptive", "kick") and pedal >= _DEEP_PEDAL
         return scale_trigger(_SHIFT_DEEP if deep else _SHIFT_TAP, strength)
 
+    if mode == "kick" and kick_back:
+        # End the previous pedal/limiter effect, then push once. Lowering
+        # strength scales the push, not the release timing or pedal position.
+        push = OFF if now < started + KICK_RELEASE else scale_trigger(_SHIFT_PUSH, strength)
+        return pulse(brake), push
     return pulse(brake), pulse(throttle)
+
+
+def shift_impulse(age, mode, grip):
+    """Multiply only the short gear-change component, before mixing in the road."""
+    gain = grip if mode == "kick" else 1.0
+    return 0.25 * gain * math.exp(-age / 0.037)
 
 
 @dataclass
@@ -120,6 +138,8 @@ class ForzaEffects:
     def reset(self):
         self.last = None
         self.sample_at = self.shift_at = self.impact_at = self.burst_at = -100
+        self.full_at = None
+        self.kick_back = False
         self.road = [0.0, 0.0]
         self.impact = 0.0
 
@@ -135,6 +155,15 @@ class ForzaEffects:
             if not 0.001 <= dt <= 0.32:
                 self.reset()
                 old = None
+        # Remember a very recent full pedal in case the drivetrain cuts
+        # throttle during the actual shift. Check both clocks so a stalled
+        # feed or a delayed batch cannot reuse an old high reading.
+        if t["throttle"] >= KICK_THROTTLE:
+            self.full_at = (now, t["timestamp"])
+        elif self.full_at is not None:
+            at, stamp = self.full_at
+            if now > at + 0.080 or ((t["timestamp"] - stamp) & 0xFFFFFFFF) > 80:
+                self.full_at = None
         if old:
             if min(old["gear"], t["gear"]) > 0 and t["gear"] != old["gear"] and t["speed"] > 4:
                 self.shift_at = now
@@ -142,6 +171,8 @@ class ForzaEffects:
                 # triggers on. Always allow a release between strong bursts.
                 if now >= self.burst_at + SHIFT_DURATION + 0.020:
                     self.burst_at = now
+                    # Decide once. R2 travel can dip from the push itself.
+                    self.kick_back = t["gear"] > old["gear"] and self.full_at is not None
             prev = t["suspension"]
             motion = [
                 min(0.26, max(0, abs(x - y) / dt - 1.15) * 0.014)
@@ -164,7 +195,16 @@ class ForzaEffects:
         self.last = t
         self.sample_at = now
 
-    def update(self, t, now, road_gain=1.0, *, shift_mode="adaptive", shift_strength=1.0):
+    def update(
+        self,
+        t,
+        now,
+        road_gain=1.0,
+        *,
+        shift_mode=DEFAULT_SHIFT_MODE,
+        shift_strength=1.0,
+        shift_grip=DEFAULT_SHIFT_GRIP,
+    ):
         if not t["active"]:
             if self.last:
                 self.reset()
@@ -226,10 +266,17 @@ class ForzaEffects:
             age = now - self.shift_at
             mode = shift_mode if t["layout"] == "Horizon" else "release"
             left, right = shift_pedals(
-                left, right, t["brake"], gas, mode, shift_strength, now,
+                left,
+                right,
+                t["brake"],
+                gas,
+                mode,
+                shift_strength,
+                now,
                 self.shift_at if mode == "release" else self.burst_at,
+                kick_back=self.kick_back,
             )
-            kick = 0.25 * math.exp(-age / 0.037)
+            kick = shift_impulse(age, mode, shift_grip)
             label = "换挡"
         if 0 <= now - self.impact_at < 0.22:
             impact = self.impact * math.exp(-(now - self.impact_at) / 0.065)

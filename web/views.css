@@ -336,7 +336,13 @@
   margin: 0;
 }
 #shift-level {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 6px 24px;
   margin-top: 4px;
+}
+#shift-demo-hint {
+  line-height: 1.55;
 }
 #offline:not([hidden]) ~ [data-page='games'] #fh6-shift,
 #offline:not([hidden]) ~ [data-page='games'] #game-signals {

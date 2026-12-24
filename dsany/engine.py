@@ -18,14 +18,28 @@ from .events import DsxState, SemanticEffects, normalize_event
 from .f1 import F1Parser
 from .game_signals import Reception, Session
 from .generic import STYLES, GenericEffects
-from .preview import DURATION, LABELS, preview
+from .preview import DURATION, LABELS, SHIFT_AT, SHIFT_PERIOD, SHIFT_TESTS, preview
 from .protocol import scale_trigger
 from .re4 import RE4Reader
 from .receivers import Receivers
-from .telemetry import FH6_ID, SHIFT_MODES, Effect, ForzaEffects
+from .telemetry import (
+    DEFAULT_SHIFT_GRIP,
+    DEFAULT_SHIFT_MODE,
+    FH6_ID,
+    KICK_THROTTLE,
+    SHIFT_MODES,
+    Effect,
+    ForzaEffects,
+)
 
 PROFILES = (*STYLES, "racing", "mods")
-LEVELS = {"strength": 0.65, "trigger_strength": 1.0, "road_strength": 1.0, "fh6_shift_strength": 1.0}
+LEVELS = {
+    "strength": 0.65,
+    "trigger_strength": 1.0,
+    "road_strength": 1.0,
+    "fh6_shift_strength": 1.0,
+    "fh6_shift_grip": DEFAULT_SHIFT_GRIP,
+}
 
 
 class Engine:
@@ -73,10 +87,11 @@ class Engine:
             obj = {}
         for key, default in LEVELS.items():
             v = obj.get(key, default)
-            setattr(self, key, v if type(v) in (float, int) and 0 <= v <= 1 else default)
+            ceiling = 1.5 if key == "fh6_shift_grip" else 1.0
+            setattr(self, key, v if type(v) in (float, int) and 0 <= v <= ceiling else default)
         self.profile = obj.get("profile") if obj.get("profile") in PROFILES else "auto"
         shift = obj.get("fh6_shift_mode")
-        self.fh6_shift_mode = shift if shift in SHIFT_MODES else "adaptive"
+        self.fh6_shift_mode = shift if shift in SHIFT_MODES else DEFAULT_SHIFT_MODE
         self.keep_alive = obj.get("keep_alive", True) is not False
         self.enabled = obj.get("enabled", True) is not False
         for name in ("forza", "f1"):
@@ -398,6 +413,7 @@ class Engine:
         self.cyberpunk.reset_pulses()
         self.preview = None
         self.preview_until = 0
+        self.preview_kick = None
         self.audio_frames.clear()
         self.generic = GenericEffects()
         self.rumble_levels = (0, 0)
@@ -412,20 +428,35 @@ class Engine:
     def paused():
         return Effect(label="反馈已暂停", source="paused", color=(85, 100, 110))
 
+    def _driving(self, now):
+        return self.telemetry is not None and self.telemetry["active"] and now - self.forza_at < 0.75
+
     def resolve(self, now):
         profile = self.game_profile or self.profile
         if not self.enabled:
             return self.paused()
         if self.mode in ("native", "usb"):
             return Effect(label="游戏直接控制反馈", source="native")
+        if self.preview in SHIFT_TESTS and self._driving(now):
+            self.preview = None
         if self.preview and now < self.preview_until:
             age = max(0.0, now - self.preview_until + DURATION)
             if self.preview in signal_preview.LABELS:
                 return signal_preview.render(self.preview, age)
-            if self.preview == "shift":
+            if self.preview in SHIFT_TESTS:
+                pedals = self.device.status.get("input") or {}
+                if age % SHIFT_PERIOD < SHIFT_AT:
+                    self.preview_kick = None
+                elif self.preview_kick is None:
+                    self.preview_kick = pedals.get("r2", 0) / 255 >= KICK_THROTTLE
                 return preview(
-                    "shift", age, shift_mode=self.fh6_shift_mode,
-                    shift_strength=self.fh6_shift_strength, pedals=self.device.status.get("input"),
+                    self.preview,
+                    age,
+                    shift_mode=self.fh6_shift_mode,
+                    shift_strength=self.fh6_shift_strength,
+                    shift_grip=self.fh6_shift_grip,
+                    pedals=pedals,
+                    kick_back=self.preview_kick,
                 )
             return preview(self.preview, age)
         self.preview = None
@@ -455,9 +486,12 @@ class Engine:
             # supported. Known other titles keep their original shift profiles.
             fh6 = self.vehicle_source in (None, "forza") and self.active_game_id in (None, FH6_ID)
             fx = self.forza.update(
-                self.telemetry, now, self.road_strength,
+                self.telemetry,
+                now,
+                self.road_strength,
                 shift_mode=self.fh6_shift_mode if fh6 else "release",
                 shift_strength=self.fh6_shift_strength,
+                shift_grip=self.fh6_shift_grip,
             )
             fx.source = self.vehicle_source or "forza"
             return fx
@@ -588,6 +622,9 @@ class Engine:
                 raise ValueError("请先恢复反馈")
             if not self.device.status["connected"]:
                 raise ValueError("请先连接手柄")
+            if kind in SHIFT_TESTS and self._driving(time.monotonic()):
+                raise ValueError("请先暂停驾驶")
+            self.preview_kick = None
             self.preview = kind
             self.preview_until = time.monotonic() + DURATION
         self.log("手感测试 · " + (LABELS.get(kind) or signal_preview.LABELS[kind]))

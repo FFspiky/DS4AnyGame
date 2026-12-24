@@ -74,6 +74,15 @@ playwright-cli -s=preview close
 
 已附项目自己的插件及对应源文件。重新编译时参阅 [RDR2](rdr2.zh-CN.md)、[Hollow Knight](hollowknight.zh-CN.md)、[雨中冒险 2](ror2.zh-CN.md)、[杀戮尖塔](sts1.zh-CN.md)和[杀戮尖塔 2](sts2.zh-CN.md)。分发包不含游戏文件、第三方 SDK、驱动或模组加载器。
 
+## 每个版本都同步到 GitHub
+
+每次发布新版本，更新[公开仓库](https://github.com/FFspiky/DS4AnyGame)和 [GitHub Releases](https://github.com/FFspiky/DS4AnyGame/releases)。以下步骤适用于小版本和修复版本。
+
+1. 统一程序、控制台、Windows 文件属性和项目清单的版本号，更新中英文首页的下载链接、使用说明和验证记录。
+2. 测试并打包。检查源码和 ZIP 均不包含本机设置、用户路径、设备标识、凭据或游戏文件。单独说明模拟回放、实体手柄和实际游戏的验证范围。
+3. 推送对应源码，以同一提交创建 `v<版本>` 标签和发行版。发布说明附升级步骤、主要变化、已知限制和 SHA-256。上传 `DS4AnyGame-<版本>-win64.zip` 及对应的 `.zip.sha256`。
+4. 核对标签提交、附件、校验值和首页链接，再从未登录的浏览器或客户端重新下载。确认文件完整且与本机发布包一致。保留旧版，方便回退。
+
 ## 代码地图
 
 | 入口 | 负责内容 |
