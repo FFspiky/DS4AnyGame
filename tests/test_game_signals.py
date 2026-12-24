@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from dsany import server, titanfall2, wukong
 from dsany.engine import Engine
-from dsany.game_signals import TITLES, consent_id, describe, target_for
+from dsany.game_signals import TITLES, consent_id, describe, observer_consent, target_for
 from dsany.library import Library
 from dsany.protocol import OFF
 from dsany.routing import GameRouter
@@ -609,3 +609,84 @@ def test_no_file_selection_or_cross_game_enabling_via_local_api(tmp_path):
         assert info["combat_enabled"] and not info["enabled"]
         assert "sekiro-fights.csv" not in client.get("/api/diagnostics").text
         assert post(combat=False).status_code == 200
+
+
+def test_elden_observer_consent_is_distinct_install_bound_and_revocable(router):
+    key = 1245620
+    e = router.engine
+    game = router.library.items[key]
+    root = router.library.paths[key]
+    router.update(key, 1)
+    assert not e.signal_hub.target.enabled
+    router.configure(key=key, hud=True)
+    assert not e.signal_hub.target.observer
+    assert e.signal_hub.target.equipment_id
+    router.configure(key=key, observer=True)
+    assert e.signal_hub.target.observer and e.signal_hub.target.allow_hud
+    token = observer_consent(game, root)
+    assert token and token != consent_id(game, root)
+    assert router.observer == token and not router.combat
+    router.configure(key=key, hud=False)
+    old = e.signal_hub
+    assert old.target.observer and not old.target.allow_hud
+    assert old.target.enabled and not old.target.equipment_id and e._can_read(old)
+    assert str(root) not in router.path.read_text()
+    again = GameRouter(e, router.library, router.bridge, threading.RLock())
+    assert again.observer == token and not again.consents
+    router.library.paths[key] /= "new root"
+    router.update(key, 2)
+    assert not e._can_read(old) and not e.signal_hub.target.observer
+    assert not e.signal_hub.target.enabled
+    router.library.paths[key] = root
+    router.update(key, 3)
+    assert e.signal_hub.target.observer
+    e.signal_hub.reception.observe({"event": "state", "er_live": True})
+    router.configure(key=key, observer=False)
+    assert not e._can_read(e.signal_hub) and not e.status()["reception"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"store": "other"}, {"steam_id": 2622380}, {"custom": True}, {"id": 2622380, "steam_id": 2622380}],
+)
+def test_elden_observer_is_only_for_base_game(router, change):
+    key = 1245620
+    game = router.library.items[key]
+    assert not observer_consent(game | change, router.library.paths[key])
+    assert not observer_consent(game, r"\\network\share\ER")
+
+
+def test_elden_control_plane_accepts_no_dll_path_pid_or_frame_injection(tmp_path):
+    app = server.create_app(tmp_path, tmp_path / "runtime", hardware=False, library=library(tmp_path))
+    headers = {"X-DSAny-Token": app.state.token}
+    row = {"key": 1245620, "observer": True}
+    with TestClient(app) as c:
+        url = "/api/routing"
+        assert c.post(url, json=row).status_code == 403
+        for root in (
+            {"key": 814380},
+            {"key": 2358720},
+            {"key": 1237970},
+            {"key": 124},
+            {"combat": True},
+        ):
+            assert c.post(url, json=row | root, headers=headers).status_code == 409
+        for extra in (
+            {"path": "plugin.dll"},
+            {"pid": 123},
+            {"frame": [1, 2, 3]},
+            {"observer": "true"},
+            {"observer": 1},
+        ):
+            assert c.post(url, json=row | extra, headers=headers).status_code == 422
+        assert c.post(url, json=row, headers=headers).status_code == 200
+        games = c.get("/api/library").json()["games"]
+        selected = next(g["signals"] for g in games if g["id"] == 1245620)
+        assert (
+            selected["observer_enabled"] and not selected["enabled"] and not selected["combat_enabled"]
+        )
+        assert not any(
+            g.get("signals") and g["signals"]["observer"] for g in games if g["id"] != 1245620
+        )
+        assert "Local\\" not in c.get("/api/diagnostics").text
+        assert c.post(url, json=row | {"observer": False}, headers=headers).status_code == 200

@@ -1,0 +1,19 @@
+[package]
+name = "ds4ag-er-observer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# The crates.io 0.14.0 release still targets 2.6.2.0. Use the updated
+# runtime API for ELDEN RING App 1.17.2 (Windows global executable 2.7.2.0).
+[dependencies]
+pelite = "=0.10.0"
+eldenring = { git = "https://github.com/vswarte/fromsoftware-rs", rev = "8f76807d4bb5df9e71cedf35592a12cb11c7888c" }
+fromsoftware-shared = { git = "https://github.com/vswarte/fromsoftware-rs", rev = "8f76807d4bb5df9e71cedf35592a12cb11c7888c" }
+
+[profile.release]
+strip = true
+lto = "thin"

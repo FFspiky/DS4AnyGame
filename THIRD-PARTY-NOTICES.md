@@ -70,3 +70,9 @@ Microsoft Visual C++ runtime files are copyright Microsoft Corporation.
 
 DualSense, PlayStation, Xbox, Forza and Cyberpunk 2077 are trademarks of their
 respective owners. This application is an independent community project.
+
+## Elden Ring offline observer
+
+The portable package contains our observer source, build manifest and dependency lockfile. It does not contain a compiled observer, third-party host, game assets, extracted tables or the third-party feedback mod. Building the optional observer fetches [fromsoftware-rs at 8f76807](https://github.com/vswarte/fromsoftware-rs/tree/8f76807d4bb5df9e71cedf35592a12cb11c7888c), copyright 2025 Vincent Swarte. Review the upstream [MIT NON-AI](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/LICENSE-MIT-NON-AI) and [ASL2 NON-AI](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/LICENSE-ASL2-NON-AI) terms, including their restrictions on machine learning use. Each other dependency retains its own license.
+
+The [integration notes](docs/eldenring.zh-CN.md) credit the public equipment and motion references and the recorders used to check field compatibility. The optional replay tool reads user-supplied records only. No EldenGym, Siphon, Webberkami, EldenRingWatcher or third-party mod loader code is bundled.

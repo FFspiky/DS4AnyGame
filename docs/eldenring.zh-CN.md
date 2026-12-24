@@ -1,8 +1,41 @@
-# 《艾尔登法环》本体单人战斗遥测核查
+# 《艾尔登法环》本体 · 离线战斗动作
 
-[Steam 1245620](https://store.steampowered.com/app/1245620/ELDEN_RING/) 保留 B 级普通震动。可选识别状态栏、装备图标、精确瞄准准星与两格弹药。0.6.0 增加一种数字 2 的底部横笔位置，保留原有置信度和相邻数字的分差要求。尚未核实本体有可供订阅的实时战斗判定。图标、准星与数值变化没有计入 A 级动作事件。
+**0.7.0 的自动匹配仍为 B 级。** [Steam 1245620](https://store.steampowered.com/app/1245620/ELDEN_RING/) 新增独立的离线动作插件和两段模拟手感。插件读取社区接口中的游戏状态，已通过编译、合成回放与跨进程测试。实际存档中的动作覆盖率、时序和手感仍待验证。普通 Steam 启动不会加载这个插件。这里不适用于[《黑夜君临》](https://store.steampowered.com/app/2622380/ELDEN_RING_NIGHTREIGN/)。
 
-## 当前可用
+## 先试手感
+
+1. 连接 DualSense，在 **游戏库 → 艾尔登法环 → 游戏状态** 选择 **重击、格挡与盾反** 或 **拉弓、松弦与受击**，点 **试手感 · 1.5 秒**。演示使用合成输入，不需要授权或打开游戏，也不会增加接收计数。
+2. 有已获许可的单人离线模组环境时，先查看[独立插件的编译、接入与移除](../adapters/eldenring/README.md)。便携包只附插件源码，不提供宿主，不改 Steam 启动方式。不要在联机、受保护或环境不明的会话加载。没有适合的环境时可直接跳到下方的状态栏方案。
+3. 保持自动匹配，开启 **读取离线战斗动作**。它只授权控制台接收插件数据。看到 **符合插件版本要求** 只说明产品版本相符。进入存档后，来源应切到 **离线插件 · 战斗状态**，显示武器、持法和最新帧年龄。**接收记录** 会列出这一轮观察到的姿态和事件次数。
+4. 手柄按键映射不变。游戏中的举盾键通常为 L1，L2 提供左手阻力提示。R2 负责表现重击和开弓。不要让两个触觉工具同时控制同一只手柄。
+
+## 各动作的判定与手感
+
+下表的可信度描述证据种类。**直接值** 来自单一游戏字段，**动作** 来自经过筛选的动作轨道，**相关** 表示多个信号在短时间内同时符合条件。三者均未做这台电脑上的存档验收。
+
+| 场景 | 来源与可信度 | 输出及限制 |
+| --- | --- | --- |
+| 武器和持法 | 直接值。[装备槽与持法](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/player_game_data.rs)及[武器参数](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/solo_param_repository.rs)的 `wepType`，按 [ERDB 分类](https://github.com/EldenRingDatabase/erdb/blob/master/src/erdb/typing/categories.py)解释 | 左右手分别处理。双手持左或右武器时仅采用实际持用侧。小盾、中盾、大盾阻力递增，短剑和重武器 R2 重量不同。未知类别不从编号或图标猜测 |
+| 重击准备、挥出 | 动作。[十槽动作队列](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/chr_ins/module/time_act.rs)中的准备、播放时间、长度及匹配的后续挥出片段 | R2 随片段进度加重，重击挥出时松开并有右侧冲击。缺少前序只给普通挥击。进度不等同满蓄力，挥出不等同打中 |
+| 变招、中断与取消 | 动作或相关。少量刺剑有成对的蓄力变招编号。其余以蓄力后新出现的闪避、受击反应或防御崩溃为依据 | 变招给轻双侧提示，转入闪避或受击立即卸力，原因不明的消失只静默回落。不能确定玩家是否主动取消 |
+| 举盾、格挡受力、防御崩溃 | 直接值及动作。[防御标记与受击参数](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/chr_ins/module/action_flag.rs)、防御参考手、格挡受力及崩溃片段 | 举盾给 L2 阻力，受力时左侧短震，精确防御更清脆，破防低频双击。举盾本身不产生碰撞感，防御反击单独判定 |
+| 盾反起手、目标反应 | 动作或相关。要求生效盾牌和指定战技动作。起手后 620 毫秒内，同一锁定目标新进入特定被弹开动作才给第二段 | 起手左侧轻点，目标反应双侧清脆。精确防御、一般架势崩溃和可被弹反标记都不算盾反成功。并非所有敌人都共用这些编号 |
+| 拉弓、开弓保持、松弦 | 动作。限定弓的动作组及相应片段，弩另有空发、装填和发射动作 | R2 逐步加重并保持，松弦动作给轻提示。转闪避时解除张力。快速出箭可能没有完整的准备阶段 |
+| 实际出现玩家箭矢 | 多字段直接值。[新弹体](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/bullet_manager.rs)归属本地角色，且弹体关联的玩家攻击参数标记为箭类 | 右侧较清脆。只看新出现且年龄很短的对象。同帧多箭合并，同帧有松弦时合并为一次。极短寿命、超密集弹幕、特殊箭种及首帧已有对象可能漏报，不能证明命中 |
+| 目标失血和玩家来源 | 直接值及相关。[锁定目标与最后受击来源](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/chr_ins.rs)和同目标生命。新来源变为本地角色时给较强反馈。来源已经是玩家时，还要有近期攻击和受击参数或[伤害数值](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/fe_man.rs)的新变化 | 只有失血时给很轻提示。绝不单凭目标掉血判定玩家命中。持续伤害、召唤物、多人来源、同招连续命中和未锁定目标均可能造成归因缺失，不能断言具体哪一击命中 |
+| 自身受击、失血、资源变化 | 直接值及相关。[角色数据](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/cs/chr_ins/module/data.rs)和来源变化、受击参数或受击反应 | 新受击证据伴随失血时左侧更重。单纯掉血较轻。专注与精力的明显消耗只给次要短提示，不推断法术或命中 |
+
+[旧版帧资料](https://github.com/sovietspaceship/elden-ring-frame-data-explorer-data/blob/main/1.08/weapon-animation-id.json)用于对照动作名称，尤其是重击、变招和跳跃重击落地。动作编号跨版本没有兼容承诺。程序核对动作组、前后阶段和装备，忽略静止的历史槽位。效果逻辑见[判定模块](https://github.com/FFspiky/DS4AnyGame/blob/main/dsany/elden_combat.py)与[手感映射](https://github.com/FFspiky/DS4AnyGame/blob/main/dsany/elden_feedback.py)。
+
+## 版本和回退
+
+本轮检查的 Steam 构建为 `25827938`，Windows 全球版产品版本 `2.7.2.0`，对应[官方补丁 1.17.2](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-patch-notes-version-1172)。插件[锁定接口修订](https://github.com/vswarte/fromsoftware-rs/blob/8f76807d4bb5df9e71cedf35592a12cb11c7888c/crates/eldenring/src/rva.rs)并在注册前检查目标版本。安装目录及游戏公开设置未提供可直接订阅的战斗流。只安装 DS4AnyGame 主程序不会让原版游戏产生动作数据。
+
+- 读取器只接收本机前台、完整路径与授权安装相同的本体。切窗、进程变化、断流、队列意外跳转、角色切换会释放旧反馈或重建基线。数据发生错误不补播。接收帧过期约 110 毫秒后放弃。
+- 明确收到非离线、场景未就绪或游戏弹窗状态时停止动作反馈。插件能识别部分弹窗，不能识别所有菜单。无插件或断流时，如另行授权则启用局部画面识别及标注，否则保留通用反馈。没有游戏震动或有效信号时可能安静。
+- 关闭 **读取离线战斗动作** 只停止控制台接收，已加载的游戏内插件仍在运行。完整退出游戏后再移除。该开关与 **识别本游戏状态栏** 独立，安装路径变更需重新授权。
+
+## 不加载插件时的画面方案
 
 按[官方界面说明](https://www.fromsoftware.jp/manual/eldenring/win/screen.html)测量左上方生命、专注和精力条。三条对齐并连续可见时，明显的消耗分别对应双侧低频、偏右高频和偏左轻点。首次显示只建立基线。支持 16∶9、默认界面缩放。启用条件和排错见[状态栏与装备操作指南](game-signals.zh-CN.md)。
 
@@ -16,28 +49,33 @@
 
 [公开的瞄准画面](https://www.gamespecifications.com/how-to-use-bow-in-elden-ring/)用于核对准星和两格数字的位置。静态样本只能校验该画面，不能证明每套界面都能识别，也不能确认箭矢已经射出。
 
-## 本机核查
+## 其他来源的核查与可用范围
 
-只读检查了 Windows Steam 构建 `25827938` 的安装布局。游戏根目录及 `Game` 顶层未发现公开脚本开发目录、战斗日志或常见结构化状态文件。在 `movie`、`sd` 子目录按文件名和扩展名复核，也未发现候选输出。未检查反作弊目录、程序二进制、存档、用户目录或其他进程，未探测本机端口。安装目录检查不能排除其他位置存在第三方工具的私有输出。
-
-## 候选来源与排除依据
-
-| 来源 | 已公开的能力 | 不能用于这次升级的原因 |
+| 项目 | 核实结果 | 本项目处理 |
 | --- | --- | --- |
-| [FromSoftware PC 操作说明](https://www.fromsoftware.jp/manual/eldenring/win/action1.html)与[特殊攻击和弓弩说明](https://www.fromsoftware.jp/manual/eldenring/win/action2.html) | 可切换左右手武器和双手持用，动作随武器类型、持法和弹药而变。 | 手册解释操作与结果，未列出供本地程序订阅的战斗事件、脚本回调或日志格式。没有依据把按键直接映射为成功动作。 |
-| [Steam 用户统计](https://partner.steamgames.com/doc/webapi/ISteamUserStats)与[丰富状态](https://partner.steamgames.com/doc/api/ISteamFriends#SetRichPresence) | 成就、统计及游戏主动设置的状态键。 | 未核实到本作发布当前手持武器、格挡、盾反或箭矢发射的公开键，也未找到可在离线状态下确定当前战斗会话的契约。 |
-| [Elden Ring Compass Plus](https://github.com/Kolbxyz/elden-ring-compass-plus)与[只读存档分析工具](https://github.com/arfipod/eldenring-savegame-analyzer) | 前者轮询存档显示装备和进度，后者可导出 JSON 快照。 | [官方保存说明](https://www.fromsoftware.jp/manual/eldenring/win/start.html)只承诺在特定时机自动保存。轮询频率无法保证数据新鲜度。快照不能证明 0.4 秒内的实际持用、取消、射出或菜单状态。 |
-| [EldenRingWatcher 作者说明](https://github.com/karlittoSR/EldenRingWatcher#readme) | 明确列出 `events.txt` 和 `latest.json`。公开用途包括首领、拾取和位置里程碑。 | 未见目标战斗动作字段或单人离线标志，且作者说明的采集前提超出本项目允许范围。已有日志也不能据此还原出招。 |
-| [Game Information Counter 作者说明](https://www.nexusmods.com/eldenring/mods/10658?tab=description) | 为 OBS 展示首领、死亡、等级、符文和进度统计。 | 未见面向第三方的带动作时序、持用武器及会话归属的只读接口。直播页面不作为采集源。 |
-| [DualSense 模组作者说明](https://www.nexusmods.com/eldenring/mods/12023?tab=description)与[作者的故障排查文档](https://github.com/webberkami/elden-ring-dualsense-releases#native-vibration-and-troubleshooting) | 作者提到与游戏进程关联的本地反馈通道，也提到排障用 `feedback.log`。 | 未见经作者公开授权的第三方订阅方法、战斗消息字段、会话边界或诊断日志事件格式。没有连接私有通道，也没有将特效倒推为动作。 |
-| [DSX 作者的 UDP 示例](https://github.com/Paliverse/DSX/blob/main/Mod%20System%20%28DSX%20v3%29/Mod%20System%20%28DSX%20v3.1%2B%29/DSX_UDP_Example/Program.cs)与 [bHaptics 游戏说明](https://www.bhaptics.com/games/experiences/elden-ring/) | 前者示范查询控制器和设置扳机效果，后者说明触觉支持来自社区模组。 | 相同的反馈参数可能来自多种动作，缺少本作真实武器、命中结果和取消原因。 |
-| [Overwolf 游戏事件文档](https://dev.overwolf.com/ow-native/live-game-data-gep/supported-games/elden-ring-nightreign/) | 标明支持 ELDEN RING NIGHTREIGN。 | [《黑夜君临》是独立游戏，Steam 2622380](https://store.steampowered.com/app/2622380/ELDEN_RING_NIGHTREIGN/)。该文档不能作为本体 1245620 的事件依据。 |
+| [EldenGym 客户端](https://github.com/dhmnr/eldengym/blob/main/docs/api/elden-client.md)与[实现](https://github.com/dhmnr/eldengym/blob/main/eldengym/client/elden_client.py) | MIT 项目。玩家和目标动作、生命属性有读取入口。[安装示例](https://github.com/dhmnr/eldengym/blob/main/docs/getting-started/installation.md)列出 1.16.1，未确认同一配置可在本机 1.17.2 使用。多次读属性没有同帧保证，环境另含控制、写入和恢复存档等能力 | 只读用户已导出的 [Siphon 记录](https://github.com/dhmnr/siphon/blob/main/src/process_recorder.cpp)。保留动作整数精度，按记录内相对时间回放。失败时可能写零，记录器分批刷新，不能直接当实时来源。环境选定 NPC 与玩家锁定目标分开统计。不启动客户端或训练程序 |
+| [Webberkami GitHub](https://github.com/webberkami/elden-ring-dualsense-releases) · [发布 0.2.0-alpha.21](https://github.com/webberkami/elden-ring-dualsense-releases/releases/tag/v0.2.0-alpha.21) · [Nexus 12023](https://www.nexusmods.com/eldenring/mods/12023) | GitHub 仓库侧重发布指南。发布物含脚本与数据，未核实有可供再分发的开源许可或稳定的第三方战斗事件订阅协议。`feedback.log` 用于排障，调试队列记录不保证每次会话产生且可能延迟。作者说明默认可能更改游戏震动选项 | 不运行、不打包第三方程序，不接私有通道。仅解析用户已有的 `state-*.jsonl` 离线样本。无受击归属或弹体数据时不能确认玩家命中或出箭。今后可与作者确认无手柄输出的只读导出协议 |
+| [EldenRingWatcher 代码](https://github.com/karlittoSR/EldenRingWatcher/blob/main/Program.cs) | `latest.json` 及 `events.txt` 使用 `ts`、`token`、`flag`。记录进度和位置里程碑，有去抖 | 只计数。即使 token 名称像战斗事件也不会据此驱动反馈 |
+| [ERDB](https://github.com/EldenRingDatabase/erdb)、[Elden Ring API](https://github.com/deliton/eldenring-api)、[Compass Plus](https://github.com/Kolbxyz/elden-ring-compass-plus)、[存档分析工具](https://github.com/arfipod/eldenring-savegame-analyzer) | 静态装备资料或非逐帧快照 | 仅参考装备分类。控制台不读取存档、不查询远程物品目录 |
 
-## 各动作还缺什么证据
+### 在源码仓库中检查已有记录
 
-- **武器类别**需确认本地角色当前生效的手、槽位、持法和武器类别。[物品资料 API](https://github.com/deliton/eldenring-api#readme)可以解释武器数据，无法指出玩家当前使用哪件武器。
-- **蓄力**需有游戏确认的进入、进度或阶段，以及释放、中断等结果。长按时长、普通震动和阻力曲线都不能确认蓄力。
-- **格挡与盾反**需分别确认举盾、防住攻击、尝试盾反和成功盾反。[发行商战斗指南](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-starter-guide-tips-know-playing-the-game)说明武器可切换，部分敌人也不能被盾反。受击、硬直或反击无法单独证明盾反成功。
-- **拉弓与放箭**需区分弓和弩，确认拉弓、取消、中断与真实发射。离开蓄力状态、弹药快照减少或扳机回弹都不足以判定箭已射出。
+以下离线工具按明确指定的本地文件处理，只打印汇总，不接管手柄。示例文件名是输入占位符，项目不提供也不自动采集这些记录。
 
-后续需验证实际战斗中的读数、连续消耗、取消、切换武器及菜单恢复。当前只做公开画面样本、合成连续帧和反馈映射测试，尚未运行游戏完成动作验收。
+```powershell
+python scripts/replay-eldenring.py eldengym memory_data.csv
+python scripts/replay-eldenring.py er-state state-example.jsonl
+python scripts/replay-eldenring.py watcher events.txt
+```
+
+EldenGym 至少需要 `timestamp_us,HeroHp,HeroMaxHp,HeroAnimId`，可追加 `NpcId,NpcHp,NpcMaxHp,NpcAnimId`。ER-State 需要毫秒时间、读写索引和十槽队列。只验证公开字段对应的合成样本，暂未验证外部作者实战原始记录。原始调试文件可能含其他个人数据，请勿公开上传。
+
+## 实际存档验收清单
+
+1. 确认前台有持续动作帧，换槽、单手和双手持左右武器，核对界面类别和两侧阻力。
+2. 对照轻按、长蓄力、变招、被打断、落地挥空和真实伤害。观察 R2 是否及时回落，未打中时不应出现归因提示。
+3. 依次举盾、挡住攻击、防御崩溃、空挥盾反和盾反后敌人被弹开。记录哪些敌人缺少第二段。
+4. 对照开弓保持、闪避取消、射空、射中以及弩装填和空发。松弦和新箭矢应有不同计数。
+5. 观察同一敌人连续受击、环境伤害、换目标、死亡重生、切窗恢复和退出后普通手感。只分享汇总计数和手感，不提交存档或原始日志。
+
+完成稳定的真实动作对照后再评定 A 级。[验证记录](validation.zh-CN.md)单独标注编译、回放、硬件输出和游戏实测。

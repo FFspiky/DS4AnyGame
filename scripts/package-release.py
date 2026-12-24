@@ -42,6 +42,15 @@ GUIDES = [
     "getting-started.zh-CN.md",
 ]
 # Manual offline integrations. Never ship loaders, user telemetry or general directory trees.
+OBSERVER_SOURCE = (
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "src/lib.rs",
+    "src/channel.rs",
+    "src/observe.rs",
+    "examples/replay.rs",
+)
 OFFLINE_SCRIPTS = (
     "adapters/wukong/Scripts/main.lua",
     "adapters/wukong/enabled.txt",
@@ -151,6 +160,11 @@ def assemble(stage):
         copy(ROOT / name, package / name)
     for name in GUIDES:
         copy(ROOT / "docs" / name, package / "docs" / name)
+    # This experimental plugin is source-only. Never collect a local build,
+    # a third-party host or files from a user's profile.
+    for name in OBSERVER_SOURCE:
+        rel = Path("adapters/eldenring") / name
+        copy(ROOT / rel, package / rel)
     for name in OFFLINE_SCRIPTS:
         copy(ROOT / name, package / name)
         if (internal / name).read_bytes() != (package / name).read_bytes():
@@ -197,6 +211,12 @@ def assemble(stage):
             raise ValueError("Corrupt or ambiguous zip entries")
         for name in names:
             check(name)
+        observer_prefix = "DS4AnyGame/adapters/eldenring/"
+        exported = {name.removeprefix(observer_prefix) for name in names if name.startswith(observer_prefix)}
+        if exported != set(OBSERVER_SOURCE) or any(
+            name.lower().endswith(("ds4ag_er_observer.dll", "me3.exe")) for name in names
+        ):
+            raise ValueError("Unexpected offline observer payload")
         catalogue = json.loads(archive.read("DS4AnyGame/_internal/dsany/capabilities.json"))
         if len(catalogue) < 200:
             raise RuntimeError("Offline data not found")

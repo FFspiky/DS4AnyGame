@@ -1,9 +1,14 @@
 import { $, badge, dialog, elem, txt } from './common.js'
 import { equipmentPanel, initEquipment } from './equipment.js'
 
-const sceneSuffixes = ['', '_extra', '_combat']
+const sceneSuffixes = ['', '_extra', '_combat', '_archery']
 const demos = {
-  demo_eldenring: ['右手弓与三条状态栏', '精确瞄准与两格弹药变化'],
+  demo_eldenring: [
+    '右手弓与三条状态栏',
+    '精确瞄准与两格弹药变化',
+    '重击、格挡与盾反',
+    '拉弓、松弦与受击',
+  ],
   demo_sekiro: ['自身架势与生命', '强敌架势、生命与忍杀标记', '格挡、弹开、架势崩溃与忍杀'],
   demo_wukong: ['棍势升层与蓄力转重棍', '精准闪避、识破与退寸'],
   demo_titanfall2: ['铁驭连射与泰坦开火', '护盾受损、耗尽与濒毁'],
@@ -24,7 +29,9 @@ let changesKey = ''
 
 function reception(g, status, examples) {
   const enabled =
-    !examples && g?.signals && (!g.signals.hud || g.signals.enabled || g.signals.combat_enabled)
+    !examples &&
+    g?.signals &&
+    (!g.signals.hud || g.signals.enabled || g.signals.combat_enabled || g.signals.observer_enabled)
   const data = enabled && status?.reception?.find((row) => row.id === g.id && row.frames > 0)
   const panel = $('reception')
   if (reportID !== data?.id) {
@@ -78,6 +85,13 @@ function syncSwitch() {
   $('combat-option').hidden = !logAvailable
   $('game-combat').disabled = !logAvailable || pending
   $('game-combat').checked = logAvailable && hudGame.signals.combat_enabled === true
+  const canObserve = hudGame?.id === 1245620 && hudGame.signals.observer === true
+  $('observer-option').hidden = !canObserve
+  const build = canObserve && hudGame.signals.build_hint
+  $('observer-version').hidden = !build
+  txt('observer-version', build || '')
+  $('game-observer').disabled = !canObserve || pending
+  $('game-observer').checked = canObserve && hudGame.signals.observer_enabled === true
   equipmentPanel(equipment, pending)
 }
 
@@ -151,6 +165,48 @@ export function initGameSignals(postChange, refresh) {
       ) {
         const saved = hudGame?.id === g.id ? hudGame : g
         saved.signals.combat_enabled = combat
+        await refresh()
+      }
+    } finally {
+      saving.delete(g.id)
+      syncSwitch()
+    }
+  }
+  $('game-observer').onchange = async (event) => {
+    const g = hudGame
+    const observer = event.target.checked
+    syncSwitch()
+    const allowed = () =>
+      g?.id === 1245620 &&
+      hudGame?.id === g.id &&
+      hudGame.signals.observer === true &&
+      !saving.has(g.id) &&
+      $('offline').hidden &&
+      observer !== (hudGame.signals.observer_enabled === true)
+    if (!allowed()) return
+    if (observer) {
+      const ok = await dialog(
+        '接收《艾尔登法环》的离线动作？',
+        '仅限已获许可的离线单人环境。需要额外的实验插件，普通 Steam 启动不会提供这些数据。请勿用于联机或受保护会话。\n\n' +
+          '只在游戏位于前台时读取本机插件发布的武器、动作、生命和锁定目标变化。不会安装或加载插件、修改存档或开启画面识别。\n\n' +
+          '关闭此项仅停止控制台接收。移除插件需先完整退出游戏。',
+        '仅接收离线动作',
+        true,
+      )
+      if (!ok || !allowed()) return
+    }
+    saving.add(g.id)
+    syncSwitch()
+    try {
+      if (
+        await postChange(
+          'routing',
+          { key: g.id, observer },
+          observer ? '已允许接收离线动作' : '已停止接收离线动作',
+        )
+      ) {
+        const saved = hudGame?.id === g.id ? hudGame : g
+        saved.signals.observer_enabled = observer
         await refresh()
       }
     } finally {
@@ -271,7 +327,7 @@ export function gameSignals(g, status, examples) {
   const match = !examples && live && live.id === g.id && Object.hasOwn(states, live.state) ? live : null
   const idle = examples
     ? '示例'
-    : info.hud && !info.enabled && !info.combat_enabled
+    : info.hud && !info.enabled && !info.combat_enabled && !info.observer_enabled
       ? '已关闭'
       : '等待游戏'
   const [label, tone] = match ? states[match.state] : [idle, '']

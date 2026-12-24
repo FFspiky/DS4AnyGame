@@ -18,12 +18,14 @@ from dsany.signal_preview import LABELS, render
         ("demo_titanfall2", {0x25, 0x26}),
         ("demo_sekiro_extra", {5}),
         ("demo_eldenring_extra", {5, 0x21}),
+        ("demo_eldenring_combat", {5, 0x21}),
+        ("demo_eldenring_archery", {5, 0x21}),
         ("demo_wukong_extra", {5}),
         ("demo_titanfall2_extra", {5}),
     ],
 )
 def test_demo_calls_same_renderer_without_touching_sources(kind, expected, tmp_path, monkeypatch):
-    assert set(LABELS) == {"demo_sekiro_combat"} | {
+    assert set(LABELS) == {"demo_sekiro_combat", "demo_eldenring_combat", "demo_eldenring_archery"} | {
         "demo_" + tag + suffix for tag in TITLES.values() for suffix in ("", "_extra")
     }
 

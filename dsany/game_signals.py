@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import hud, sekiro, titanfall2, wukong
+from . import elden_feedback, eldenring, hud, sekiro, titanfall2, wukong
 from .equipment import CATEGORIES, resistance
 from .protocol import OFF, feedback, vibration, weapon, zoned
 from .telemetry import Effect
@@ -18,9 +18,9 @@ INFO = {
         "仅限单人离线。动作标记无法保证每次判定。状态栏识别需要 16∶9 默认界面，不能单独确认招式。",
     ),
     "eldenring": (
-        "三条状态栏与弓弩瞄准",
-        "生命、专注与精力消耗各有不同反馈。精确瞄准界面可见时 R2 逐段加重，单格弹药数减 1 时短促回弹。",
-        "仅单人离线、16∶9 默认界面。可标注装备图标。弹药读数无法确认拉弓、放箭或命中。",
+        "武器、蓄力与防御",
+        "可选离线插件提供持法、重击阶段、格挡与弓弩动作。单独开启画面识别，可在没有插件数据时使用状态栏、装备标注与瞄准反馈。",
+        "仅限离线单人。动作插件为实验功能，需另行加载。画面识别需要 16∶9 默认界面。目标失血无法单独证明命中。",
     ),
     "wukong": (
         "棍势与战斗状态",
@@ -75,13 +75,20 @@ def fight_consent(game, root):
         return hashlib.sha256((install + "\ncombat-csv-v1").encode("ascii")).hexdigest()
 
 
-def describe(game, root, consents, combat=None):
+def observer_consent(game, root):
+    install = _installation_id(game, root)
+    if install and identify(game) == "eldenring" and not str(root).startswith(("\\\\", "//")):
+        return hashlib.sha256((install + "\ner-local-observer-v1").encode("ascii")).hexdigest()
+
+
+def describe(game, root, consents, combat=None, observer=None):
     tag = identify(game)
     if not tag:
         return None
     title, description, notes = INFO[tag]
     token = consent_id(game, root)
     log_token = fight_consent(game, root)
+    er_token = observer_consent(game, root)
     return dict(
         title=title,
         description=description,
@@ -90,6 +97,8 @@ def describe(game, root, consents, combat=None):
         enabled=bool(token and consents.get(game["id"]) == token),
         combat=bool(log_token),
         combat_enabled=bool(log_token and log_token == combat),
+        observer=bool(er_token),
+        observer_enabled=bool(er_token and er_token == observer),
         equipment=tag == "eldenring",
         demo="demo_" + tag,
         guide=tag,
@@ -105,9 +114,10 @@ class Target:
     equipment_id: str | None = None
     combat_log: Path | None = None
     allow_hud: bool = False
+    observer: bool = False
 
 
-def target_for(game, root, consents, combat=None, runtime=None):
+def target_for(game, root, consents, combat=None, runtime=None, observer=None):
     tag = identify(game)
     if tag and root and Path(root).is_absolute() and not str(root).startswith(("\\\\", "//")):
         token = consent_id(game, root)
@@ -115,20 +125,23 @@ def target_for(game, root, consents, combat=None, runtime=None):
         log = None
         if runtime and combat and combat == fight_consent(game, root):
             log = Path(runtime) / sekiro.FILENAME
+        er = bool(observer and observer == observer_consent(game, root))
         return Target(
             game["id"],
             tag,
             Path(root),
-            enabled or log is not None,
+            enabled or log is not None or er,
             _installation_id(game, root) if tag == "eldenring" and enabled else None,
             log,
             enabled,
+            er,
         )
     return None
 
 
 # duration, left level and Hz, right level and Hz. Transients decay to silence.
 _CUES = {
+    **elden_feedback.CUES,
     "bar_hp": ("生命条减少", 0.17, 0.65, 48, 0.42, 77),
     "bar_fp": ("专注条减少", 0.092, 0.06, 98, 0.34, 172),
     "bar_stamina": ("精力条减少", 0.074, 0.25, 86, 0.09, 124),
@@ -214,6 +227,17 @@ class Reception:
             self.seen["棍势蓄力"] = None
         if event.get("fight_log"):
             self.seen["玩家战斗记录"] = None
+        if event.get("er_live"):
+            self.seen["离线动作帧"] = None
+            if event.get("left") or event.get("right"):
+                self.seen["武器参数与持法"] = None
+            if event.get("guard"):
+                self.seen["防御姿态"] = None
+            phase = event.get("phase")
+            if phase in ("charge", "draw", "hold"):
+                self.seen[{"charge": "重击蓄力阶段", "draw": "拉弓动作", "hold": "开弓保持"}[phase]] = (
+                    None
+                )
         if event.get("reticle"):
             self.seen["精确瞄准界面"] = None
         if event.get("role") in ("pilot", "titan"):
@@ -253,6 +277,8 @@ class Session:
         self.last = ""
 
     def poll_delay(self):
+        if self.target.observer:
+            return 0.009 if self.reader is None or self.reader.monitoring else 0.05
         if self.target.combat_log is not None:
             return 0.012 if self.reader is None or self.reader.monitoring else 0.050
         return 0.050 if self.tag in hud.PLANS else 0.016
@@ -263,6 +289,8 @@ class Session:
         if self.reader is None:
             if self.tag == "sekiro" and self.target.combat_log is not None:
                 reader = sekiro.Reader(self.target.combat_log, self.target.allow_hud)
+            elif self.tag == "eldenring" and self.target.observer:
+                reader = eldenring.Reader(self.target.allow_hud)
             elif self.tag in hud.PLANS:
                 reader = hud.Reader(self.tag)
             elif self.tag == "wukong":
@@ -301,6 +329,10 @@ class Session:
                 self.expires = now + (
                     0.18 if self.tag in hud.PLANS and not event.get("fight_log") else 0.32
                 )
+                if event.get("er_live"):
+                    self.expires = now + (115 - event.get("age_ms", 0)) / 1000
+                    if not event["alive"]:
+                        self.pulses.clear()
                 if self.tag == "wukong" and old and old["focus_level"] < event["focus_level"]:
                     self._cue("focus", now, 0.80 + 0.08 * event["focus_level"])
                 if self.tag == "titanfall2" and event.get("role_changed"):
@@ -316,6 +348,10 @@ class Session:
                 self._cue(kind, now)
             elif self.tag == "eldenring" and kind in ("ammo_1", "ammo_2") and self.state.get("reticle"):
                 self._cue(kind, now)
+            elif self.tag == "eldenring" and self.state.get("er_live") and kind in elden_feedback.CUES:
+                if kind == "er_arrow":
+                    self.pulses.pop("er_shot", None)
+                self._cue(kind, now, event.get("scale", 1.0))
             elif self.tag == "sekiro" and kind in sekiro.ACTIONS and self.state.get("fight_log"):
                 self._cue(kind, now)
             elif self.tag == "wukong":
@@ -345,6 +381,8 @@ class Session:
 
     def _armed(self, fx):
         s = self.state
+        if self.tag == "eldenring" and s.get("er_live"):
+            return elden_feedback.arm(fx, s)
         if self.tag == "eldenring" and s.get("reticle"):
             # A visible sight does not tell a bow from a crossbow or prove draw.
             fx.label = "精确瞄准界面"
@@ -399,6 +437,9 @@ class Session:
                 "fewer_markers",
                 "wolf_deathblow",
                 "wolf_lightning",
+                "er_deflected",
+                "er_break",
+                "er_reload",
             ):
                 # A second discrete detent, with silence in between.
                 decay = max(0.0, 1.0 - (age / duration) * 3.0) ** 2
@@ -412,7 +453,9 @@ class Session:
             if weight * max(left, right) > strongest:
                 strongest = weight * max(left, right)
                 fx.label = label
-            if name.endswith("_fire") and age < 0.064 and fx.right != OFF:
+            if name in elden_feedback.CUES:
+                elden_feedback.transient(fx, self.state, name, age)
+            elif name.endswith("_fire") and age < 0.064 and fx.right != OFF:
                 fx.right = vibration(
                     2, 4 if name == "titan_fire" else 3, 25 if name == "titan_fire" else 35
                 )
@@ -455,6 +498,11 @@ class Session:
         elif not message:
             message = "等待前台状态栏" if self.tag in hud.PLANS else "等待离线脚本数据"
         source = SOURCES[self.tag]
+        if self.tag == "eldenring" and self.target.observer:
+            if active and self.state.get("er_live"):
+                source = "离线插件 · 战斗状态"
+            elif not active:
+                source = "离线插件与状态栏" if self.target.allow_hud else "等待离线插件"
         if self.tag == "sekiro" and self.target.combat_log is not None:
             if active and self.state.get("fight_log"):
                 source = "战斗记录 · 玩家动作"

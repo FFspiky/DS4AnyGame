@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import VERSION, cs2
+from . import VERSION, cs2, elden_build
 from .addons import SPECS, Addons
 from .broker import Broker
 from .diagnostics import shareable
@@ -66,6 +66,7 @@ class Routing(BaseModel):
     key: int | None = None
     hud: bool | None = None
     combat: bool | None = None
+    observer: bool | None = None
     style: Literal["auto", "free", "classic", "pistol", "bow", "melee", "pedals"] | None = None
     route: Literal["auto", "native", "forza", "plugin", "generic", "steam"] | None = None
 
@@ -318,6 +319,11 @@ def create_app(root, runtime, hardware=True, *, library=None):
                 key = game["id"]
                 kind = game["adapter"] or identify(game)
                 addon = addons.describe(kind, library.paths[key]) if kind in SPECS else None
+                signals = describe_signals(
+                    game, library.paths[key], router.consents, router.combat, router.observer
+                )
+                if hardware and signals and signals["observer"]:
+                    signals["build_hint"] = elden_build.hint(library.paths[key])
                 records.append(
                     {
                         **game,
@@ -325,9 +331,7 @@ def create_app(root, runtime, hardware=True, *, library=None):
                         "style": router.styles.get(key, "auto"),
                         "addon": addon,
                         "addon_kind": kind if addon else None,
-                        "signals": describe_signals(
-                            game, library.paths[key], router.consents, router.combat
-                        ),
+                        "signals": signals,
                     }
                 )
             result = {"games": records, "revision": library.revision}
@@ -338,7 +342,7 @@ def create_app(root, runtime, hardware=True, *, library=None):
     @app.post("/api/routing")
     def configure_routing(s: Routing):
         try:
-            router.configure(s.enabled, s.key, s.route, s.style, s.hud, s.combat)
+            router.configure(s.enabled, s.key, s.route, s.style, s.hud, s.combat, s.observer)
         except (ValueError, RuntimeError, OSError) as e:
             raise HTTPException(409, str(e)) from e
         return status()

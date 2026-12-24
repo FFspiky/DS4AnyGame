@@ -16,6 +16,7 @@ async (page) => {
   let selected = 1245620,
     enabled = false,
     combat = false,
+    observer = false,
     count = 0,
     learning = false,
     received = true,
@@ -31,7 +32,12 @@ async (page) => {
     if (endpoint === 'library') {
       const body = await (await route.fetch()).json()
       delete body.examples
-      for (const g of body.games) if (g.id === 1245620) g.signals.enabled = enabled
+      for (const g of body.games)
+        if (g.id === 1245620) {
+          g.signals.enabled = enabled
+          g.signals.observer_enabled = observer
+        g.signals.build_hint = '本体 2.7.2.0 · 符合插件版本要求'
+        }
       for (const g of body.games) if (g.id === 814380) g.signals.combat_enabled = combat
       body.revision = rev
       return route.fulfill({ json: body })
@@ -48,9 +54,23 @@ async (page) => {
         combat = b.combat
         commands.push('combat-' + combat)
         rev++
-        return route.fulfill({ json: await (await page.request.get(base + 'api/status')).json() })
+        return route.fulfill({
+          json: await (await page.request.get(base + 'api/status')).json(),
+        })
       }
       verify(b.key === 1245620, 'cross-game request')
+      if ('observer' in b) {
+        verify(
+          endpoint === 'routing' && typeof b.observer === 'boolean' && Object.keys(b).length === 2,
+          'mixed observer consent',
+        )
+        observer = b.observer
+        commands.push('observer-' + observer)
+        rev++
+        return route.fulfill({
+          json: await (await page.request.get(base + 'api/status')).json(),
+        })
+      }
       if (endpoint === 'reception/clear') received = false
       commands.push(endpoint === 'reception/clear' ? 'forget' : b.action || String(b.hud))
       if (endpoint === 'routing') {
@@ -112,7 +132,12 @@ async (page) => {
   const click = async (q) => page.locator(q).click({ timeout: 3500 })
   const demo = async (tag) => {
     const selector = page.locator('#signals-scene')
-    const suffixes = tag === 'sekiro' ? ['', '_extra', '_combat'] : ['', '_extra']
+    const suffixes =
+      tag === 'eldenring'
+        ? ['', '_extra', '_combat', '_archery']
+        : tag === 'sekiro'
+          ? ['', '_extra', '_combat']
+          : ['', '_extra']
     verify((await selector.locator('option').count()) === suffixes.length, 'missing demo scenes')
     for (const index of suffixes.keys()) {
       await selector.selectOption({ index })
@@ -132,19 +157,37 @@ async (page) => {
     await page.reload()
     await choose(1245620)
     await demo('eldenring')
+    verify((await page.locator('#observer-version').innerText()).includes('2.7.2.0'), 'missing build hint')
     verify(await page.locator('#game-hud').isVisible(), 'per-title consent absent')
     verify(!(await page.locator('#reception').isVisible()), 'receipt visible before consent')
     await click('#game-hud')
     await page.keyboard.press('Escape')
+    verify(!(await page.locator('#game-hud').isChecked()) && !commands.length, 'cancel leaked a setting')
+    await click('#game-observer')
+    await page.keyboard.press('Escape')
     verify(
-      !(await page.locator('#game-hud').isChecked()) && !commands.length,
-      'cancel leaked a setting',
+      !(await page.locator('#game-observer').isChecked()) && !commands.length,
+      'observer cancel changed a setting',
+    )
+    await click('#game-observer')
+    await confirm('仅接收离线动作')
+    await wait(
+      () =>
+        document.querySelector('#game-observer').checked &&
+        !document.querySelector('#game-observer').disabled,
+    )
+    verify(!(await page.locator('#game-hud').isChecked()), 'observer silently enabled HUD')
+    verify(await page.locator('#reception').isVisible(), 'missing observer receipt')
+    await click('#game-observer')
+    await wait(
+      () =>
+        !document.querySelector('#game-observer').checked &&
+        !document.querySelector('#game-observer').disabled,
     )
     await click('#game-hud')
     await confirm('仅为本游戏开启')
     await wait(
-      () =>
-        document.querySelector('#game-hud').checked && !document.querySelector('#game-hud').disabled,
+      () => document.querySelector('#game-hud').checked && !document.querySelector('#game-hud').disabled,
     )
     await click('#reception summary')
     verify((await page.locator('#reception-list dt').count()) === 5, 'missing event counters')
@@ -175,6 +218,8 @@ async (page) => {
           document.documentElement.scrollWidth - innerWidth,
           e.scrollWidth - e.clientWidth,
           r.scrollWidth - r.clientWidth,
+          document.querySelector('#observer-option').scrollWidth -
+            document.querySelector('#observer-option').clientWidth,
         ]
       })
       verify(
@@ -237,16 +282,15 @@ async (page) => {
         await wait(() => !document.querySelector('#game-combat').checked)
       }
       if (id !== 646570) await demo({ 814380: 'sekiro', 2358720: 'wukong', 1237970: 'titanfall2' }[id])
+      verify(!(await page.locator('#game-observer').isVisible()), 'another game exposed observer')
       verify(!(await page.locator('#equipment').isVisible()), 'another game exposed equipment')
       verify(!(await page.locator('#signals-live').isVisible()), 'other title showed stale stream')
       verify((await page.locator('#game-hud').isVisible()) === (id === 814380), 'wrong title switch')
-      verify(
-        (await page.locator('#game-signals').isVisible()) === (id !== 646570),
-        'signals visibility',
-      )
+      verify((await page.locator('#game-signals').isVisible()) === (id !== 646570), 'signals visibility')
     }
     verify(
-      commands.join(',') === 'true,learn,cancel,clear,forget,false,combat-true,combat-false',
+      commands.join(',') ===
+        'observer-true,observer-false,true,learn,cancel,clear,forget,false,combat-true,combat-false',
       'unexpected actions ' + commands,
     )
     verify(errors.length === 0, errors.join(' | '))

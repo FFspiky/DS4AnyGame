@@ -75,6 +75,13 @@ class WindowReader:
         return self._matches(self.front(), expected)
 
     def _matches(self, window, expected):
+        return bool(self._matched_pid(window, expected))
+
+    def foreground_pid(self, expected):
+        """Only the visible foreground process at the exact approved image path."""
+        return self._matched_pid(self.front(), expected)
+
+    def _matched_pid(self, window, expected):
         if not window or window != self.front() or not self.visible(window) or self.iconic(window):
             return False
         pid = wt.DWORD()
@@ -88,7 +95,9 @@ class WindowReader:
             buf = c.create_unicode_buffer(length.value)
             if not self.image_path(handle, 0, buf, c.byref(length)):
                 return False
-            return PureWindowsPath(buf.value) == expected
+            if PureWindowsPath(buf.value) != expected or self.front() != window:
+                return False
+            return pid.value
         finally:
             self.close(handle)
 

@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from .addons import cs2_key
-from .game_signals import consent_id, fight_consent, target_for
+from .game_signals import consent_id, fight_consent, observer_consent, target_for
 from .generic import STYLES
 from .running import RunningGames
 
@@ -80,6 +80,8 @@ class GameRouter:
             if isinstance(hud, dict)
             else {}
         )
+        observer = data.get("observer")
+        self.observer = observer if isinstance(observer, str) and len(observer) == 64 else None
         combat = data.get("combat")
         self.combat = combat if isinstance(combat, str) and len(combat) == 64 else None
         self.current = None
@@ -117,6 +119,7 @@ class GameRouter:
                 self.consents,
                 self.combat,
                 self.engine.runtime,
+                self.observer,
             )
         self.engine.select_signals(target)
         self.snapshot = dict(
@@ -168,16 +171,24 @@ class GameRouter:
             self.changed.wait(0.8)
             self.changed.clear()
 
-    def configure(self, enabled=None, key=None, route=None, style=None, hud=None, combat=None):
+    def configure(
+        self, enabled=None, key=None, route=None, style=None, hud=None, combat=None, observer=None
+    ):
         with self.switching:
             rules = dict(self.rules)
             styles = dict(self.styles)
             consents = dict(self.consents)
+            er = self.observer
             record = self.combat
-            changing = any(v is not None for v in (route, style, hud, combat))
+            changing = any(v is not None for v in (route, style, hud, combat, observer))
             if key is not None or changing:
                 if key not in self.library.items or not changing:
                     raise ValueError("游戏或反馈方案无效")
+                if observer is not None:
+                    token = observer_consent(self.library.items[key], self.library.paths.get(key))
+                    if not token or type(observer) is not bool:
+                        raise ValueError("此游戏不支持艾尔登法环离线动作读取")
+                    er = token if observer else None
                 if combat is not None:
                     token = fight_consent(self.library.items[key], self.library.paths.get(key))
                     if not token or type(combat) is not bool:
@@ -215,6 +226,7 @@ class GameRouter:
                         "styles": styles,
                         "hud": consents,
                         "combat": record,
+                        "observer": er,
                     },
                     indent=2,
                 ),
@@ -226,11 +238,13 @@ class GameRouter:
                 or styles != self.styles
                 or consents != self.consents
                 or record != self.combat
+                or er != self.observer
             ):
                 self.library.revision += 1
             self.rules = rules
             self.styles = styles
             self.consents = consents
+            self.observer = er
             self.combat = record
             self.automatic = automatic
             if enabled is not None or (
@@ -240,7 +254,7 @@ class GameRouter:
                 self.applied = self.failed = None
                 self.update(self.current, time.monotonic(), immediate=True)
             self.publish()
-            if hud is False or combat is False:
+            if hud is False or combat is False or observer is False:
                 self.engine.clear_reception(key)
             self.changed.set()
             return self.snapshot

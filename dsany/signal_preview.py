@@ -3,8 +3,11 @@
 No game, window, player settings, telemetry state or file reader is touched.
 """
 
+from functools import lru_cache
 from pathlib import Path
 
+from .elden_combat import Tracker
+from .elden_stream import Clip, Sample
 from .game_signals import TITLES, Session, Target
 from .generic import Motor
 from .telemetry import Effect
@@ -16,6 +19,8 @@ LABELS = {
     "demo_titanfall2": "铁驭射击 · 泰坦射击",
     "demo_sekiro_combat": "格挡 · 弹开 · 架势崩溃 · 忍杀",
     "demo_sekiro_extra": "强敌架势上涨 · 掉血 · 忍杀标记减少",
+    "demo_eldenring_combat": "重击蓄力 · 格挡 · 盾反与目标反应",
+    "demo_eldenring_archery": "拉弓 · 松弦 · 箭矢与受击",
     "demo_eldenring_extra": "精确瞄准 · 两格弹药依次减少",
     "demo_wukong_extra": "精准闪避 · 劈棍识破 · 戳棍退寸",
     "demo_titanfall2_extra": "泰坦护盾受损 · 耗尽 · 濒毁",
@@ -24,13 +29,75 @@ _IDS = {tag: app for app, tag in TITLES.items()}
 _REST = (Motor(), Motor())
 
 
+@lru_cache(maxsize=2)
+def _er_plan(archery):
+    """Immutable synthetic input history. No observer, game or capture opens."""
+    tracker = Tracker()
+    plan = []
+    for i in range(57):
+        ms = 25 * i
+        if archery:
+            fields = dict(
+                right=100,
+                right_type=51,
+                style=3,
+                arrows=int(i >= 29),
+                source=int(i >= 45),
+                damage_id=50 if i >= 45 else 0,
+            )
+            if 3 <= i < 19:
+                clip = Clip(44_036010, ms - 75, 400)
+            elif 19 <= i < 28:
+                clip = Clip(44_036020, ms - 475, 300)
+            elif 28 <= i < 34:
+                clip = Clip(44_036000, ms - 700, 160)
+            else:
+                clip = Clip()
+        else:
+            fields = dict(
+                left=100,
+                right=200,
+                left_type=67,
+                right_type=5,
+                style=1,
+                guard=32 <= i < 40,
+                target=1,
+                target_hp=600 if i >= 24 else 900,
+                target_max=900,
+                target_source=int(i >= 24),
+                target_anim=5800 if i >= 48 else 0,
+            )
+            if 3 <= i < 20:
+                clip = Clip(20_030500, ms - 75, 425)
+            elif 20 <= i < 25:
+                clip = Clip(20_030505, ms - 500, 180)
+            elif 36 <= i < 40:
+                clip = Clip(19210, ms - 900, 175)
+            elif 42 <= i < 48:
+                clip = Clip(692_040040, ms - 1050, 220)
+            else:
+                clip = Clip()
+        hp = 750 if archery and i >= 45 else 1000
+        plan.append((ms / 1000, tracker.observe(Sample(ms, hp, 1000, (clip,), **fields))))
+    return tuple(plan)
+
+
 def render(kind, age):
-    tag = kind.removeprefix("demo_").removesuffix("_extra").removesuffix("_combat")
+    tag = kind.removeprefix("demo_").split("_", 1)[0]
     # A disposable rendering context, with reading disabled. No input is sent.
     session = Session(Target(_IDS[tag], tag, Path(), False))
     session.expires = 1.5
     session.state = {"event": "state"}
-    if kind == "demo_sekiro_combat":
+    if kind in ("demo_eldenring_combat", "demo_eldenring_archery"):
+        pulses = []
+        if age >= 1.40:
+            session.clear()
+        else:
+            for stamp, events in _er_plan(kind.endswith("_archery")):
+                if stamp > age:
+                    break
+                session.accept((events, "", False), stamp)
+    elif kind == "demo_sekiro_combat":
         pulses = [
             ("wolf_guard", 0.13),
             ("wolf_deflect", 0.43),
